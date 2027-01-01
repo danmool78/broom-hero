@@ -1,6 +1,6 @@
 // 보내기
 function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq,x:+P.x.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),y:+P.y.toFixed(1),p:+(P.hp/P.max).toFixed(3),a:NET.atk,g:NET.sk,l:(P.roll>0?1:0)|(P.spin>0?2:0)|(P.big>0?4:0),d:P.dead?1:0}};
- if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.map,tm:Math.round(B.t),wn:NET.win};
+ if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.map,...(B.place&&{pl:B.place}),tm:Math.round(B.t),wn:NET.win};
   d.u=B.units.filter(u=>!u.hero&&!u.rem&&!u.dead).slice(0,84).map(u=>{u.id??=++B.ids;return[u.id,Math.max(0,KC.indexOf(u.boss?'boss':u.kind||'ally')),u.x*10,u.z*10,Math.max(1,u.hp/u.max*1000),u.max,u.face*10,(u.elite?1:0)|(u.mini=='slime'?2:0)|(u.team?0:4)|(u.atk>=0?8:0)|(u.rage?16:0)|(u.slow>0?32:0)|(u.mini?64:0)].map((v,i)=>i==5?+v.toPrecision(3):Math.round(v)).join()});
   d.r=B.rings.slice(0,22).map(r=>{r.id??=++B.ids;return[r.id,r.m.position.x*10,r.m.position.z*10,r.s*10,r.t*100].map(Math.round).join()});
   d.dm={};for(const k in NET.rem)d.dm[k]=Math.round(NET.rem[k].dm*10)/10}

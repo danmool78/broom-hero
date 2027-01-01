@@ -3,7 +3,7 @@ function raidAI(u,dt){const H=B.units.filter(v=>(v.hero||v.rem)&&!v.dead),f=u.f;
  if(!u.rage&&u.hp<u.max*.5){u.rage=1;say(bossTitle()+' 분노!',1.4);sfx.roar();wave2(u,10,0xff2038)}
  const dx=t.x-u.x,dz=t.z-u.z,d=Math.hypot(dx,dz)||1;u.face=Math.atan2(dx,dz);let mv=0;
  if(u.atk>=0){u.atk+=dt;f.aR.rotation.x=f.aL.rotation.x=u.atk<1?lerp(-.5,-2.9,u.atk):lerp(-2.9,-.2,Math.min(1,(u.atk-1)*5));if(u.atk>1.4)u.atk=-1}
- else{f.aR.rotation.x=lerp(f.aR.rotation.x,-.5,dt*6);if(d>u.r+4){mv=1;u.x+=dx/d*u.spd*dt;u.z+=dz/d*u.spd*dt}if((u.cd-=dt)<=0){u.cd=u.rage?1.1:2;u.atk=0;const k=u.pt=((u.pt??-1)+1)%4;
+ else{f.aR.rotation.x=lerp(f.aR.rotation.x,-.5,dt*6);if(d>u.r+4){mv=1;const w=guide(u,t),ex=w?w[0]-u.x:dx,ez=w?w[1]-u.z:dz,l=Math.hypot(ex,ez)||1;u.x+=ex/l*u.spd*dt;u.z+=ez/l*u.spd*dt}if((u.cd-=dt)<=0){u.cd=u.rage?1.1:2;u.atk=0;const k=u.pt=((u.pt??-1)+1)%4;
   if(k==0)spell(u.x,u.z,u.r+4.5,1.3,u.dmg*1.2,0);
   else if(k==1)for(const v of H)spell(v.x,v.z,3,1.1,u.dmg,0);
   else if(k==2){for(let i=0;i<(u.rage?12:8);i++){const v=H[i%H.length];spell(v.x+rnd(7,-7),v.z+rnd(7,-7),2,.9+i*.13,u.dmg*.8,0)}}

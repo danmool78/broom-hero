@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>무기강화게임</title>
-<meta name="claude:search" content="무기강화게임: 낡은 빗자루로 시작해 전쟁에서 이기고, 왕에게 받은 금화로 무기를 강화하고 갑옷을 입고 상점에서 활, 방패, 망치, 대포, 마법책, 묠니르, 도깨비 방망이 같은 무기 25종과 갑옷 11벌을 사는 3D 액션 게임. 성, 한옥 마을, 도시, 놀이공원, 해적 항구, 달나라 맵에서 악당 12종과 싸우고 대장간에서 빗자루를 강화한다. 방을 만들어 최대 4명이 실시간으로 같이 싸우거나 대결하고, 거대 대장을 잡는다. 펫을 키우고 무기 두 개를 합치고 업적과 칭호를 모은다. 강화는 끝없이 할 수 있고, 다음 무기의 모습은 강화에 성공해야 알 수 있다. A 3D low-poly action and weapon upgrade (enhancement) game with live co-op for up to four players, played with keyboard, mouse or touch.">
+<title>빗자루용사</title>
+<meta name="claude:search" content="빗자루용사: 낡은 빗자루로 시작해 전쟁에서 이기고, 왕에게 받은 금화로 무기를 강화하고 갑옷을 입고 상점에서 활, 방패, 망치, 대포, 마법책, 묠니르, 도깨비 방망이 같은 무기 25종과 갑옷 11벌을 사는 3D 액션 게임. 성, 한옥 마을, 도시, 놀이공원, 해적 항구, 달나라 맵에서 악당 12종과 싸우고 대장간에서 빗자루를 강화한다. 방을 만들어 최대 4명이 실시간으로 같이 싸우거나 대결하고, 거대 대장을 잡는다. 펫을 키우고 무기 두 개를 합치고 업적과 칭호를 모은다. 강화는 끝없이 할 수 있고, 다음 무기의 모습은 강화에 성공해야 알 수 있다. A 3D low-poly action and weapon upgrade (enhancement) game with live co-op for up to four players, played with keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">
 <style>
 /*STYLE*/
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="3D 게임 화면"></canvas>
-<section id="title" class="screen"><div><h1 aria-label="무기강화게임"><span data-t="무기강화">무기강화</span><span data-t="게임">게임</span></h1><p>빗자루로 시작해 전설의 무기까지!</p></div>
+<section id="title" class="screen"><div><h1 aria-label="빗자루용사"><span data-t="빗자루">빗자루</span><span data-t="용사">용사</span></h1><p>빗자루 하나로 나라를 구하라!</p></div>
 <div class="row"><button id="start" disabled>불러오는 중…</button><button id="reset" class="s" hidden>처음부터 다시</button></div></section>
 <section id="hud" class="screen" hidden>
 <div id="top"><div class="hp"><div class="lab"><span>내 체력</span><span id="hpn"></span></div><div class="bar"><i id="hpb"></i></div><div id="vib" hidden></div></div>
@@ -23,7 +23,7 @@
 <section id="shop" class="screen" hidden><header><span class="gold big" id="gold2">0</span></header><div id="sp" class="panel side"><div><h2>상점</h2><p>무기, 갑옷, 펫이 있어요. 합치기에서는 무기 두 개를 하나로 만들어요.</p></div><div id="filt"></div><ul id="goods"></ul><button id="shopgo">대장간으로</button></div></section>
 <section id="ach" class="screen pop" role="dialog" aria-label="업적" hidden><div><h2>업적</h2><p id="ai"></p><button id="ax" class="s">닫기</button><ul id="al" class="pl"></ul></div></section>
 <section id="party" class="screen pop" role="dialog" aria-label="같이 싸우기" hidden><div><h2>같이 싸우기</h2><p id="mi" aria-live="polite"></p><div id="mk" role="group" aria-label="무엇을 할까요"><button data-m="" class="s">전쟁</button><button data-m="raid" class="s">거대 대장</button><button data-m="duel" class="s">대결</button></div><ul id="mu" class="pl"></ul><div id="mw"><button id="ma" class="s" aria-label="이전 전쟁">◀</button><b id="mt"></b><button id="mb" class="s" aria-label="다음 전쟁">▶</button></div><button id="mm">방 만들기</button><button id="ms">다 같이 전쟁 시작</button><button id="ml" class="s">방에서 나가기</button><button id="mx" class="s">닫기</button></div></section>
-<section id="pause" class="screen" hidden><h2>잠깐 멈춤</h2><p>이동 WASD 또는 방향키 · 공격 J, 클릭<br>점프 스페이스 · 회전 공격 K · 구르기 Shift · 무기 스킬 L · AI 켜고 끄기 I · 시점 바꾸기 V · 1인칭 F<br>높이 뛰면 공격을 피하고, 공중에서 공격하면 내려찍어요<br>같이 싸울 때는 멈춰도 전쟁이 계속돼요</p><button id="pc">계속하기</button><button id="pv" class="s"></button><button id="pn" class="s">음악 끄기</button><button id="pm" class="s">소리 모두 끄기</button><button id="pq" class="r">후퇴하기</button></section>
+<section id="pause" class="screen" hidden><h2>잠깐 멈춤</h2><p>이동 WASD 또는 방향키 · 공격 J, 클릭<br>점프 스페이스 · 회전 공격 K · 구르기 Shift · 무기 스킬 L · AI 켜고 끄기 I · 시점 바꾸기 V · 1인칭 F<br>높이 뛰면 공격을 피해요 · 공중에서도 공격, 회전, 스킬을 쓸 수 있고 세 번째 공격은 내려찍기예요<br>같이 싸울 때는 멈춰도 전쟁이 계속돼요</p><button id="pc">계속하기</button><button id="pv" class="s"></button><button id="pn" class="s">음악 끄기</button><button id="pm" class="s">소리 모두 끄기</button><button id="pq" class="r">후퇴하기</button></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {

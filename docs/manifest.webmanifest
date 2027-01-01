@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "무기강화게임",
-  "short_name": "무기강화",
+  "name": "빗자루용사",
+  "short_name": "빗자루용사",
   "description": "빗자루로 시작하는 3D 무기 강화 게임",
   "lang": "ko",
   "start_url": "./",

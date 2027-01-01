@@ -8,7 +8,7 @@ function layout(walls,posts,nav,rep){const d=nav.map(a=>nav.map(()=>1e9)),o={wal
  for(let k=0;k<n;k++)for(let i=0;i<n;i++){const a=d[i][k];if(a<1e8)for(let j=0;j<n;j++){const b=a+d[k][j];if(b<d[i][j])d[i][j]=b}}return o}
 const LAY={},loc=v=>v-Math.round(v/TILE)*TILE;
 // 벽이나 집 속이 아닌 빈 곳인지
-function clear(x,z,m=.8){if(L.rep){x=loc(x);z=loc(z)}return!L.walls.some(w=>x>w[0]-m&&x<w[1]+m&&z>w[2]-m&&z<w[3]+m)}
+function clear(x,z,m=.8){if(L.real)return L.real.clear(x,z,m);if(L.rep){x=loc(x);z=loc(z)}return!L.walls.some(w=>x>w[0]-m&&x<w[1]+m&&z>w[2]-m&&z<w[3]+m)}
 // 기와지붕: 처마 끝이 살짝 올라간다
 function giwa(w,d,h,up=.7){const g=new T.BoxGeometry(w,.24,d,w>1?10:1,1,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.abs(p.getX(i))/(w/2),b=Math.abs(p.getZ(i))/(d/2);p.setY(i,p.getY(i)+h*Math.pow(Math.max(0,1-b),1.4)+up*a**4*(.3+.7*b))}g.computeVertexNormals();return g}
 const pane=(w,h)=>new T.PlaneGeometry(w,h);
