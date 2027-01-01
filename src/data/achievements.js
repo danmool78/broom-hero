@@ -14,6 +14,6 @@ const ACH=[['kill',g=>`악당 ${fmt(g)}명 쓰러뜨리기`,[[100,'골목대장'
 ['map',g=>`맵 ${g}곳에서 이기기`,[[3,'여행가'],[6,'세계 일주자']]],
 ['folk',g=>`갇힌 주민 ${g}명 구하기`,[[4,'마을의 영웅'],[40,'마을 수호신']]],
 ['gift',g=>`선물 상자 ${g}개 열기`,[[10,'선물 사냥꾼'],[100,'산타의 친구']]]].flatMap(([k,d,t])=>t.map(([g,n],i)=>({id:k+i,k,g,n,i,d:d(g)})));
-const bump=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n},stat=k=>k=='top'?Math.max(...[S,...Object.values(S.items),S.arm,...Object.values(S.arms),...Object.values(S.pets)].map(o=>o.lv+(o.ov||0))):k=='war'?S.war:k=='wpn'?1+Object.keys(S.items).length:k=='arm'?1+Object.keys(S.arms).length:k=='pet'?Object.keys(S.pets).length:k=='map'?Object.keys(S.mw).length:S.st[k]||0;
+const bump=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n;dayBump(k,n)},stat=k=>k=='top'?Math.max(...[S,...Object.values(S.items),S.arm,...Object.values(S.arms),...Object.values(S.pets)].map(o=>o.lv+(o.ov||0))):k=='war'?S.war:k=='wpn'?1+Object.keys(S.items).length:k=='arm'?1+Object.keys(S.arms).length:k=='pet'?Object.keys(S.pets).length:k=='map'?Object.keys(S.mw).length:S.st[k]||0;
 const achGold=a=>Math.round(reward(S.war)*[.5,1,2,4,8][a.i]/10)*10,achReady=()=>ACH.filter(a=>!S.ach[a.id]&&stat(a.k)>=a.g).length;
 
