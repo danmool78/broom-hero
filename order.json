@@ -59,6 +59,7 @@
  "net/link-claude.js",
  "net/party.js",
  "net/sync.js",
+ "net/duel.js",
  "ui/party.js",
  "core/start.js"
 ]

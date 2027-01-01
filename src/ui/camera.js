@@ -7,7 +7,7 @@ function nextView(v=(S.cam+1)%VIEWS.length){S.cam=v;S.camTip=false;save();yaw=P.
 function drawView(){$('bV').innerHTML='시점 바꾸기 (V)<small>지금: '+VIEWS[S.cam]+'</small>';$('bV').classList.toggle('tip',S.camTip);$('pv').textContent='시점 바꾸기 (지금: '+VIEWS[S.cam]+')';$('bE').textContent=S.cam==4?'1인칭 끄기 (F)':'1인칭 (F)';$('bE').setAttribute('aria-pressed',S.cam==4)}
 function battleCam(dt,snap){const v=S.cam,k=snap?1:1-Math.exp(-6*dt);B.shake=Math.max(0,B.shake-dt);const s=calm?0:B.shake,j=()=>rnd(s,-s)*.6,me=v==4&&!P.dead;
  // 내 눈 시점에서는 내 몸을 감추고 팔과 무기만 보여 준다
- for(const c of P.f.b.children)c.visible=!me||c==P.f.aL||c==P.f.aR;P.f.lL.visible=P.f.lR.visible=!me;P.f.w.scale.setScalar(me?(tall?.34:.45):1);P.f.aR.position.set(me?.62:.4,me?1.12:1.03,me?.45:0);P.f.aL.position.set(me?-.62:-.4,me?1.12:1.03,me?.45:0);
+ for(const c of P.f.b.children)c.visible=!me||c==P.f.aL||c==P.f.aR;P.f.lL.visible=P.f.lR.visible=!me;P.f.w.scale.setScalar(me?(tall?.34:.45):1);P.f.aR.position.set(me?.62:ARMX,me?1.12:1.03,me?.45:0);P.f.aL.position.set(me?-.62:-ARMX,me?1.12:1.03,me?.45:0);
  if(v<3){const[h,b]=[tall?[16,13.2]:[12.2,12.6],tall?[24,18]:[19,18],tall?[30,2]:[24,2]][v];look.x=lerp(look.x,P.x,k);look.z=lerp(look.z,P.z-(v==2?1:2.2)-(B.mode=='raid'?3.5:0),k);const fa=B.mode=='raid'?1.45:1;const up=Math.max(0,P.y-2.5)*.8;cam.position.set(look.x+j(),h*fa+up+j(),look.z+b*fa+(v==2?0:1.5));cam.lookAt(look.x,(B.mode=='raid'&&v<2?2.6:.6)+up,look.z)}
  else{look.x=P.x;look.z=P.z;if(snap)yaw=P.face;else yaw+=Math.sin(P.face-yaw)*Math.min(1,dt*(v==4?4:2.4));const sx=Math.sin(yaw),sz=Math.cos(yaw),q=P.big>0?1.8:1;
   if(me){cam.position.set(P.x-sx*.45+j()*.3,P.y+2*q+j()*.3,P.z-sz*.45);cam.lookAt(P.x+sx*6,P.y+1.15*q,P.z+sz*6)}

@@ -1,5 +1,5 @@
 /* ── 변신 무기의 능력: 정해진 횟수만큼 공격하면 주제에 맞는 힘이 터진다 ── */
-function evoHit(){const o=ovW(S.eq);if(!o||P.dead||B.end)return;if((P.ev=(P.ev||0)+1)<evoNeed(o))return;P.ev=0;const e=evoOf(o),w=evoPow(o),g=e.g,sx=Math.sin(P.face),sz=Math.cos(P.face),t=near(P.x,P.z,1,11),x=t?t.x:P.x+sx*3,z=t?t.z:P.z+sz*3,F=x=>{P.hp=Math.min(P.max,P.hp+P.max*x);B.bits.burst(P.x,1.3,P.z,0x8affc0,10,3,1,.7)},ar=(x,z,r,m,q={})=>area(x,z,r,m,{c:g,...q});
+function evoHit(){const o=ovW(S.eq);if(!o||fair()||P.dead||B.end)return;if((P.ev=(P.ev||0)+1)<evoNeed(o))return;P.ev=0;const e=evoOf(o),w=evoPow(o),g=e.g,sx=Math.sin(P.face),sz=Math.cos(P.face),t=near(P.x,P.z,1,11),x=t?t.x:P.x+sx*3,z=t?t.z:P.z+sz*3,F=x=>{P.hp=Math.min(P.max,P.hp+P.max*x);B.bits.burst(P.x,1.3,P.z,0x8affc0,10,3,1,.7)},ar=(x,z,r,m,q={})=>area(x,z,r,m,{c:g,...q});
  if(e.id=='dragon'){for(let i=0;i<36;i++){const a=P.face+rnd(.5,-.5),v=rnd(18,7);B.bits.add(P.x+sx,1.3,P.z+sz,Math.sin(a)*v,rnd(2,-1),Math.cos(a)*v,i%2?g:0xffa02a,.6,2,0)}for(const u of foesIn(P.x+sx*3.5,P.z+sz*3.5,3.8)){sHit(u,w,sx*6,sz*6);u.burn=Math.max(u.burn||0,3)}noise(.5,700,.3,160)}
  else if(e.id=='phoenix'){ar(P.x,P.z,3.8,w*.9);for(const u of foesIn(P.x,P.z,3.8))u.burn=Math.max(u.burn||0,3);F(.04)}
  else if(e.id=='ice')ar(x,z,3.2,w,{slow:3.5,kb:2});
@@ -22,7 +22,7 @@ const evoHeal=o=>Math.min(.015,.002+.0003*o);
 const armorRig=(l,id='base')=>id=='base'?rig('armor'+l,ARMOR[l].o):rig('armor:'+id+l,setLook(id,l)),ovRig=(id,l)=>{const o=l==AMAX?ovA(id):0,r=armorRig(l,id);return o?{...evoArmor(id,o),set:id!='base'}:r},heroRig=()=>ovRig(armId(),aLv());
 const armHp=(id=armId(),l=aLv())=>(1+(l+(id=='base'?0:1))*.04)*1.08**(l==AMAX?ovA(id):0),armDef=(id=armId(),l=aLv())=>(1-(l+(id=='base'?0:1))*.035)*(id=='turtle'?.88-l*.012:1)*Math.max(.5,.98**(l==AMAX?ovA(id):0));
 // 갑옷 능력: 전투 중 매 순간 (뜨거운 깃털, 차가운 기운, 회복, 용의 불)
-function armorPower(dt){if(P.dead||B.end||S.aeq=='base')return;const l=aLv(),w=cw();
+function armorPower(dt){if(P.dead||B.end||S.aeq=='base'||fair())return;const l=aLv(),w=cw();
  if(wears('cloud'))P.hp=Math.min(P.max,P.hp+P.max*(.006+.001*l)*dt);
  if(wears('ice')){for(const u of foesIn(P.x,P.z,3+l*.15))if(!u.boss)u.slow=Math.max(u.slow||0,.25);if(Math.random()<dt*14){const a=rnd(PI*2),q=rnd(3,1);B.bits.add(P.x+Math.sin(a)*q,1.4,P.z+Math.cos(a)*q,0,-.8,0,0xe6fbff,.9,1,0)}}
  if(wears('fire')){if(Math.random()<dt*16)B.bits.add(P.x+rnd(.7,-.7),rnd(1.5,.2),P.z+rnd(.7,-.7),0,2,0,Math.random()<.5?0xff8a2a:0xffd24a,.5,1.3,0);if((B.af=(B.af??.7)-dt)<=0){B.af=.7;for(const u of foesIn(P.x,P.z,3)){hurt(u,w.atk*(.22+.02*l),0,0,'#ffb35a');B.bits.burst(u.x,1,u.z,0xff7a1a,5,4)}}}

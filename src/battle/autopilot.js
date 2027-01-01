@@ -1,5 +1,5 @@
 /* ── AI 안경: 손을 떼고 있으면 혼자서 움직이고, 쏘고, 피한다 ── */
-const hasAI=()=>S.eq=='glass'&&E.lv>=AI_LV;
+const hasAI=()=>S.eq=='glass'&&E.lv>=AI_LV&&!fair();
 function autopilot(){const e=near(P.x,P.z,1);if(!e)return;const d=Math.hypot(e.x-P.x,e.z-P.z)-e.r,o=B.boss,hit=o&&!o.dead&&o.atk>.2&&Math.hypot(o.ax-P.x,o.az-P.z)<3.8;let x=0,z=0,n=0;
  for(const u of foesIn(P.x,P.z,1.9)){const dx=P.x-u.x,dz=P.z-u.z,l=Math.hypot(dx,dz)||1,k=(u.boss?3:1)/Math.max(.5,l-u.r);x+=dx/l*k;z+=dz/l*k;n++}
  if(hit){const dx=P.x-o.ax,dz=P.z-o.az,l=Math.hypot(dx,dz)||1;x+=dx/l*6;z+=dz/l*6}

@@ -2,7 +2,7 @@
 // 점프: 높이 1을 넘으면 맞지 않는다. 공중에서 공격하면 내려찍는다
 /* ── 안경 벗기: 안경을 벗어 들면 눈에서 굵은 레이저가 쏟아진다. 보통 적은 닿는 순간 쓰러진다 ── */
 const OFF_T=2,OFF_L=17,bigG=new T.CylinderGeometry(1,1,1,18,1,true),tipG=new T.CylinderGeometry(1,.12,1,18,1,true);for(const g of[bigG,tipG]){g.translate(0,.5,0);g.rotateX(PI/2)}
-const offW=()=>1.35+E.lv*.09;
+const offW=()=>1.35+eLv()*.09;
 function glassesOff(){P.off=OFF_T;P.otk=0;P.atk=-1;P.spin=0;P.f.b.rotation.y=0;const t=near(P.x,P.z,1,OFF_L);if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);
  const c=cw().pow?cw().c:[0xffe98a,0xffe98a,0xffc04a,0xff5a4a,0xff8a2a,0x5fd0ff,0x6aff8a,0x3affd0,0x6a9cff,0xffa01a,0xffe14a][E.lv],g=new T.Group;
  for(const[k,C,o]of[[1,c,.4],[.68,c,.75],[.36,0xffffff,1]])for(const G0 of[tipG,bigG]){const m=new T.Mesh(G0,new T.MeshBasicMaterial({color:C,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide}));m.userData.k=k;m.userData.tip=G0==tipG;g.add(m)}

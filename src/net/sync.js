@@ -1,6 +1,6 @@
 // 보내기
-function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq,x:+P.x.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),y:+P.y.toFixed(1),p:+(P.hp/P.max).toFixed(3),a:NET.atk,g:NET.sk,l:(P.roll>0?1:0)|(P.spin>0?2:0)|(P.big>0?4:0),d:P.dead?1:0}};
- if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.map,...(B.place&&{pl:B.place}),tm:Math.round(B.t),wn:NET.win};
+function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq,x:+P.x.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),y:+P.y.toFixed(1),p:+(P.hp/P.max).toFixed(3),a:NET.atk,g:NET.sk,l:(P.roll>0?1:0)|(P.spin>0?2:0)|(P.big>0?4:0),d:P.dead?1:0,...(B.mode=='duel'&&{r:NET.rd})}};
+ if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.map,...(B.place&&{pl:B.place}),tm:Math.round(B.t+(NET.rd>1?99:0)),wn:NET.win,...(B.mode=='duel'&&{f:NET.df?1:0,b:NET.db,rd:NET.rd,sc:NET.sc,rw:NET.rw,q:B.rest>0?1:0})};
   d.u=B.units.filter(u=>!u.hero&&!u.rem&&!u.dead).slice(0,84).map(u=>{u.id??=++B.ids;return[u.id,Math.max(0,KC.indexOf(u.boss?'boss':u.kind||'ally')),u.x*10,u.z*10,Math.max(1,u.hp/u.max*1000),u.max,u.face*10,(u.elite?1:0)|(u.mini=='slime'?2:0)|(u.team?0:4)|(u.atk>=0?8:0)|(u.rage?16:0)|(u.slow>0?32:0)|(u.mini?64:0)].map((v,i)=>i==5?+v.toPrecision(3):Math.round(v)).join()});
   d.r=B.rings.slice(0,22).map(r=>{r.id??=++B.ids;return[r.id,r.m.position.x*10,r.m.position.z*10,r.s*10,r.t*100].map(Math.round).join()});
   d.dm={};for(const k in NET.rem)d.dm[k]=Math.round(NET.rem[k].dm*10)/10}
@@ -8,17 +8,17 @@ function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq
  if(B.mode=='duel'){d.pv={};for(const k in NET.rem)d.pv[k]=+(NET.rem[k].od||0).toFixed(2)}tell(d)}
 // 받기: 싸우는 동안 화면마다 한 번
 function netTick(dt){if(!NET.role)return;const now=performance.now();
- if(B.mode=='duel'){if(!B.go&&B.t>3&&!B.end){B.go=1;say('시작!',1);sfx.horn()}if(P.dead&&!B.end){$('msg').style.opacity=1;$('msg').textContent='쓰러졌어요'}}
+ if(B.mode=='duel'){if(!B.go&&B.t>3&&!B.end&&!(B.rest>0)){B.go=1;say('시작!',1);sfx.horn()}if(P.dead&&!B.end&&!(B.rest>0)){$('msg').style.opacity=1;$('msg').textContent='쓰러졌어요'}}
  else if(P.dead&&!B.end){P.down-=dt;$('msg').style.opacity=1;$('msg').textContent='다시 일어나기까지 '+Math.max(1,Math.ceil(P.down))+'초';if(P.down<=0){P.dead=undefined;P.hp=P.max*.6;P.inv=2;P.atk=-1;P.roll=P.spin=0;P.f.g.rotation.x=P.f.s.rotation.x=0;P.f.b.rotation.set(0,0,0);$('msg').style.opacity=0;wave(4,0x5affa0,.5);B.bits.burst(P.x,1,P.z,0x5affa0,24,6,1.3);sfx.up()}}
  for(const p of peers()){if(p.peer==me()||p.presence.pt!==NET.pt)continue;const h=obj(p.presence.h);if(h.i!==NET.sid)continue;let u=NET.rem[p.peer];
   if(!u){if(Object.keys(NET.rem).length>=TEAM-1)continue;const k=lookOf(p.presence.look);u=NET.rem[p.peer]=unit({team:B.mode=='duel'?1:0,rem:p.peer,lvl:k.lv,pv:0,rig:k.rig,wp:k.wp,w:k.w,max:100,x:fin(h.x,-FARX,FARX),z:fin(h.z,-FARX,FARX),y:0,dm:0,sa:h.a,sg:h.g,o:{},tag:tagFor((ACH.find(a=>a.id===obj(p.presence.look).ti)?.n.concat(' · ')||'')+nameOf(p))});NET.seen=true;if(k.pet){u.pet=k.pet;u.pet.position.set(u.x,0,u.z);B.sc.add(u.pet)}u.q=-1;u.qt=now}
-  if(u.q!==h.q){u.q=h.q;u.qt=now;u.tx=fin(h.x,-FARX,FARX);u.tz=fin(h.z,-FARX,FARX);u.face=fin(h.f,-99,99);u.ty=fin(h.y,0,14);u.hp=fin(h.p,0,1,1)*100;u.l=fin(h.l,0,7)|0;
-   if(h.d&&!u.dead){u.dead=.9;B.bits.burst(u.x,1,u.z,0x2f6fd0,14,5)}else if(!h.d&&u.dead){u.dead=undefined;u.f.g.rotation.x=0;wave2(u,3,0x5affa0)}
+  if(u.q!==h.q){u.q=h.q;u.qt=now;u.tx=fin(h.x,-FARX,FARX);u.tz=fin(h.z,-FARX,FARX);u.face=fin(h.f,-99,99);u.ty=fin(h.y,0,14);const old=B.mode=='duel'&&h.r!==NET.rd;u.rr=old?0:NET.rd;u.hp=old?100:fin(h.p,0,1,1)*100;u.l=fin(h.l,0,7)|0;
+   if(h.d&&!u.dead&&!old){u.dead=.9;B.bits.burst(u.x,1,u.z,0x2f6fd0,14,5)}else if(!h.d&&u.dead){u.dead=undefined;u.f.g.rotation.x=0;wave2(u,3,0x5affa0)}
    if(h.a!==u.sa){u.sa=h.a;if(u.atk<0)u.atk=0}if(h.g!==u.sg){u.sg=h.g;wave2(u,5,u.w.c);B.bits.burst(u.x,1.2,u.z,u.w.c,30,9,1.5,.8)}
-   if(B.mode=='duel'){const v=fin(obj(p.presence.pv)[me()],0,1e6);if(v>u.pv&&!B.end)hurt(P,P.max*.065*Math.min(6,v-u.pv)*clamp(1+(u.lvl-E.lv-E.ov)*.02,.6,1.6),0,0);u.pv=Math.max(u.pv,v)}
+   if(B.mode=='duel'){const v=fin(obj(p.presence.pv)[me()],0,1e6);if(v>u.pv&&!B.end&&!old)hurt(P,P.max*.065*Math.min(6,v-u.pv)*(B.fair?1:clamp(1+(u.lvl-E.lv-E.ov)*.02,.6,1.6)),0,0);u.pv=Math.max(u.pv,v)}
    else if(NET.role=='host'&&!B.end)guestHits(u,p.presence)}}
  for(const k in NET.rem){const u=NET.rem[k];if(now-u.qt>5000||!peers().some(p=>p.peer==k)){u.tag.remove();B.sc.remove(u.f.g);if(u.pet)B.sc.remove(u.pet);B.units=B.units.filter(v=>v!=u);delete NET.rem[k];if(!B.end)say('친구 한 명이 나갔어요',1.4)}}
- if(NET.role=='host'){if(B.mode=='duel'){const al=[...(P.dead?[]:[me()]),...Object.keys(NET.rem).filter(k=>!NET.rem[k].dead)];if(!B.end&&al.length<2&&B.t>(NET.seen?3.5:10)){NET.win=al[0]||'';finish(NET.win==me())}}
+ if(NET.role=='host'){if(B.mode=='duel')duelHost(dt)
   else if(P.dead&&!B.end&&!Object.values(NET.rem).some(u=>!u.dead))finish(false)}
  else{const h=hostOf(),s=obj(h?.presence.s),q=obj(h?.presence.h).q;if(s.i===NET.sid&&q!==NET.q){NET.q=q;NET.qt=now;fromHost(h.presence,s)}if(!B.end&&(!h||s.i!==NET.sid||s.e===3||now-NET.qt>6000)){alone();return}}
  if((NET.acc+=dt)>HZ){NET.acc=0;netSend()}}
@@ -27,7 +27,7 @@ const wave2=(u,R0,c)=>{slash(fullG,u.x,u.z,0,R0,c,.5,.45,.9).grow=R0};
 function guestHits(u,d){const o=obj(d.o);NET.quiet=true;for(const id in o){const v=list(o[id]).map(x=>fin(x,-1e99,1e99)),t=B.units.find(t=>t.id==id);if(!t||t.dead||!t.team)continue;const w=u.o[id]||[0,0,0,0],dx=clamp((v[1]||0)-w[1],-9,9),dz=clamp((v[2]||0)-w[2],-9,9);u.o[id]=[v[0]||0,v[1]||0,v[2]||0,v[3]||0];t.x+=dx;t.z+=dz;if(v[3]>w[3])t.slow=2;if(v[0]>w[0])hurt(t,v[0]-w[0],0,0,null);if(B.end)break}NET.quiet=false;
  const fz=fin(d.fz,0,1e6);if(fz>(u.fz||0))B.freeze=2.5;u.fz=fz;for(const id of list(d.ch).slice(-12)){const t=B.units.find(t=>t.id===id);if(t&&t.team&&!t.boss&&!t.dead)turn(t,enemyDmg(B.n)*2)}}
 // 손님: 방장이 보낸 악당과 병사를 그대로 따라 그린다
-function fromHost(d,s){B.kills=fin(s.k,0,9999);B.total=Math.max(1,fin(s.t,1,9999,1));B.spawned=fin(s.c,0,9999);const on=new Set;
+function fromHost(d,s){B.kills=fin(s.k,0,9999);B.total=Math.max(1,fin(s.t,1,9999,1));B.spawned=fin(s.c,0,9999);const on=new Set;if(B.mode=='duel')duelGuest(s);
  if(!B.end)for(const r of list(d.u).slice(0,90)){const v=String(r).split(',').map(Number);if(v.length!=8||v.some(x=>!Number.isFinite(x)))continue;const[id,kc,x,z,hp,max,fa,fl]=v,k=KC[kc];if(!k)continue;on.add(id);let u=B.units.find(u=>u.id===id);if(u?.dead)continue;
   if(!u){const X=clamp(x/10,-FARX,FARX),Z=clamp(z/10,-FARX,FARX);if(k=='boss'){spawnBoss();u=B.boss;u.x=X;u.z=Z}else u=k=='ally'?ally(X,Z):foe(Z,k,fl&2?'slime':'call',X,!!(fl&1));Object.assign(u,{id,mini:fl&2?'slime':fl&64?'call':undefined,pup:1,out:null,px:X,pz:Z,atk:-1})}
   u.tx=clamp(x/10,-FARX,FARX);u.tz=clamp(z/10,-FARX,FARX);u.max=Math.max(1,max);u.hp=clamp(hp,1,1000)/1000*u.max;u.face=fa/10;u.team=fl&4?0:1;u.rage=fl&16;if(fl&32)u.slow=Math.max(u.slow||0,.3);if(fl&8){if(!u.sw){u.sw=1;u.atk=0;u.hitd=false}}else u.sw=0}
@@ -44,5 +44,5 @@ const tagFor=t=>{const e=document.createElement('span');e.className='tag';e.text
 function netHud(){for(const k in NET.rem||{}){const u=NET.rem[k];_v.set(u.x,2.7+u.y,u.z).project(cam);u.tag.style.transform=`translate(${(_v.x+1)/2*W}px,${(1-_v.y)/2*H}px) translate(-50%,-100%)`;u.tag.style.opacity=_v.z<1?1:0}}
 function fall(){P.down=8;say('쓰러졌다…',1);sfx.lose();endOff()}
 // 방장이 사라지면 지금 모습 그대로 혼자 이어서 싸운다
-function alone(){for(const u of B.units)if(u.pup){u.pup=0;u.atk=-1;u.cd=1;u.sw=0;u.hitd=false}B.units=B.units.filter(u=>{if(u.rem){u.tag.remove();B.sc.remove(u.f.g);if(u.pet)B.sc.remove(u.pet)}return!u.rem});NET.rem={};NET.left=NET.sid;leaveRoom('방장이 나가서 방이 닫혔어요.');if(B.mode=='duel')finish(!P.dead);else if(P.dead)finish(false);else say('방장이 나갔어요. 혼자 이어서 싸워요!',2.2)}
-function netOver(quit){document.querySelectorAll('#nums .tag').forEach(e=>e.remove());if(!NET.role)return;const r=NET.role;NET.left=r=='guest'?NET.sid:0;NET.role='';NET.rem={};if(quit){if(r=='host')tell({s:{i:NET.sid,n:B.n,e:3}});leaveRoom();return}tell(r=='host'?{u:null,r:null,dm:null,h:null,pv:null}:{h:null,o:null,fz:null,ch:null,pv:null})}
+function alone(){for(const u of B.units)if(u.pup){u.pup=0;u.atk=-1;u.cd=1;u.sw=0;u.hitd=false}B.units=B.units.filter(u=>{if(u.rem){u.tag.remove();B.sc.remove(u.f.g);if(u.pet)B.sc.remove(u.pet)}return!u.rem});NET.rem={};NET.left=NET.sid;leaveRoom('방장이 나가서 방이 닫혔어요.');if(B.mode=='duel')finish(true);else if(P.dead)finish(false);else say('방장이 나갔어요. 혼자 이어서 싸워요!',2.2)}
+function netOver(quit){if(B)B.fair=false;document.querySelectorAll('#nums .tag').forEach(e=>e.remove());if(!NET.role)return;const r=NET.role;NET.left=r=='guest'?NET.sid:0;NET.role='';NET.rem={};if(quit){if(r=='host')tell({s:{i:NET.sid,n:B.n,e:3}});leaveRoom();return}tell(r=='host'?{u:null,r:null,dm:null,h:null,pv:null}:{h:null,o:null,fz:null,ch:null,pv:null})}

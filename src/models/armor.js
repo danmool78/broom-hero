@@ -47,5 +47,5 @@ function setLook(id,l){const A=ASET.find(a=>a.id==id),[m,t]=ATI[l],c=ACOL[id+l]?
   if(l>4)both(s=>b.push([cone(.06,.16+l*.018,5),t,s*(.42+l*.006),1.2,0,0,0,-s*.6]));
   if(l>7)both(s=>b.push([plate([[0,0],[.18,.3],[.1,-.05]],.03),t,s*.36,1.42,-.05,0,s<0?PI:0]));
   if(l==10)for(let i=0;i<8;i++){const a=i*PI/4;b.push([rock(.05),0xfff3a0,Math.sin(a)*.62,.95+Math.cos(a)*.62,-.5])}}}}
-const armId=()=>S.aeq,armNow=()=>S.aeq=='base'?S.arm:S.arms[S.aeq],aLv=()=>armNow().lv,baseLv=()=>S.aeq=='base'?S.arm.lv:-1,wears=k=>S.aeq==k;
+const armId=()=>S.aeq,armNow=()=>S.aeq=='base'?S.arm:S.arms[S.aeq],aLv=()=>fair()?0:armNow().lv,baseLv=()=>S.aeq=='base'&&!fair()?S.arm.lv:-1,wears=k=>S.aeq==k&&!fair();
 const aName=(id,l)=>{const o=l==AMAX?ovA(id):0;return o?evoName(id=='base'?'갑옷':ASET.find(a=>a.id==id).n0,o):id=='base'?ARMOR[l].n:ASET.find(a=>a.id==id).n[l]},aDesc=(id,l)=>id=='base'?ARMOR[l].d:ASET.find(a=>a.id==id).d+' 강화할수록 능력이 세진다.'+(l==AMAX&&ovA(id)?` 변신의 힘: 싸우는 동안 체력이 1초에 ${(evoHeal(ovA(id))*100).toFixed(1)}%씩 찬다.`:''),aThumb=(id,l)=>thumb(id=='base'?'armor':'armor:'+id,l);
