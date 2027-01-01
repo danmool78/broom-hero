@@ -11,8 +11,9 @@ if lost:sys.exit('order.json 에 없는 파일: '+', '.join(sorted(lost)))
 rd=lambda f:(S/f).read_text()
 page=rd('page.html').replace('/*STYLE*/\n',rd('style.css'))
 def check(code,name):
+    # 엄격하게 읽어서 함수 이름이 겹치는 것도 찾는다
     # 이름이 겹치거나 괄호가 틀리면 여기서 멈춘다
-    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write('{\n'+code+'}\n')
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write('"use strict";{\n'+code+'}\n')
     q=subprocess.run(['node','--check',t.name],capture_output=True,text=True);pathlib.Path(t.name).unlink()
     if q.returncode:sys.exit(name+' 에 잘못된 곳이 있어요:\n'+q.stderr)
 def ids(t):
