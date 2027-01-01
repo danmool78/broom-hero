@@ -48,6 +48,7 @@
  "battle/battle.js",
  "ui/battle-hud.js",
  "ui/camera.js",
+ "ui/minimap.js",
  "ui/king.js",
  "ui/forge.js",
  "ui/pets.js",

@@ -159,3 +159,7 @@ button.s:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,
 #duel div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;max-width:96px}#duel .dn{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#duel .ds{display:flex;gap:4px}#duel .ds span{width:13px;height:13px;border-radius:50%;border:2px solid var(--edge);background:#2c0816}#duel .ds .on{background:radial-gradient(circle at 35% 30%,#fff6b8,#ffc62e 55%,#ef9212)}#duel .dt{font-size:25px;min-width:38px;text-align:center;color:#ffe98a}#duel .dt.hot{color:#ff8a95}
 #dof{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dof[hidden]{display:none}#dof button{min-height:46px;padding:6px;font-size:16px}#dof button[aria-pressed=true]{background:linear-gradient(#ffec8f,#ffc933 50%,#f79a1b);color:var(--ink);text-shadow:none}
 #kmore{display:flex;flex-direction:column;align-items:center;gap:6px}#kag{width:100%;margin-top:12px}#kag[hidden]{display:none}#kan{font-size:15px;color:var(--gold)}#kan:empty{display:none}
+/* 작은 지도 */
+#mini{position:absolute;top:74px;right:max(12px,env(safe-area-inset-right,0px));width:148px;height:148px;border-radius:50%;border:3px solid var(--edge);box-shadow:0 0 0 2.5px #f0b23a,0 0 0 5px var(--edge),0 5px 10px rgba(20,0,8,.45);background:var(--deep);pointer-events:none}
+@media(max-width:640px){#mini{top:196px;width:104px;height:104px}}
+@media(max-height:520px){#mini{top:70px;right:138px;width:92px;height:92px}}

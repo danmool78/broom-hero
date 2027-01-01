@@ -175,6 +175,10 @@ button.s:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,
 #duel div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;max-width:96px}#duel .dn{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#duel .ds{display:flex;gap:4px}#duel .ds span{width:13px;height:13px;border-radius:50%;border:2px solid var(--edge);background:#2c0816}#duel .ds .on{background:radial-gradient(circle at 35% 30%,#fff6b8,#ffc62e 55%,#ef9212)}#duel .dt{font-size:25px;min-width:38px;text-align:center;color:#ffe98a}#duel .dt.hot{color:#ff8a95}
 #dof{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dof[hidden]{display:none}#dof button{min-height:46px;padding:6px;font-size:16px}#dof button[aria-pressed=true]{background:linear-gradient(#ffec8f,#ffc933 50%,#f79a1b);color:var(--ink);text-shadow:none}
 #kmore{display:flex;flex-direction:column;align-items:center;gap:6px}#kag{width:100%;margin-top:12px}#kag[hidden]{display:none}#kan{font-size:15px;color:var(--gold)}#kan:empty{display:none}
+/* 작은 지도 */
+#mini{position:absolute;top:74px;right:max(12px,env(safe-area-inset-right,0px));width:148px;height:148px;border-radius:50%;border:3px solid var(--edge);box-shadow:0 0 0 2.5px #f0b23a,0 0 0 5px var(--edge),0 5px 10px rgba(20,0,8,.45);background:var(--deep);pointer-events:none}
+@media(max-width:640px){#mini{top:196px;width:104px;height:104px}}
+@media(max-height:520px){#mini{top:70px;right:138px;width:92px;height:92px}}
 #party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="3D 게임 화면"></canvas>
@@ -183,7 +187,7 @@ button.s:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,
 <section id="hud" class="screen" hidden>
 <div id="top"><div class="hp"><div class="lab"><span>내 체력</span><span id="hpn"></span></div><div class="bar"><i id="hpb"></i></div><div id="vib" hidden></div></div>
 <div class="hp"><div class="lab"><span id="wn"></span><span id="en"></span></div><div class="bar e"><i id="eb"></i></div></div><button id="bP" class="s">멈춤</button></div>
-<div id="duel" hidden></div><div id="bossbox" hidden><div class="lab"><span id="bn"></span></div><div class="bar"><i id="bb"></i></div></div>
+<canvas id="mini" role="img" aria-label="작은 지도"></canvas><div id="duel" hidden></div><div id="bossbox" hidden><div class="lab"><span id="bn"></span></div><div class="bar"><i id="bb"></i></div></div>
 <button id="bI" class="s" hidden></button><button id="bV" class="s" aria-label="시점 바꾸기"></button><button id="bE" class="s" aria-pressed="false">1인칭 (F)</button><div id="way" hidden><i></i><span></span></div><div id="nums"></div><div id="msg" class="big"></div><div id="stick" hidden><i></i></div>
 <div id="pads"><button id="bR" class="r"><em></em><span>구르기</span><small>Shift</small></button><button id="bS" class="r"><em></em><span>회전</span><small>K</small></button><button id="bG"><em></em><span id="bGn">스킬</span><small>L</small></button><button id="bJ"><em></em><span>점프</span><small>Space</small></button><button id="bA"><span>공격</span><small>J</small></button></div></section>
 <section id="king" class="screen" hidden><div class="panel"><h2 id="kt"></h2><p id="ks"></p><div id="pay"><div><small id="kd"></small><span class="big coin" id="kg">0</span></div><button id="kgo"></button></div><div id="kmore"><button id="kag" hidden>한 판 더!</button><small id="kan" aria-live="polite"></small></div></div></section>
@@ -1379,7 +1383,7 @@ function battle(dt){B.t+=dt;netTick(dt);if(B.stop>0){B.stop-=dt;dt*=.1}if(B.end)
  B.bits.up(dt)}
 // 악당이나 상대가 멀리 있으면 어느 쪽인지 알려 준다
 function wayHud(){const t=P.dead||B.end?null:B.boss&&!B.boss.dead?B.boss:near(P.x,P.z,1,1e9),d=t?Math.hypot(t.x-P.x,t.z-P.z):0,w=$('way');w.hidden=d<17;if(w.hidden)return;_v.set(t.x-P.x,0,t.z-P.z);const f=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);if(S.cam==2)f.set(0,0,-1);const a=Math.atan2(f.z*-_v.x+f.x*_v.z,f.x*_v.x+f.z*_v.z);w.firstChild.style.transform=`rotate(${a}rad)`;w.lastChild.textContent=(t.rem?'상대 ':t.boss?'대장 ':'악당 ')+Math.round(d)+'m'}
-function hud(dt){wayHud();$('hpb').style.width=P.hp/P.max*100+'%';pips();$('hpn').textContent=Math.ceil(P.hp)+' / '+P.max;const l=Math.max(0,B.total-B.kills)+(B.won?0:1);$('en').textContent=B.won?'':B.mode=='duel'?'남은 상대 '+B.units.filter(u=>u.rem&&!u.dead).length:B.mode?'거대 대장':'남은 적 '+l;$('eb').style.width=l/(B.total+1)*100+'%';if(B.boss)$('bb').style.width=B.boss.hp/B.boss.max*100+'%';duelHud();
+function hud(dt){wayHud();miniMap(dt);$('hpb').style.width=P.hp/P.max*100+'%';pips();$('hpn').textContent=Math.ceil(P.hp)+' / '+P.max;const l=Math.max(0,B.total-B.kills)+(B.won?0:1);$('en').textContent=B.won?'':B.mode=='duel'?'남은 상대 '+B.units.filter(u=>u.rem&&!u.dead).length:B.mode?'거대 대장':'남은 적 '+l;$('eb').style.width=l/(B.total+1)*100+'%';if(B.boss)$('bb').style.width=B.boss.hp/B.boss.max*100+'%';duelHud();
  $('bS').firstChild.style.height=clamp(P.scd/5,0,1)*100+'%';$('bG').firstChild.style.height=clamp(P.gcd/skillOf(S.eq).cd,0,1)*100+'%';$('bJ').firstChild.style.height=clamp(P.jcd,0,1)*100+'%';$('bR').firstChild.style.height=clamp(P.rcd/1.3,0,1)*100+'%';if(sayT>0&&(sayT-=dt)<=0)$('msg').style.opacity=0;
  for(const k of NUM)if(k.t>0){k.t-=dt;k.y+=dt*1.6;_v.set(k.x,k.y,k.z).project(cam);k.e.style.transform=`translate(${(_v.x+1)/2*W}px,${(1-_v.y)/2*H}px) translate(-50%,-50%)`;k.e.style.opacity=k.t>0&&_v.z<1?Math.min(1,k.t*4):0}
  const rx=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);let i=0;for(const u of B.units)if(!u.dead&&!u.hero&&!u.boss&&(u.hp<u.max||u.rem)&&i<110){const y=2.25*u.sc+.1,w=u.sc,k=u.hp/u.max;B.b1.setMatrixAt(i,_m.compose(_v.set(u.x,y,u.z),cam.quaternion,_s.set(w+.08,1.6,1)));B.b2.setMatrixAt(i,_m.compose(_v.set(u.x-rx.x*(1-k)*w/2,y-rx.y*(1-k)*w/2,u.z-rx.z*(1-k)*w/2),cam.quaternion,_s.set(w*k,1,1)));B.b2.setColorAt(i,_c.set(u.team?0xff5468:0x5ab4ff));i++}
@@ -1401,6 +1405,30 @@ function battleCam(dt,snap){const v=S.cam,k=snap?1:1-Math.exp(-6*dt);B.shake=Mat
  // 카메라 바로 앞을 가리는 악당과 병사는 잠깐 감춘다
  for(const u of B.units)if(u!=P){const dx=u.x-P.x,dz=u.z-P.z,bk=-(dx*Math.sin(yaw)+dz*Math.cos(yaw)),sd=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));u.f.g.visible=!(me&&!u.team&&!u.rem&&Math.hypot(dx,dz)<2.2)&&!(v>2&&bk>(me?-.35:1.1)*(u.boss?0:1)&&bk<8&&sd<(me?1:2.6)+u.r)}
  B.sun.position.set(look.x+8,16,look.z+9);B.sun.target.position.set(look.x,0,look.z-3);roam()}
+/* ───────── 작은 지도 ─────────
+   지금 맵을 하늘에서 한 번 찍어 두고(shoot), 그 위에 악당과 친구를 점으로 그린다.
+   멀리 걸어가거나 새 동네가 지어지면 다시 찍는다 */
+const MINI={g:$('mini').getContext('2d'),pic:document.createElement('canvas'),cam:new T.OrthographicCamera(-1,1,1,-1,1,240),b:null,x:0,z:0,t:0,at:0},MR=42,MA=84; // MR: 지도에 보이는 거리, MA: 찍어 두는 거리
+function shoot(){const m=MINI,c=m.cam,a=W/H,k=a<1?[MA,MA/a]:[MA*a,MA];[c.left,c.right,c.top,c.bottom]=[-k[0],k[0],k[1],-k[1]];c.position.set(P.x,120,P.z);c.up.set(0,0,-1);c.lookAt(P.x,0,P.z);c.updateProjectionMatrix();
+ // 움직이는 것과 하늘은 감추고, 안개와 그림자는 잠깐 치운다
+ const f=B.sc.fog,f0=f&&[f.near,f.far],sun=B.sun,s0=sun.position.clone(),t0=sun.target.position.clone(),hid=[B.back,B.b1,B.b2,B.bits?.m,B.gift?.m,...B.units.flatMap(u=>[u.f.g,u.pet])].filter(o=>o&&o.visible),roof=B.roof.visible,see=SEE.value.w;
+ for(const o of hid)o.visible=false;if(f){f.near=1e5;f.far=2e5}sun.position.x+=900;sun.target.position.x+=900;B.roof.visible=true;SEE.value.w=0;
+ R.render(B.sc,c);const e=R.domElement,n=Math.min(e.width,e.height);m.pic.width=m.pic.height=384;m.pic.getContext('2d').drawImage(e,(e.width-n)/2,(e.height-n)/2,n,n,0,0,384,384);
+ for(const o of hid)o.visible=true;if(f)[f.near,f.far]=f0;sun.position.copy(s0);sun.target.position.copy(t0);B.roof.visible=roof;SEE.value.w=see;m.b=B;m.x=P.x;m.z=P.z;m.at=B.t;m.n=B.sc.children.length}
+function miniMap(dt){const m=MINI;if((m.t-=dt)>0&&m.b==B)return;m.t=.1;const e=m.g.canvas,px=Math.round(e.clientWidth*Math.min(2,devicePixelRatio||1));if(!px)return;if(e.width!=px)e.width=e.height=px;
+ if(m.b!=B||Math.hypot(P.x-m.x,P.z-m.z)>MA-MR-4||L.real&&B.t-m.at>4&&m.n!=B.sc.children.length)shoot();
+ // 등 뒤와 1인칭 시점에서는 내가 보는 쪽이 위가 되게 돌린다
+ const g=m.g,c=px/2,k=c/MR,rot=S.cam>2?yaw-PI:0,cs=Math.cos(rot),sn=Math.sin(rot),to=(x,z)=>{const a=(x-P.x)*k,b=(z-P.z)*k;return[a*cs-b*sn,a*sn+b*cs]},u1=px/104;
+ g.setTransform(1,0,0,1,c,c);g.clearRect(-c,-c,px,px);g.save();g.beginPath();g.arc(0,0,c-2*u1,0,7);g.clip();g.fillStyle='#'+B.sc.background.getHexString();g.fillRect(-c,-c,px,px);g.rotate(rot);const s=MA*2*k;g.drawImage(m.pic,(m.x-P.x)*k-s/2,(m.z-P.z)*k-s/2,s,s);g.fillStyle='rgba(255,246,225,.16)';g.fillRect(-c*2,-c*2,px*2,px*2);g.restore();
+ const dot=(x,z,r,col,far=true)=>{let[a,b]=to(x,z);const d=Math.hypot(a,b),R0=c-(r+3)*u1,out=d>R0;if(out){if(!far)return;a*=R0/d;b*=R0/d;r*=.72}g.beginPath();g.arc(a,b,r*u1,0,7);g.fillStyle=col;g.fill();g.lineWidth=1.2*u1;g.strokeStyle=col=='#7cc4ff'?'#123a66':'#fff';g.stroke();return[a,b]};
+ if(B.gift){const[a,b]=to(B.gift.x,B.gift.z),w=3.4*u1;if(Math.hypot(a,b)<c-6*u1){g.fillStyle='#ffe14a';g.strokeStyle='#260612';g.lineWidth=1.3*u1;g.fillRect(a-w,b-w,w*2,w*2);g.strokeRect(a-w,b-w,w*2,w*2);g.fillStyle='#ff5a7a';g.fillRect(a-w*.28,b-w,w*.56,w*2)}}
+ for(const f of B.folk||[])if(!f.ok)dot(P.x+loc(f.x-P.x),P.z+loc(f.z-P.z),3.4,'#ff9ad0');
+ for(const u of B.units)if(!u.dead&&!u.hero&&!u.team&&!u.rem)dot(u.x,u.z,2.6,'#7cc4ff',false);
+ for(const u of B.units)if(!u.dead&&u.team&&!u.boss&&!u.rem)dot(u.x,u.z,2.9,'#f0213c');
+ for(const u of B.units)if(!u.dead&&u.rem)dot(u.x,u.z,4,u.team?'#f0213c':'#1f86ff');
+ if(B.boss&&!B.boss.dead){const q=dot(B.boss.x,B.boss.z,6.2,'#d4142c');g.save();g.translate(...q);g.scale(u1,u1);g.beginPath();for(const[x,y]of[[-3.6,2.4],[-4,-2.2],[-1.8,0],[0,-3.2],[1.8,0],[4,-2.2],[3.6,2.4]])g.lineTo(x,y);g.closePath();g.fillStyle='#ffe14a';g.fill();g.restore()}
+ // 나: 바라보는 쪽을 가리키는 화살표
+ g.save();g.rotate(PI-P.face+rot);g.scale(u1,u1);g.beginPath();g.moveTo(0,-7.5);g.lineTo(5.6,5.6);g.lineTo(0,2.8);g.lineTo(-5.6,5.6);g.closePath();g.fillStyle='#fff';g.strokeStyle='#260612';g.lineWidth=2.2;g.lineJoin='round';g.stroke();g.fill();g.restore()}
 function endWar(){netOver();if(B.mode){const raid=B.mode=='raid',k=raid?B.won?4:.5*(1-(B.boss?B.boss.hp/B.boss.max:1)):B.won?.3:.1,base=Math.round(reward(raid?B.n:S.war)*k),bonus=raid&&B.won?Math.round(base*.4*P.hp/P.max):0;S.gold+=base+bonus;save();king({mode:B.mode,won:B.won,base,bonus,n:B.n});return}
  const pr=B.kills/(B.total+1);let base,bonus,pum=0,dog=0;if(B.won){base=reward(B.n);pum=wears('pumpkin')?Math.round(base*(.15+aLv()*.02)):0;dog=S.pet=='dog'?Math.round(base*(.1+petLv('dog')*.01)):0;bonus=Math.round(base*.4*P.hp/P.max)+Math.round(B.pan||0)+pum+dog}else{base=Math.round(reward(B.n)*.35*pr);bonus=0}
  const mapb=B.won&&!S.mw[B.map]?Math.round(base*.5):0;if(B.won)S.mw[B.map]=1;bonus+=mapb;const first=B.won&&B.n==S.war;S.gold+=base+bonus;if(first)S.war++;save();sel=B.won?Math.min(S.war,B.n+1):B.n;king({mapb,map:B.map,pum,dog,pan:B.won?Math.round(B.pan||0):0,won:B.won,base,bonus,n:B.n,first})}
