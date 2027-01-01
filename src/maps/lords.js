@@ -47,7 +47,7 @@ const lordWp=k=>{const w=LORDS[k].w;return typeof w=='function'?w():foeWeapon(w|
 // 대장의 얼굴 그림
 const lordPic={},lordFace=k=>lordPic[k]??=(()=>{thumb('broom',0);const f=figure(lordRig(k),lordWp(k)),o=new T.Group;f.g.rotation.y=.32;f.g.position.y=-1.5;o.add(f.g);o.scale.setScalar(1.28);TS.add(o);TR.render(TS,TC);TS.remove(o);return TR.domElement.toDataURL()})();
 // 대장의 기술: 이름을 외치고 바닥에 미리 알린 다음 터진다
-function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();LP[l.f](u,t,l.c);B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
+function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();{const d=u.dmg;u.dmg*=.85;LP[l.f](u,t,l.c);u.dmg=d}B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
 function lordStart(){ACH.push(...[[1,'대장 사냥꾼'],[6,'전설 사냥꾼'],[19,'대장들의 대장']].map(([g,n],i)=>({id:'lord'+i,k:'lord',g,n,i,d:`동네 대장 ${g}종류 이기기`})));
  const sw=startWar;startWar=(n,m='',map='field')=>{sw(n,m,map);if(map!='real'||m)return;const k=lordAt(PL),l=LORDS[k];B.champ={rig:lordRig(k),wp:lordWp(k),t:l.n,lord:k,sc:l.sc,act:lordAct}};
  const f0=finish;finish=w=>{const was=B.end,k=B.champ?.lord;f0(w);if(w&&!was&&k&&!S.st['L_'+k]){bump('L_'+k);bump('lord');setTimeout(()=>toast(`새 대장을 이겼어요! ${LORDS[k].n} (${S.st.lord}/${Object.keys(LORDS).length})`,4200),900)}};

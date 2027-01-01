@@ -8,7 +8,7 @@ const winLine=()=>{const n=S.st.duelp||0,w=S.st.duel||0,k=S.st.dstr||0;return n?
 function duelSpot(){const q=mates(NET.pt).map(p=>p.peer).sort().indexOf(me())%4;[P.x,P.z]=[[-7,-7],[7,-7],[0,-14],[0,0]][Math.max(0,q)];P.y=0;warp(P);if(L.real)L.real.free(P);P.face=Math.atan2(-P.x,-7-P.z);P.inv=3;yaw=P.face;battleCam(0,true)}
 function duelReset(){NET.rd=1;NET.sc={};NET.rw='';$('duel').hidden=B.mode!='duel';NET.hk='';if(B.mode!='duel')return;B.fair=!!NET.df;B.rest=0;if(B.fair){P.max=P.hp=100}duelSpot();say(NET.db==3?'첫 번째 판!':'준비…',2)}
 // 다음 판: 모두 제자리에서 체력을 가득 채우고 다시 겨룬다
-function newRound(n){NET.rd=n;B.t=0;B.go=0;B.rest=0;B.freeze=0;B.stop=0;B.sk.forEach(s=>s.done?.(true));B.sk=[];for(const s of[...B.shots,...B.mine])B.sc.remove(s.m);B.shots=[];B.mine=[];for(const r of B.rings)B.sc.remove(r.m);B.rings=[];endOff();
+function newRound(n){NET.rd=n;B.t=0;B.go=0;B.rest=0;B.freeze=0;B.stop=0;skillsOff();for(const s of[...B.shots,...B.mine])B.sc.remove(s.m);B.shots=[];B.mine=[];for(const r of B.rings)B.sc.remove(r.m);B.rings=[];endOff();
  Object.assign(P,{dead:undefined,hp:P.max,atk:-1,roll:0,spin:0,vy:0,slam:0,air:0,big:0,ghost:0,zoom:0,slow:0,burn:0,kx:0,kz:0,gcd:3,scd:0,rcd:0,jcd:0});P.f.g.rotation.x=P.f.s.rotation.x=0;P.f.b.rotation.set(0,0,0);P.f.g.position.y=0;
  for(const k in NET.rem){const u=NET.rem[k];u.dead=undefined;u.hp=100;u.f.g.rotation.x=0;u.burn=u.slow=0}duelSpot();say(n+'번째 판!',2);sfx.horn();netSend()}
 const duelEnd=w=>{B.rest=2.8;NET.rw=w;say(w?w==me()?'이번 판 승리!':nameOf(peers().find(p=>p.peer==w)||{peer:w,presence:{}})+' 승리!':'비겼다! 다시!',2.4);w==me()?sfx.win():sfx.lose()};

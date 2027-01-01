@@ -1,10 +1,16 @@
-const reward=n=>Math.round(10*1.45**(n-1))*10;        // 왕의 상금
-const enemyHp=n=>24*1.38**(n-1)*(n>10?1.35:1),enemyDmg=n=>(4+1.6*(n-1)+.07*(n-1)**2)*1.08**Math.max(0,n-12);   // 13번째 전쟁부터는 무한 강화에 맞춰 더 세진다
+/* 숫자는 가상 용사(걸음마, 초보, 보통, 잘하는 사람)가 처음부터 100번 해 본 결과로 맞췄다 */
+const bigWar=n=>n%5==0;                                // 5번째마다 큰 전쟁: 대장이 세고 상금이 1.5배
+const reward=n=>Math.round(10*1.45**(n-1)*(bigWar(n)?1.5:1))*10;        // 왕의 상금
+const enemyHp=n=>24*1.38**(n-1)*(n>10?1.35:1),enemyDmg=n=>(4+1.6*(n-1)+.07*(n-1)**2)*(3-2*Math.exp(-(n-1)/7))*1.08**Math.max(0,n-12);   // 13번째 전쟁부터는 무한 강화에 맞춰 더 세진다
 // 악당 종류. from: 몇 번째 전쟁부터 나오는지, w: 얼마나 자주 나오는지, hp/dmg: 배율
 const KIND={std:{n:'졸병',from:1,w:5,hp:1,dmg:1,spd:3.4,rng:1.5},bow:{n:'궁수',from:2,w:2,hp:.7,dmg:1,spd:3.4,rng:9},
 wolf:{n:'늑대',from:2,w:2,hp:.6,dmg:.8,spd:6.2,rng:1.4,r:.5},big:{n:'덩치',from:3,w:1.4,hp:2.6,dmg:1.7,spd:2.5,rng:2,sc:1.45,r:.65},slime:{n:'슬라임',from:3,w:1.6,hp:1.1,dmg:.9,spd:2.8,rng:1.4,sc:1.2,r:.55},
 shield:{n:'방패병',from:4,w:1.6,hp:1,dmg:1,spd:2.9,rng:1.5},bat:{n:'박쥐',from:5,w:2,hp:.5,dmg:.7,spd:5.2,rng:1.3},bomb:{n:'폭탄병',from:5,w:1.3,hp:.8,dmg:2.4,spd:4.6,rng:1.6},
-heal:{n:'주술사',from:6,w:1,hp:1,dmg:0,spd:3,rng:8},mage:{n:'마법사',from:7,w:1.2,hp:.8,dmg:1.25,spd:3,rng:9},ninja:{n:'암살자',from:8,w:1.5,hp:.9,dmg:1.3,spd:5,rng:1.5},golem:{n:'골렘',from:9,w:.8,hp:5,dmg:2.2,spd:1.9,rng:2.4,sc:1.35,r:.95}};
+heal:{n:'주술사',from:6,w:1,hp:1,dmg:0,spd:3,rng:8},mage:{n:'마법사',from:7,w:1.2,hp:.8,dmg:1.25,spd:3,rng:9},ninja:{n:'암살자',from:8,w:1.5,hp:.9,dmg:1.3,spd:5,rng:1.5},golem:{n:'골렘',from:9,w:.8,hp:5,dmg:1.9,spd:1.9,rng:2.4,sc:1.35,r:.95}};
+// 쓰러뜨릴 때마다 채우는 체력: 한 전쟁을 다 합쳐도 처음 체력의 60%쯤
+const killHeal=()=>Math.min(.03,.6/(B.total||20));
+// 왕의 격려: 가장 높은 전쟁에서 연달아 지면 질 때마다 힘이 세진다 (혼자 할 때만)
+const CHEER=10,cheer=n=>!NET.role&&n==S.war?Math.min(CHEER,S.ls):0;
 const newKinds=n=>Object.keys(KIND).filter(k=>n>1&&KIND[k].from==n),hard=n=>'★'.repeat(Math.min(5,Math.ceil(n/2)))+(n>10?' +'+(n-10):'');
 const WARS=[['고블린 들판','고블린 대장'],['단풍 숲의 습격','도끼 오크'],['해골 사막','해골 장군'],['얼음 골짜기','얼음 거인'],['용암 성문','불꽃 악마'],['고블린의 복수','고블린 왕'],['붉은 숲의 오크 군단','오크 대족장'],['저주받은 사막','해골 황제'],['눈보라 요새','서리 군주'],['마왕성','마왕']];
 const THEMES=[

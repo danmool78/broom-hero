@@ -1,6 +1,8 @@
 /* ── 무기 스킬: 무기마다 하나씩. n 이름, b 버튼 글자, cd 다시 쓰는 시간, f 실행 ── */
 const doing=(T,f,done)=>B.sk.push({t:0,T,f,done}),later=(T,f)=>doing(T,()=>0,f),every=(T,gap,f)=>{let k=0;doing(T,(t,dt)=>{k-=dt;if(k<=0){k+=gap;f(t)}})};
-function skills(dt){if(B.end){B.sk.forEach(s=>s.done?.(true));B.sk=[];return}for(const s of[...B.sk]){s.t+=dt;s.f(s.t,dt);if(s.t>=s.T){B.sk.splice(B.sk.indexOf(s),1);s.done?.()}}}
+// 전쟁이 끝나면 하던 기술을 모두 치운다. 치우다가 새로 생긴 것까지 치운다
+function skillsOff(){for(let i=0;B.sk.length&&i<20;i++){const q=B.sk;B.sk=[];q.forEach(s=>s.done?.(true))}}
+function skills(dt){if(B.end){skillsOff();return}for(const s of[...B.sk]){s.t+=dt;s.f(s.t,dt);if(s.t>=s.T){B.sk.splice(B.sk.indexOf(s),1);s.done?.()}}}
 const sHit=(u,m,kx=0,kz=0,c='#fff3a0')=>hurt(u,cw().atk*m*(u.boss?.6:1),kx,kz,c,m>=2);
 // 둥근 범위 공격. kb 밀기(음수는 끌기), slow 느려지는 시간
 function area(x,z,R0,m,o={}){const c=o.c??cw().c;if(!o.quiet){slash(fullG,x,z,0,R0,c,.4,.35,.85).grow=R0;B.bits.burst(x,.4,z,c,12,8,1.3)}let n=0;for(const u of foesIn(x,z,R0)){const dx=u.x-x,dz=u.z-z,l=Math.hypot(dx,dz)||1,k=o.kb??5;if(o.slow&&!u.boss)u.slow=Math.max(u.slow||0,o.slow);sHit(u,m,dx/l*k,dz/l*k);n++}return n}
