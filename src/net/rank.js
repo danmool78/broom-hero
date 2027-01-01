@@ -6,8 +6,10 @@ let rankOn=false,rankMe=null,rankWas=-1,rankBusy=false,rankRows=null,rankMsg='',
 const sha=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
 const BADNICK=/시발|씨발|씨팔|ㅅㅂ|병신|ㅂㅅ|개새|새끼|ㅅㄲ|지랄|좆|존나|섹스|보지|자지|니애미|느금|fuck|shit|sex|bitch/i,rankName=()=>{const n=nick();return!n||BADNICK.test(n.replace(/[\s._-]/g,''))?'용사':n};
 // g: 입고 있는 갑옷. 순위표에 그 모습이 보인다
-const rankNow=()=>{const g=armId()+':'+clamp(aLv()|0,0,AMAX),w=Math.min(9999,S.war),l=Math.min(999,Math.max(0,stat('top')|0));return{w,l,s:w*1000+l,g}};
-const rankFace=g=>{const[i,l]=String(g||'').split(':');return aThumb(ASET.some(a=>a.id==i)?i:'base',clamp(l|0,0,AMAX))};
+const rankNow=()=>{const g=armId()+'L'+heroLv()+':'+clamp(aLv()|0,0,AMAX),w=Math.min(9999,S.war),l=Math.min(999,Math.max(0,stat('top')|0));return{w,l,s:w*1000+l,g}};
+// 레벨은 갑옷 이름 뒤에 붙인다 (tigerL12:5). 레벨이 생기기 전 기록에는 없다
+const rankLv=g=>{const l=+(/^[a-z]+L(\d{1,3}):/.exec(String(g||''))||[])[1];return l?'Lv.'+l:''};
+const rankFace=g=>{const[q,l]=String(g||'').split(':'),i=q.replace(/L\d+$/,'');return aThumb(ASET.some(a=>a.id==i)?i:'base',clamp(l|0,0,AMAX))};
 // 계정이 바뀌면 내 자리를 다시 찾는다
 async function rankFind(){const k=ACC?.k||'';if(rankFor==k)return;rankFor=k;rankMe=null;rankOn=false;rankWas=-1;if(!k)return;const id=(await sha('broom-hero rank id '+k)).slice(0,24),key=await sha('broom-hero rank key '+k);
  try{const v=(await slow(FDB.ref('broomwar/rank/'+id).get())).val();if(rankFor!=k)return;rankMe={id,key};if(v){rankOn=true;rankWas=v.s;rankMe.n=v.n;rankMe.g=v.g}}catch(e){if(rankFor==k)rankFor='';throw e}}
@@ -21,8 +23,8 @@ function drawRank(){if($('rank').hidden)return;const L=$('rkl'),on=rankOn&&!!ACC
  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};let p=0,last=null;
  const all=(rankRows||[]).map((r,i)=>{if(r.s!==last){p=i+1;last=r.s}const im=E('img');im.alt='';im.src=rankFace(r.g);return{r,p,im,mine:r.id==me,n:BADNICK.test(r.n)?'용사':r.n}});
  // 1, 2, 3등은 시상대에 선다
- $('rkt').replaceChildren(...[1,0,2].filter(i=>all[i]).map(i=>{const a=all[i],d=E('div','t'+(i+1)+(a.mine?' on':'')),f=E('span','f'),q=E('div','q');f.append(a.im);q.append(E('i','',a.p),E('small','',a.r.w+'번째 전쟁'),E('small','','강화 +'+a.r.l));d.append(f,E('b','',a.n+(a.mine?' (나)':'')),q);return d}));$('rkt').hidden=!all.length;
- L.replaceChildren(...all.slice(3).map(a=>{const li=E('li',a.mine?'on':''),d=E('div'),f=E('span','f');f.append(a.im);d.append(E('b','',a.n+(a.mine?' (나)':'')),E('small','',`${a.r.w}번째 전쟁 · 최고 강화 +${a.r.l}`));li.append(E('i','',a.p),f,d);return li}));
+ $('rkt').replaceChildren(...[1,0,2].filter(i=>all[i]).map(i=>{const a=all[i],d=E('div','t'+(i+1)+(a.mine?' on':'')),f=E('span','f'),q=E('div','q');f.append(a.im);q.append(E('i','',a.p),...(rankLv(a.r.g)?[E('small','',rankLv(a.r.g))]:[]),E('small','',a.r.w+'번째 전쟁'),E('small','','강화 +'+a.r.l));d.append(f,E('b','',a.n+(a.mine?' (나)':'')),q);return d}));$('rkt').hidden=!all.length;
+ L.replaceChildren(...all.slice(3).map(a=>{const li=E('li',a.mine?'on':''),d=E('div'),f=E('span','f');f.append(a.im);d.append(E('b','',a.n+(a.mine?' (나)':'')),E('small','',`${rankLv(a.r.g)&&rankLv(a.r.g)+' · '}${a.r.w}번째 전쟁 · 최고 강화 +${a.r.l}`));li.append(E('i','',a.p),f,d);return li}));
  const inn=(rankRows||[]).some(r=>r.id==me);$('rkp').textContent=!ACC?'이름을 올리려면 먼저 로그인해 주세요.':on?inn||!rankRows?'내 닉네임과 기록이 모두에게 보여요.':'내 기록은 아직 50등 밖이에요. 조금만 더!':'올리면 닉네임과 기록이 모두에게 보여요. 닉네임이 진짜 이름이면 먼저 바꿔 주세요.';
  $('rkb').textContent=!ACC?'로그인 / 가입':on?'순위표에서 내 이름 내리기':'내 이름 올리기';$('rkb').className=on?'s':'';$('rkb').disabled=rankBusy||rankRows==null&&!!ACC}
 async function rankBtn(){if(!ACC){rank(false);account(true);return}if(rankBusy)return;rankBusy=true;rankMsg='';drawRank();let ok=false;try{await rankFind();await rankPut(!rankOn);ok=true}catch{rankMsg='잘 안 됐어요. 조금 뒤에 다시 해 주세요.'}rankBusy=false;ok?rankLoad():drawRank()}

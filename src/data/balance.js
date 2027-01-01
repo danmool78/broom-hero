@@ -10,4 +10,4 @@ const canFall=(top,l,o)=>l>=top&&o>0&&(top+o)%5!=0;
 function upFail(a,top){const d=canFall(top,a.lv,a.ov||0);a.pity++;if(d)a.ov--;return d}
 // +20으로, +21로
 const toLv=n=>`+${n}${[0,3,6].includes(n%10)?'으로':'로'}`;
-function riskNote(top,l,o,ch){const e=$('risk'),f=canFall(top,l,o)&&ch<1,n=top+o,p=' (다음 확률 +10%)';e.hidden=false;e.className=f?'down':'safe';e.textContent=ch>=1?'이번에는 꼭 성공해요!':f?`실패하면 ${toLv(n-1)} 내려가요${p}`:l>=top&&n%5==0?`+${n}, 안전한 곳! 안 내려가요${p}`:`실패해도 안 내려가요${p}`}
+function riskNote(top,l,o,ch){const e=$('risk'),f=canFall(top,l,o)&&ch<1,n=top+o,p=' (다음 확률 +10%)';e.hidden=false;e.className=f?'down':'safe';e.textContent=ch>=1?'이번에는 꼭 성공해요!':f?`실패하면 ${toLv(n-1)} 내려가요${p}`:l>=top&&n%5==0?`안전한 곳! 안 내려가요${p}`:`실패해도 안 내려가요${p}`}
