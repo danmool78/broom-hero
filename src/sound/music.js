@@ -1,0 +1,39 @@
+/* ── 음악: 이 게임을 위해 새로 쓴 곡. 16분음표 단위로 연주한다 ──
+   ch 마디마다 화음, mel 마디마다 "음:길이"(- 쉼표), k/n/h/t 큰북·작은북·심벌·타이코, arp/bas 반주 모양 */
+const SONGS={
+title:{bpm:80,ch:'Dm Bb F C Gm Bb A A',lead:'horn',vol:1,pad:1,
+mel:'D4:6 A4:2 G4:4 F4:4|D4:4 F4:4 Bb4:8|A4:6 C5:2 A4:4 F4:4|G4:8 E4:4 C4:4|Bb4:6 A4:2 G4:4 Bb4:4|D5:8 C5:4 Bb4:4|A4:6 E4:2 A4:4 C#5:4|A4:16',t:'x.....x.x.......',h:'................',arp:'0.1.2.3.2.1.2.1.',bas:'0...............'},
+king:{bpm:104,ch:'Bb F Gm Eb Bb Eb F Bb',lead:'horn',vol:1,pad:.8,
+mel:'F4:3 F4:1 Bb4:4 D5:4 F5:4|Eb5:3 D5:1 C5:4 A4:8|Bb4:3 C5:1 D5:4 G5:4 F5:4|Eb5:6 D5:2 C5:4 Bb4:4|F5:3 F5:1 D5:4 Bb4:4 D5:4|G5:4 Eb5:4 Bb4:8|A4:3 C5:1 F5:4 Eb5:4 C5:4|Bb4:14 -:2',k:'x.......x.......',n:'....x..x....x.xx',h:'x...x...x...x...',bas:'0...2...0...2...'},
+forge:{bpm:92,ch:'Dm G Dm C Bb F C Dm',lead:'flute',vol:1,pad:.7,
+mel:'A4:6 G4:2 F4:4 E4:4|D4:8 G4:4 B4:4|A4:12 -:4|G4:4 E4:4 C4:8|D4:4 F4:4 Bb4:6 A4:2|A4:4 F4:4 C5:8|Bb4:2 A4:2 G4:4 E4:8|D4:14 -:2',k:'x.........x.....',m:'....x.......x...',h:'..x...x...x...x.',arp:'0.2.1.2.3.2.1.2.',bas:'0.....0.2.......'},
+shop:{bpm:118,ch:'G Em C D G Em Am G',lead:'pluck',vol:1.1,pad:.4,
+mel:'D5:2 B4:2 G4:2 B4:2 D5:4 E5:2 D5:2|B4:4 G4:2 A4:2 B4:6 -:2|C5:2 E5:2 G5:2 E5:2 C5:4 D5:2 E5:2|D5:4 A4:4 F#4:6 -:2|G4:2 B4:2 D5:2 G5:2 F#5:4 D5:4|E5:4 B4:2 C5:2 D5:6 -:2|C5:2 B4:2 A4:2 C5:2 E5:4 D5:2 C5:2|B4:4 A4:4 G4:6 -:2',k:'x.......x.......',n:'....x.......x...',h:'x.x.x.x.x.x.x.xx',arp:'..1...2...1...2.',bas:'0...2...0...2...'},
+war1:{bpm:140,ch:'Dm Dm Bb C Dm F Gm A Bb C Dm Dm Gm A Dm A',lead:'brass',vol:1,pad:.7,
+mel:'D5:3 D5:1 A4:4 F5:3 E5:1 D5:4|E5:2 F5:2 E5:2 C5:2 A4:8|Bb4:3 D5:1 F5:4 G5:3 F5:1 D5:4|E5:4 C5:4 G5:8|A5:3 G5:1 F5:4 E5:2 F5:2 D5:4|C5:4 F5:4 A5:6 G5:2|G5:3 F5:1 D5:4 Bb4:4 D5:4|C#5:4 E5:4 A5:8|F5:12 D5:4|G5:8 E5:8|A5:12 F5:4|D5:16|Bb5:8 A5:4 G5:4|A5:8 E5:8|F5:4 E5:4 D5:8|C#5:8 A4:8',k:'x...x...x...x..x',n:'....x.......x...',h:'x.x.x.x.x.x.x.x.',t:'x..x..x.....x.x.',arp:'0121012101210121',bas:'0.00.00.0.00.020'},
+war2:{bpm:146,ch:'Em C G D Em C Am B Am Em C G Am Em F#m B',lead:'brass',vol:1,pad:.7,
+mel:'B4:2 E5:2 F#5:2 G5:6 F#5:2 E5:2|E5:4 C5:4 G5:6 F#5:2|D5:2 G5:2 B5:4 A5:4 G5:4|F#5:6 E5:2 D5:8|E5:2 G5:2 B5:4 C6:2 B5:2 G5:4|A5:4 G5:4 E5:8|C5:2 E5:2 A5:4 G5:2 F#5:2 E5:4|D#5:4 F#5:4 B5:8|A5:12 E5:4|G5:12 B4:4|C5:6 D5:2 E5:4 G5:4|D5:16|E5:6 F#5:2 A5:8|B5:8 G5:8|A5:4 F#5:4 C#5:8|D#5:8 B4:8',k:'x.....x.x.....x.',n:'....x.......x..x',h:'xxx.xxx.xxx.xxx.',t:'x.x...x.x.x...x.',arp:'0212321202123212',bas:'00.00.0000.00.02'},
+boss:{bpm:156,ch:'Cm Cm Ab G Cm Db Ab G',lead:'brass',vol:1.05,pad:1,
+mel:'C5:2 -:2 C5:2 Eb5:2 D5:2 C5:2 G4:4|C5:2 -:2 G5:2 F#5:2 F5:2 Eb5:2 C5:4|Ab5:6 G5:2 Eb5:4 C5:4|B4:4 D5:4 G5:8|C6:4 G5:4 Eb5:2 F5:2 G5:4|Ab5:4 F5:4 Db5:8|C5:2 Eb5:2 Ab5:4 G5:2 F5:2 Eb5:4|D5:4 G5:4 B5:8',k:'x.x...x.x.x...x.',n:'....x.......x...',h:'x.x.x.x.x.x.x.x.',t:'x..xx..xx..xx.xx',arp:'0101020201010303',bas:'0000000000000000'}};
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},semi=n=>SEMI[n[0]]+(n[1]=='#'?1:n[1]=='b'?-1:0),hz=m=>440*2**((m-69)/12);
+for(const q of Object.values(SONGS)){q.ch=q.ch.split(' ').map(c=>{const R0=semi(c)%12,m=c.endsWith('m');return[R0,R0+(m?3:4),R0+7]});q.notes={};q.mel.split('|').forEach((b,i)=>{let t=i*16;for(const x of b.split(' ')){const[n,d]=x.split(':');if(n!='-')q.notes[t]=[semi(n)+12*(+n.at(-1)+1),+d];t+=+d}});q.len=q.ch.length*16}
+// 악기 하나: 파형 여러 개 + 필터
+function play(out,t,f,d,v,o={}){const g=AC.createGain(),q=AC.createBiquadFilter(),a=o.a??.01,w=AC.createGain();q.type='lowpass';q.Q.value=o.q??.7;q.frequency.setValueAtTime(o.f0??o.f??3000,t);q.frequency.linearRampToValueAtTime(o.f??3000,t+(o.fa??.06));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,d*.6));g.gain.linearRampToValueAtTime(0,t+d+(o.r??.05));if(o.pluck){g.gain.cancelScheduledValues(t+a);g.gain.setValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)}w.gain.value=o.wet??.3;q.connect(g).connect(out);g.connect(w).connect(out.rv);
+ for(const[type,k]of o.w){const n=AC.createOscillator();n.type=type;n.frequency.value=f*k;if(o.vib){const l=AC.createOscillator(),m=AC.createGain();l.frequency.value=5.2;m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(f*.007,t+Math.min(.5,d));l.connect(m).connect(n.frequency);l.start(t);l.stop(t+d+.3)}n.connect(q);n.start(t);n.stop(t+d+(o.r??.05)+.05)}}
+function drum(out,t,k,v){if(k=='k'||k=='t'){const o=AC.createOscillator(),g=AC.createGain(),b=k=='t';o.frequency.setValueAtTime(b?150:170,t);o.frequency.exponentialRampToValueAtTime(b?62:44,t+(b?.16:.1));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(b?.42:.26));o.connect(g).connect(out);if(b){const w=AC.createGain();w.gain.value=.5;g.connect(w).connect(out.rv)}o.start(t);o.stop(t+.45);if(!b)return}
+ if(k=='m'){for(const f of[1245,3436])play(out,t,f,.5,v/(f>2000?2.5:1),{w:[['sine',1]],pluck:1,a:.002,wet:.7,f:9000});return}
+ const o=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain(),d=k=='h'?.045:k=='n'?.17:.05;o.buffer=nb;q.type=k=='t'?'lowpass':'highpass';q.frequency.value=k=='h'?7800:k=='n'?1500:900;g.gain.setValueAtTime(k=='t'?v*.5:v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q).connect(g).connect(out);o.start(t,Math.random(),d+.02);if(k=='n')play(out,t,190,.11,v*.8,{w:[['triangle',1]],pluck:1,a:.002,f:1200})}
+const LEAD={horn:{w:[['sawtooth',1],['sawtooth',1.004],['triangle',.5]],a:.06,f0:500,f:1700,fa:.14,r:.18,wet:.6,v:.085},brass:{w:[['sawtooth',1],['sawtooth',1.006],['square',.5]],a:.02,f0:900,f:2900,fa:.07,r:.09,wet:.4,v:.07},flute:{w:[['triangle',1],['sine',2]],a:.06,f:2600,r:.16,vib:1,wet:.7,v:.14},pluck:{w:[['triangle',1],['square',2]],a:.004,f:2600,pluck:1,wet:.4,v:.13}};
+function playStep(q,out,i,t){const s=i%q.len,b=s>>4,x=s&15,c=q.ch[b],st=15/q.bpm,loop=i/q.len|0,on=(p,k)=>q[p]?.[x]=='x'&&drum(out,t,p,k*(x%4?.75:1));
+ on('k',.6);on('n',.17);on('h',.05);on('t',.5);on('m',.035);if(x==0&&b%8==0&&q.n){const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=nb;f.type='highpass';f.frequency.value=5000;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(f).connect(g).connect(out);o.start(t,0,1.4)}
+ if(x==0)c.forEach((n,j)=>play(out,t,hz(48+n+(j&&n<7?12:0)),st*15.5,.026*q.pad,{w:[['sawtooth',.997],['sawtooth',1.003]],a:.12,f0:500,f:1250,fa:.5,r:.25,wet:.5}));
+ const bb=q.bas[x];if(bb!='.')play(out,t,hz(36+c[bb=='2'?2:0]-(c[0]>7?12:0)),st*(q.bas[x+1]=='.'?2:.9)*(q.bpm<100?1.7:1),.2,{w:[['triangle',1],['sawtooth',1]],f0:900,f:330,a:.006,wet:.05});
+ const aa=q.arp?.[x];if(aa&&aa!='.'){const n=+aa;play(out,t,hz(60+c[n%3]+(n>2?12:0)),st*(q.bpm>130?1.1:3),q.bpm>130?.034:.065,{w:[[q.bpm>130?'sawtooth':'triangle',1]],pluck:1,a:.004,f:q.bpm>130?1900:3200,wet:.35})}
+ const m=q.notes[s];if(m){const L=LEAD[q.lead];play(out,t,hz(m[0]),st*m[1]*.94,L.v*q.vol,L);if(loop%2)play(out,t,hz(m[0]-12),st*m[1]*.94,.06,LEAD.horn)}}
+// 지금 장면에 맞는 곡을 고른다
+const wantSong=()=>mode=='battle'?(B.end?'':B.mode=='duel'?'boss':B.boss&&!B.boss.dead?'boss':B.n%2?'war1':'war2'):mode;
+let NOW={id:'',q:null,g:null,i:0,t:0};
+function conduct(){if(!AC||AC.state!='running')return;const t=AC.currentTime;BUS.all.gain.setTargetAtTime(S.mute?0:1,t,.03);BUS.mu.gain.setTargetAtTime(S.nomu?0:paused?.13:mode=='battle'?.34:.45,t,.12);
+ const id=S.mute||S.nomu?'':wantSong();if(id!=NOW.id){if(NOW.g){const g=NOW.g;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.5);setTimeout(()=>{g.disconnect();g.rv.disconnect()},2600)}NOW={id,q:SONGS[id],g:null,i:0,t:t+(mode=='king'&&KR.r?.won?1.5:.35)};if(NOW.q){const g=NOW.g=AC.createGain(),w=g.rv=AC.createGain();g.connect(BUS.mu);w.connect(BUS.rv);w.gain.value=.45}}
+ if(!NOW.q)return;if(NOW.t<t-.3)NOW.t=t+.05;while(NOW.t<t+.3){playStep(NOW.q,NOW.g,NOW.i++,NOW.t);NOW.t+=15/NOW.q.bpm}}
+

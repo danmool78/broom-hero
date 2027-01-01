@@ -1,0 +1,34 @@
+# 무기강화게임
+
+빗자루로 시작해 무기를 강화하며 전쟁을 하는 3D 게임. 친구와 방을 만들어 같이 할 수도 있다.
+
+**게임 하기: https://danmool78.github.io/broom-hero/**
+
+## 고치는 방법
+
+`src/` 안의 파일을 고치고 `python3 build.py` 를 하면 `dist/` 에 게임 두 개가 만들어진다.
+
+| 폴더 | 들어 있는 것 |
+|---|---|
+| `data/` | 무기, 진화, 악당, 펫, 업적의 이름과 숫자 |
+| `models/` | 3D 모양, 갑옷 |
+| `maps/` | 맵마다 파일 하나, 길 찾기, 맵의 재미와 선물 상자 |
+| `battle/` | 싸움, 스킬, 악당 움직임, 펫 |
+| `ui/` | 대장간, 상점, 왕의 방, 버튼, 시점 |
+| `sound/` | 효과음과 음악 |
+| `net/` | 같이 하기. `link-claude.js` 는 클로드용, `link-firebase.js` 는 웹사이트용 |
+| `save/` | 저장과 불러오기 |
+| `core/` | 화면 준비와 시작 |
+
+## 새 맵 넣기
+1. `src/maps/village.js` 를 복사해 이름을 바꾸고 `MAPS.이름`, `BUILD.이름` 을 고친다.
+2. `order.json` 에서 다른 맵 옆에 파일 이름을 적는다.
+3. 대장간의 맵 버튼, 첫 승리 보너스, 같이 하기는 저절로 된다.
+
+## 알아 둘 것
+- 파일들은 `order.json` 순서대로 이어져 한 덩어리가 된다. 그래서 `import` 없이 서로 쓸 수 있고, 맨 바깥 이름은 겹치면 안 된다 (겹치면 만들 때 알려 준다).
+- 저장 이름 `broom-hero-v1` 을 바꾸면 사람들의 무기가 사라진다.
+- `firebase/rules-broomwar.json` 은 Realtime Database 규칙이다. 만들기만 해서는 올라가지 않는다.
+- `main` 에 올리면 `docs/index.html` 이 게임 주소에 나온다. 올리기 전에 꼭 `python3 build.py` 를 한다.
+
+글씨체: [Jua](https://fonts.google.com/specimen/Jua), [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).

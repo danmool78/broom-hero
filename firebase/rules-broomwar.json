@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "broomwar": {
+      "rooms": {
+        "$code": {
+          ".read": "$code.matches(/^[A-Z2-9]{6}$/)",
+          "$id": {
+            ".write": "$code.matches(/^[A-Z2-9]{6}$/) && $id.matches(/^[a-z0-9]{12}$/)",
+            ".validate": "newData.hasChildren(['nm'])",
+            "$k": {
+              ".validate": "$k.matches(/^(nm|pt|w|md|look|h|s|u|r|dm|o|fz|ch|pv)$/) && newData.isString() && newData.val().length <= 4000"
+            }
+          }
+        }
+      }
+    }
+  }
+}

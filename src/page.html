@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>무기강화게임</title>
+<meta name="claude:search" content="무기강화게임: 낡은 빗자루로 시작해 전쟁에서 이기고, 왕에게 받은 금화로 무기를 강화하고 갑옷을 입고 상점에서 활, 방패, 망치, 대포, 마법책, 묠니르, 도깨비 방망이 같은 무기 25종과 갑옷 11벌을 사는 3D 액션 게임. 성, 한옥 마을, 도시, 놀이공원, 해적 항구, 달나라 맵에서 악당 12종과 싸우고 대장간에서 빗자루를 강화한다. 방을 만들어 최대 4명이 실시간으로 같이 싸우거나 대결하고, 거대 대장을 잡는다. 펫을 키우고 무기 두 개를 합치고 업적과 칭호를 모은다. 강화는 끝없이 할 수 있고, 다음 무기의 모습은 강화에 성공해야 알 수 있다. A 3D low-poly action and weapon upgrade (enhancement) game with live co-op for up to four players, played with keyboard, mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
+<style>
+/*STYLE*/
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="3D 게임 화면"></canvas>
+<section id="title" class="screen"><div><h1>무기강화게임</h1><p>전쟁에서 이기고 왕에게 금화를 받아, 낡은 빗자루를 강화하세요. 무엇으로 변할지는 아무도 몰라요.</p></div>
+<div class="row"><button id="start" disabled>불러오는 중…</button><button id="reset" class="s" hidden>처음부터 다시</button></div></section>
+<section id="hud" class="screen" hidden>
+<div id="top"><div class="hp"><div class="lab"><span>내 체력</span><span id="hpn"></span></div><div class="bar"><i id="hpb"></i></div><div id="vib" hidden></div></div>
+<div class="hp"><div class="lab"><span id="wn"></span><span id="en"></span></div><div class="bar e"><i id="eb"></i></div></div><button id="bP" class="s">멈춤</button></div>
+<div id="bossbox" hidden><div class="lab"><span id="bn"></span></div><div class="bar"><i id="bb"></i></div></div>
+<button id="bI" class="s" hidden></button><button id="bV" class="s" aria-label="시점 바꾸기"></button><button id="bE" class="s" aria-pressed="false">1인칭 (F)</button><div id="way" hidden><i></i><span></span></div><div id="nums"></div><div id="msg" class="big"></div><div id="stick" hidden><i></i></div>
+<div id="pads"><button id="bR" class="r"><em></em><span>구르기</span><small>Shift</small></button><button id="bS" class="r"><em></em><span>회전</span><small>K</small></button><button id="bG"><em></em><span id="bGn">스킬</span><small>L</small></button><button id="bJ"><em></em><span>점프</span><small>Space</small></button><button id="bA"><span>공격</span><small>J</small></button></div></section>
+<section id="king" class="screen" hidden><div class="panel"><h2 id="kt"></h2><p id="ks"></p><div id="pay"><div><small id="kd"></small><span class="big coin" id="kg">0</span></div><button id="kgo"></button></div></div></section>
+<section id="forge" class="screen" hidden><header><span class="gold big" id="gold">0</span><button id="toshop">상점</button><button id="snd" class="s"></button></header><div id="res" class="big"></div>
+<div id="fp" class="panel side"><div id="tabs" role="tablist"><button id="tabw" role="tab">무기</button><button id="taba" role="tab">갑옷</button><button id="tabp" role="tab">펫</button></div><div><span class="lv" id="lv"></span><h2 id="nm"></h2></div><div id="cmp"></div><p id="fx"></p><button id="up"></button><div id="road"></div>
+<div id="war"><div class="row"><button id="wl" class="s" aria-label="이전 전쟁">◀</button><div><b id="wt"></b><small id="wi"></small></div><button id="wr" class="s" aria-label="다음 전쟁">▶</button></div><div id="maps" role="group" aria-label="맵 고르기"></div><div class="two"><button id="go">전쟁 나가기</button><button id="mp">같이 싸우기</button></div><div class="two"><button id="raid">거대 대장</button><button id="abtn">업적</button></div></div></div></section>
+<section id="shop" class="screen" hidden><header><span class="gold big" id="gold2">0</span></header><div id="sp" class="panel side"><div><h2>상점</h2><p>무기, 갑옷, 펫이 있어요. 합치기에서는 무기 두 개를 하나로 만들어요.</p></div><div id="filt"></div><ul id="goods"></ul><button id="shopgo">대장간으로</button></div></section>
+<section id="ach" class="screen pop" role="dialog" aria-label="업적" hidden><div><h2>업적</h2><p id="ai"></p><button id="ax" class="s">닫기</button><ul id="al" class="pl"></ul></div></section>
+<section id="party" class="screen pop" role="dialog" aria-label="같이 싸우기" hidden><div><h2>같이 싸우기</h2><p id="mi" aria-live="polite"></p><div id="mk" role="group" aria-label="무엇을 할까요"><button data-m="" class="s">전쟁</button><button data-m="raid" class="s">거대 대장</button><button data-m="duel" class="s">대결</button></div><ul id="mu" class="pl"></ul><div id="mw"><button id="ma" class="s" aria-label="이전 전쟁">◀</button><b id="mt"></b><button id="mb" class="s" aria-label="다음 전쟁">▶</button></div><button id="mm">방 만들기</button><button id="ms">다 같이 전쟁 시작</button><button id="ml" class="s">방에서 나가기</button><button id="mx" class="s">닫기</button></div></section>
+<section id="pause" class="screen" hidden><h2>잠깐 멈춤</h2><p>이동 WASD 또는 방향키 · 공격 J, 클릭<br>점프 스페이스 · 회전 공격 K · 구르기 Shift · 무기 스킬 L · AI 켜고 끄기 I · 시점 바꾸기 V · 1인칭 F<br>높이 뛰면 공격을 피하고, 공중에서 공격하면 내려찍어요<br>같이 싸울 때는 멈춰도 전쟁이 계속돼요</p><button id="pc">계속하기</button><button id="pv" class="s"></button><button id="pn" class="s">음악 끄기</button><button id="pm" class="s">소리 모두 끄기</button><button id="pq" class="r">후퇴하기</button></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+/*CODE*/
+/*TEST*/
+}
+</script></body></html>

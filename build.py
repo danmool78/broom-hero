@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""src/ 의 파일들을 order.json 순서대로 이어 게임 두 개를 만든다.
+  dist/claude/index.html       클로드에서 하는 게임
+  dist/web/public/index.html   Firebase Hosting 에 올리는 게임
+  docs/index.html              같은 게임. GitHub Pages 가 이 파일을 보여 준다
+  쓰는 법: python3 build.py"""
+import json,re,pathlib,subprocess,sys,tempfile,shutil
+D=pathlib.Path(__file__).resolve().parent;S=D/'src';order=json.loads((D/'order.json').read_text())
+lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js'}
+if lost:sys.exit('order.json 에 없는 파일: '+', '.join(sorted(lost)))
+rd=lambda f:(S/f).read_text()
+page=rd('page.html').replace('/*STYLE*/\n',rd('style.css'))
+def check(code,name):
+    # 이름이 겹치거나 괄호가 틀리면 여기서 멈춘다
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write('{\n'+code+'}\n')
+    q=subprocess.run(['node','--check',t.name],capture_output=True,text=True);pathlib.Path(t.name).unlink()
+    if q.returncode:sys.exit(name+' 에 잘못된 곳이 있어요:\n'+q.stderr)
+def put(f,t):f.parent.mkdir(parents=True,exist_ok=True);f.write_text(t);print('만들었어요',f.relative_to(D),len(t))
+def claude():
+    code=''.join(map(rd,order));check(code,'클로드용');put(D/'dist/claude/index.html',page.replace('/*CODE*/\n',code))
+def web():
+    files=[f for f in order if f!='net/link-claude.js'];cfg=json.loads((D/'firebase/config.json').read_text())
+    code=''.join(map(rd,files[:-1]))+rd('net/link-firebase.js').replace('__FIREBASE_CONFIG__',json.dumps(cfg))+'webStart();\n'+rd(files[-1]);check(code,'웹사이트용')
+    s=page.replace('/*CODE*/\n',code)
+    def r(a,b):
+        nonlocal s
+        if s.count(a)!=1:sys.exit('웹사이트용으로 바꿀 곳을 못 찾았어요: '+a[:80])
+        s=s.replace(a,b)
+    # 웹사이트에서만 다른 화면과 글
+    s=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="낡은 빗자루로 시작하는 3D 무기 강화 게임. 친구와 같이 싸워요!">\n<meta property="og:title" content="무기강화게임">\n<meta property="og:description" content="낡은 빗자루로 시작하는 3D 무기 강화 게임. 친구와 같이 싸워요!">\n',s,count=1)
+    r('HZ=.08','HZ=.14')
+    r("$('mi').textContent=t}","$('mi').textContent=t;webParty()}")
+    r("\nfunction startTogether(){","\n{const leave=leaveRoom;leaveRoom=t=>{leave(t);NET.link?.exit()}}\nfunction startTogether(){")
+    r("친구와 연결하는 중이에요. 계속 안 되면, 게임 페이지의 공유 버튼으로 초대한 친구와 claude.ai에 로그인해서 들어와 주세요. 혼자 하기는 그대로 돼요.","친구와 연결하는 중이에요. 계속 안 되면 인터넷을 확인해 주세요. 혼자 하기는 그대로 돼요.")
+    i=s.index("else if(!NET.pt){t=(t?t+' ':'')"); j=s.index("\n else{for(const p of mates(NET.pt))",i)
+    s=s[:i]+"else if(!NET.pt)t=t||'방을 만들고 친구를 초대하거나, 친구가 알려 준 방 번호를 적으세요.';"+s[j:]
+    r('<ul id="mu" class="pl"></ul>','<label id="wl2">별명 (진짜 이름은 쓰지 마세요)<input id="wn2" maxlength="10" placeholder="용사" autocomplete="off"></label><div id="wr2" hidden><span>방 번호 <b id="wc"></b></span><button id="wi2" class="s">친구 초대하기</button></div><ul id="mu" class="pl"></ul>')
+    r('<button id="mm">방 만들기</button>','<button id="mm">방 만들기</button><div id="wj"><input id="wq" maxlength="6" placeholder="방 번호" aria-label="방 번호" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="wg" class="s">들어가기</button></div>')
+    r('</style>','#party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}\n</style>')
+    r("$('start').textContent=S.met?'이어서 하기':'게임 시작'","$('start').textContent=invite?'친구 방에 들어가기':S.met?'이어서 하기':'게임 시작'")
+    put(D/'dist/web/public/index.html',s)
+    put(D/'docs/index.html',s)
+    for f in('firebase.json','.firebaserc'):shutil.copy(D/'firebase'/f,D/'dist/web'/f)
+claude();web()

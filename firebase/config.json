@@ -1,0 +1,9 @@
+{
+  "apiKey": "AIzaSyBq40GYMTJ6-yLx7q0Q0wSVxNd5dKwCN-Y",
+  "authDomain": "balance-keeper-game.firebaseapp.com",
+  "databaseURL": "https://balance-keeper-game-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "balance-keeper-game",
+  "storageBucket": "balance-keeper-game.firebasestorage.app",
+  "messagingSenderId": "165511455320",
+  "appId": "1:165511455320:web:9e527aed6b003d0b35202d"
+}
