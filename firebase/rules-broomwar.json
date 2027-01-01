@@ -38,6 +38,51 @@
             ".validate": false
           }
         }
+      },
+      "rank": {
+        ".read": "query.orderByChild === 's' && query.limitToLast <= 50",
+        ".indexOn": "s",
+        "$id": {
+          ".read": "$id.matches(/^[0-9a-f]{24}$/)",
+          ".write": "$id.matches(/^[0-9a-f]{24}$/) && newData.parent().parent().child('rankkeys').child($id).child('x').val() > (data.exists() ? data.child('x').val() : 0) && (!newData.exists() || newData.child('x').val() === newData.parent().parent().child('rankkeys').child($id).child('x').val())",
+          ".validate": "newData.hasChildren(['n','w','l','s','x','g'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+          },
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 === 0"
+          },
+          "l": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
+          },
+          "s": {
+            ".validate": "newData.val() === newData.parent().child('w').val() * 1000 + newData.parent().child('l').val()"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "g": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9]{1,12}:[0-9]{1,2}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "rankkeys": {
+        "$id": {
+          ".write": "$id.matches(/^[0-9a-f]{24}$/) && newData.exists() && (!data.exists() || newData.child('k').val() === data.child('k').val())",
+          ".validate": "newData.hasChildren(['k','x'])",
+          "k": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)"
+          },
+          "x": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 86400000 && (!data.exists() || newData.val() > data.val())"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

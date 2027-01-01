@@ -16,7 +16,7 @@
 | `battle/` | 싸움, 스킬, 악당 움직임, 펫 |
 | `ui/` | 대장간, 상점, 왕의 방, 버튼, 시점 |
 | `sound/` | 효과음과 음악 |
-| `net/` | 같이 하기. `link-claude.js` 는 클로드용, `link-firebase.js` 는 웹사이트용, `account.js` 는 아이디와 비밀번호 계정 (웹사이트용) |
+| `net/` | 같이 하기. `link-claude.js` 는 클로드용, `link-firebase.js` 는 웹사이트용, `account.js` 는 아이디와 비밀번호 계정 (웹사이트용), `rank.js` 는 순위표 (웹사이트용) |
 | `web/` | 앱 아이콘과 설치 정보 (웹사이트용) |
 | `save/` | 저장과 불러오기 |
 | `core/` | 화면 준비와 시작 |
