@@ -1,7 +1,8 @@
 function ai(u,dt){if(u.raid){raidAI(u,dt);return}u.tt-=dt;u.cd-=dt;if(u.tt<=0||!u.tgt||u.tgt.dead){u.tt=rnd(.6,.3);u.tgt=near(u.x,u.z,1-u.team);if(u.team){let d=u.boss?40:5;for(const v of B.units)if((v.hero||v.rem)&&!v.dead){const l=Math.hypot(v.x-u.x,v.z-u.z);if(l<d){d=l;u.tgt=v}}}}
  const t=u.tgt,f=u.f;let mv=0;
  if(u.kind=='ninja'&&t){u.tp=(u.tp??rnd(3,1))-dt;if(u.tp<=0&&u.atk<0){const d=Math.hypot(t.x-u.x,t.z-u.z);if(d>2.2&&d<14){u.tp=rnd(4.5,3);B.bits.burst(u.x,1,u.z,0x2a2038,14,4,1.5);u.x=t.x-Math.sin(t.face)*1.5;u.z=t.z-Math.cos(t.face)*1.5;B.bits.burst(u.x,1,u.z,0x2a2038,14,4,1.5);u.cd=.45;tone(700,.12,'sine',.05,200)}}}
- if(u.boss&&!u.rage&&B.n>2&&u.hp<u.max*.5){u.rage=1;u.spd*=1.35;say(bossName(B.n)+' 분노!',1.3);sfx.roar();sfx.boom();wave(5,0xff2038,.5);for(let i=0;i<Math.min(7,1+(B.n>>1));i++)foe(u.z+rnd(3,-3),B.n>6&&i%3==0?pickKind(B.n):'std','call',u.x+rnd(5,-5))}
+ u.act?.(u,dt,t);
+ if(u.boss&&!u.rage&&B.n>2&&u.hp<u.max*.5){u.rage=1;u.spd*=1.35;say((u.nm||bossName(B.n))+' 분노!',1.3);sfx.roar();sfx.boom();wave(5,0xff2038,.5);for(let i=0;i<Math.min(7,1+(B.n>>1));i++)foe(u.z+rnd(3,-3),B.n>6&&i%3==0?pickKind(B.n):'std','call',u.x+rnd(5,-5))}
  if(u.boss&&u.rage&&Math.random()<dt*14)B.bits.add(u.x+rnd(1,-1),rnd(3.5,.5),u.z+rnd(1,-1),0,2,0,0xff2038,.5,1.4,0);
  if(u.atk>=0){u.atk+=dt;const W1=u.boss?(u.rage?.8:.95):u.kind=='bomb'?.75:u.kind=='golem'?.8:.42,k=u.atk/W1;f.aR.rotation.x=k<1?lerp(-.5,-2.9,Math.min(1,k*1.5)):lerp(-2.9,-.3,Math.min(1,(k-1)*6));
   if(!u.hitd&&k>=1){u.hitd=true;if(u.boss){const R0=3.3;for(const v of[...B.units])if(!v.team&&!v.dead&&Math.hypot(v.x-u.ax,v.z-u.az)<R0){const l=Math.hypot(v.x-u.ax,v.z-u.az)||1;hurt(v,u.dmg,(v.x-u.ax)/l*12,(v.z-u.az)/l*12)}B.bits.burst(u.ax,.3,u.az,B.th.path,26,8,1.6);slash(fullG,u.ax,u.az,0,R0,0xffffff,.15,.3,.7);B.shake=.45;sfx.boom();if(u.rage&&B.n>5&&t)for(let i=0;i<Math.min(5,B.n-4);i++)spell(t.x+rnd(4,-4),t.z+rnd(4,-4),1.7,.9+i*.12,u.dmg*.6,0)}
