@@ -37,7 +37,9 @@ const PLACES=[{n:'경복궁',la:37.57755,ln:126.97689,ko:1,kr:1},
  {n:'자금성',la:39.9163,ln:116.3972},
  {n:'타지마할',la:27.1738,ln:78.0421},
  {n:'개선문',la:48.8738,ln:2.295},
- {n:'금문교',la:37.8078,ln:-122.475}];PLACES.forEach((p,i)=>p.id='p'+i);
+ {n:'금문교',la:37.8078,ln:-122.475},
+ // th: 그곳에만 나오는 부하의 모습. only: 짐승 없이 사람 모양 부하만
+ {n:'평양',la:39.0365,ln:125.7307,kr:1,th:{k:'rr',skin:0xe23a2c,cloth:0x3c2a3a,only:1}}];PLACES.forEach((p,i)=>p.id='p'+i);
 let PL=PLACES[0],WORLD=null;
 Object.defineProperty(MAPS,'real',{value:{n:'진짜 동네',tip:'빛나는 곳에 가 봐요!',tile:1e7,th:{k:'r',sky:0xa6dcff,ground:0x8ccb5e,path:0xe2c48c,tree:0x4fae54,rock:0x9aa0a8,skin:0x6fb04a,cloth:0x7a4426,head:'goblin'}}});
 /* 지도 조각(벡터 타일) 풀기 */
@@ -161,7 +163,7 @@ function grow1(w,cx,cz,lite){const c=w.cell(cx,cz),d=cellData(w,cx,cz),X0=cx*CS,
  for(const s of d.spots)if(s.k!='pad'){const o=SPOTS[s.k],m=mesh([[ring(1.7,.1,28),o.c,0,.12,0,PI/2],[cone(.4,.7,4),o.c,0,4.1,0,PI]],glowMat,false);m.position.set(s.x-X0,0,s.z-Z0);g.add(m);g.sp.push([s,m])}
  g.position.set(X0,0,Z0);g.end=()=>{tx.dispose();gm.material.dispose();g.traverse(o=>o.geometry?.dispose())};return g}
 /* 싸움터로 쓰기: 벽, 길 찾기, 이어 짓기 */
-MAPS.real.make=(n,map)=>{const w=WORLD,th=MAPS.real.th,sc=new T.Scene;sc.background=new T.Color(th.sky);sc.fog=new T.Fog(th.sky,42,96);const sun=lights(sc,0xffffff,th.ground,1.55,2.4),back=new T.Group,made=new Map,X={cars:[],pads:[],guns:[],cages:[],spin:[]},used=new Set,lite=matchMedia('(pointer:coarse)').matches;heaven(back,th.sky,true);sc.add(back);
+MAPS.real.make=(n,map)=>{const w=WORLD,th={...MAPS.real.th,...PL.th},sc=new T.Scene;sc.background=new T.Color(th.sky);sc.fog=new T.Fog(th.sky,42,96);const sun=lights(sc,0xffffff,th.ground,1.55,2.4),back=new T.Group,made=new Map,X={cars:[],pads:[],guns:[],cages:[],spin:[]},used=new Set,lite=matchMedia('(pointer:coarse)').matches;heaven(back,th.sky,true);sc.add(back);
  const dat=(x,z)=>{const a=Math.round(x/CS),b=Math.round(z/CS);return w.ready(a*CS,b*CS)?cellData(w,a,b):null},shut=(x,z)=>{const a=Math.round(x/CS),b=Math.round(z/CS),d=w.cells.get(a+','+b)?.d||dat(x,z);if(!d)return 0;const i=Math.min(CS-1,Math.floor(x-a*CS+CS/2)),j=Math.min(CS-1,Math.floor(z-b*CS+CS/2));return d.G[j*CS+i]};
  const see=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),n=Math.ceil(l/.7);for(let i=1;i<n;i++){const t=i/n;if(l*t<.9||l*(1-t)<.9)continue;if(shut(ax+dx*t,az+dz*t))return true}return false};
  const build=(a,b)=>{const g=grow1(w,a,b,lite);made.set(a+','+b,g);sc.add(g);for(const s of cellData(w,a,b).spots)if(s.k=='pad')X.pads.push([s.x,s.z]);for(const q of g.sp)if(used.has(q[0].id))q[1].visible=false};

@@ -14,7 +14,7 @@ let P=null;
 function ally(x,z){return unit({team:0,rig:allyRig(),wp:foeWeapon('sword'),x,z,face:PI,max:enemyHp(B.n)*1.7,dmg:enemyHp(B.n)*.13,spd:3.6,rng:1.5})}
 function pickKind(n){const a=Object.entries(KIND).filter(([,k])=>k.from<=n).map(([k,v])=>[k,v.w*(v.from==n&&n>1?1.6:1)]);let x=Math.random()*a.reduce((t,v)=>t+v[1],0);for(const[k,w]of a)if((x-=w)<=0)return k;return'std'}
 // mini: 슬라임 조각이나 대장이 부른 부하처럼 남은 적 수에 넣지 않는 적
-function foe(z=AZ0+1,kind,mini,x=rnd(11,-11),el){const n=B.n,th=B.th,nk=newKinds(n);const k=kind||(nk[B.spawned-1]||pickKind(n)),K0=KIND[k],q=mini=='slime'?.45:1;if(!mini)B.spawned++;
+function foe(z=AZ0+1,kind,mini,x=rnd(11,-11),el){const n=B.n,th=B.th,nk=newKinds(n);let k=kind||(nk[B.spawned-1]||pickKind(n));if(th.only&&['wolf','slime','bat','golem'].includes(k))k=k=='golem'?'big':'std';const K0=KIND[k],q=mini=='slime'?.45:1;if(!mini)B.spawned++;
  const elite=el??(!mini&&n>5&&Math.random()<Math.min(.35,(n-5)*.04)),body=['wolf','slime','bat','golem'].includes(k),hat={bow:0,heal:'bone',mage:'wizard',ninja:'mask',bomb:0}[k]??'spike';
  const u=unit({team:1,mini,elite,rig:body?beast(k,th):rig('e'+th.k+k,{skin:th.skin,cloth:k=='mage'?0x3a2a8a:k=='heal'?0x2f7a5a:k=='ninja'?0x1a1424:k=='bomb'?0xc3263f:th.cloth,head:th.head,hat,trim:k=='mage'?0x3a2a8a:0x3a2420}),wp:foeWeapon(body||k=='bomb'?'none':{bow:'bow',big:'axe',mage:'fire',heal:'totem',ninja:'sword',shield:'sword'}[k]||'club'),x,z,
   max:enemyHp(n)*B.mul*K0.hp*q*(elite?2.2:1)*(1+.3*B.spawned/B.total),dmg:enemyDmg(n)*K0.dmg*(mini=='slime'?.5:1)*(elite?1.4:1),spd:K0.spd*rnd(1.1,.92),rng:K0.rng,kind:k,sc:(K0.sc||(th.head=='goblin'&&!body?.88:1))*(mini=='slime'?.6:1)*(elite?1.25:1),r:(K0.r||.42)*(mini=='slime'?.7:1)}),f=u.f;
