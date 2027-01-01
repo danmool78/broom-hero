@@ -2,6 +2,13 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>무기강화게임</title>
 <meta name="description" content="낡은 빗자루로 시작하는 3D 무기 강화 게임. 친구와 같이 싸워요!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="무기강화">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a1024">
+<meta property="og:image" content="https://danmool78.github.io/broom-hero/icon-512.png">
 <meta property="og:title" content="무기강화게임">
 <meta property="og:description" content="낡은 빗자루로 시작하는 3D 무기 강화 게임. 친구와 같이 싸워요!">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1558,7 +1565,7 @@ let webBusy=false;const webNote=t=>{NET.note=t;drawParty()};
 const inviteUrl=()=>location.origin+location.pathname+'?room='+NET.link.code();
 async function sendInvite(){const url=inviteUrl(),b=$('wi2');try{if(navigator.share){await navigator.share({title:document.title,text:'같이 싸우자! 방 번호 '+NET.link.code(),url});return}await navigator.clipboard.writeText(url);b.textContent='복사했어요!'}catch(e){if(e?.name=='AbortError')return;b.textContent=url}setTimeout(()=>b.textContent='친구 초대하기',2500)}
 function webParty(){const L=NET.link,ok=!!L?.ok(),inn=!!NET.pt;$('wj').hidden=inn||!ok;$('wr2').hidden=!inn;$('mm').hidden=inn||!ok;$('mm').disabled=$('wg').disabled=webBusy;if(inn)$('wc').textContent=L.code()}
-function webStart(){accStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
+function webStart(){accStart();installStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
  n.onchange=()=>{setNick(n.value);onSave();titleBtn()};c.oninput=()=>c.value=cleanCode(c.value);$('mm').onclick=makeRoom;$('wg').onclick=()=>{audio();enterCode(c.value)};c.onkeydown=e=>{if(e.key=='Enter')$('wg').click()};$('wi2').onclick=sendInvite;
  // 초대 링크로 오면 바로 친구 방으로 간다
  if(invite){const go0=$('start').onclick;$('start').textContent='친구 방에 들어가기';$('start').onclick=()=>{if(!invite){go0();return}audio();S.met=true;save();forge();party(true);const c=invite,t0=Date.now(),t=setInterval(()=>{if(NET.link?.ok()){clearInterval(t);invite='';history.replaceState(null,'',location.pathname);enterCode(c)}else if(Date.now()-t0>20000){clearInterval(t);invite='';webNote('연결이 안 돼요. 인터넷을 확인하고 방 번호 '+c+'를 적어 주세요.')}},200)}}}
@@ -1624,7 +1631,7 @@ function drawAcc(){const v=accV,f=v=='in'||v=='up';$('u_ah').textContent=v=='me'
  $('u_af').hidden=!f;$('u_at').hidden=!f;for(const[i,k]of[['u_ati','in'],['u_atu','up']])$(i).setAttribute('aria-pressed',v==k);for(const i of['u_al2','u_al3','u_ahint'])$(i).hidden=v!='up';$('u_aw').autocomplete=v=='up'?'new-password':'current-password';$('u_as').textContent=v=='up'?'가입하기':'로그인하기';$('u_as').disabled=$('u_ao').disabled=accBusy;
  $('u_ap').hidden=v!='pick';if(v=='pick'&&accGot){$('u_ap1').lastChild.textContent=aboutS(accGot.o);$('u_ap2').lastChild.textContent=aboutS(S)}
  $('u_ame').hidden=v!='me';if(v=='me'){$('u_aid').textContent=ACC.id;if(document.activeElement!=$('u_an2'))$('u_an2').value=nick()}}
-function accStart(){document.head.append(Object.assign(document.createElement('style'),{textContent:`#acc{z-index:9}#acc input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}#acc input:focus{outline:0;border-color:var(--gold)}#acc label{font-size:15px;color:var(--pale);display:grid;gap:3px}#u_af,#u_ame,#u_ap{display:grid;gap:11px}#acc small{font-size:14px;color:var(--gold);word-break:keep-all}#u_at{display:flex;gap:6px;background:var(--deep);border-radius:14px;padding:5px}#u_at button{flex:1;min-height:44px;background:none;box-shadow:none;color:var(--pale)}#u_at [aria-pressed=true]{background:#fff;color:var(--ink)}#u_ap button{display:grid;gap:2px}#u_ap small{color:inherit}#u_ap2{background:#fff;box-shadow:0 5px 0 #c9a3ae}#forge header{flex-wrap:wrap;gap:8px}#title .row #acct{font-size:17px;min-height:60px;padding:10px 20px}`}));
+function accStart(){document.head.append(Object.assign(document.createElement('style'),{textContent:`#acc{z-index:9}#acc input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}#acc input:focus{outline:0;border-color:var(--gold)}#acc label{font-size:15px;color:var(--pale);display:grid;gap:3px}#u_af,#u_ame,#u_ap{display:grid;gap:11px}#acc small{font-size:14px;color:var(--gold);word-break:keep-all}#u_at{display:flex;gap:6px;background:var(--deep);border-radius:14px;padding:5px}#u_at button{flex:1;min-height:44px;background:none;box-shadow:none;color:var(--pale)}#u_at [aria-pressed=true]{background:#fff;color:var(--ink)}#u_ap button{display:grid;gap:2px}#u_ap small{color:inherit}#u_ap2{background:#fff;box-shadow:0 5px 0 #c9a3ae}#forge header{flex-wrap:wrap;gap:8px}#title .row #acct,#title .row #inst{font-size:17px;min-height:60px;padding:10px 20px}`}));
  $('party').insertAdjacentHTML('afterend','<section id="acc" class="screen pop" hidden><div><h2 id="u_ah"></h2><p id="u_am" role="status"></p><div id="u_at"><button id="u_ati">로그인</button><button id="u_atu">가입</button></div><form id="u_af"><label>아이디<input id="u_ai" name="username" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>비밀번호<input id="u_aw" name="password" type="password" maxlength="64"></label><label id="u_al2">비밀번호 한 번 더<input id="u_aw2" type="password" maxlength="64" autocomplete="new-password"></label><label id="u_al3">닉네임 (진짜 이름은 쓰지 마세요)<input id="u_an" maxlength="10" autocomplete="off"></label><small id="u_ahint">비밀번호를 잊으면 찾을 수 없으니 꼭 적어 두세요. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.</small><button id="u_as" type="submit"></button></form><div id="u_ap"><button id="u_ap1">계정에 저장된 게임<small></small></button><button id="u_ap2">이 기기에서 하던 게임<small></small></button></div><div id="u_ame"><p>아이디: <b id="u_aid"></b></p><label>닉네임<input id="u_an2" maxlength="10" autocomplete="off"></label><button id="u_ao" class="s">로그아웃</button></div><button id="u_ax" class="r">닫기</button></div></section>');
  $('reset').insertAdjacentHTML('beforebegin','<button id="acct" class="s"></button>');$('snd').insertAdjacentHTML('afterend','<button id="acct2" class="s">계정</button>');
  for(const e of $('acc').querySelectorAll('input'))for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
@@ -1634,6 +1641,16 @@ function accStart(){document.head.append(Object.assign(document.createElement('s
  if(ACC)setTimeout(()=>{if(!accReady)titleBtn2()},7000)}
 // 서버에 아직 닿지 못했지만 이 기기의 기록으로 시작한다. 나중에 연결되면 accSync 가 맞춘다
 function titleBtn2(){titleBtn();$('start').disabled=false;$('start').textContent=S.met?'이어서 하기':'게임 시작'}
+/* ── 앱 설치 (웹사이트용): 안드로이드는 버튼을 누르면 바로 설치 창이 뜬다. 아이폰은 방법을 알려 준다 ── */
+let askInstall=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,isDroid=/Android/.test(navigator.userAgent),inTalk=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(navigator.userAgent);
+function drawInstall(){$('inst').hidden=isApp()||!(askInstall||isIOS||isDroid)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if($('inst'))drawInstall()});
+addEventListener('appinstalled',()=>{askInstall=null;$('inst').hidden=true;$('insp').hidden=true});
+async function install(){if(askInstall){const a=askInstall;askInstall=null;a.prompt();await a.userChoice.catch(()=>{});drawInstall();return}
+ $('inst1').textContent=inTalk?(isIOS?'사파리':'크롬')+'에서 열어 주세요. 여기 메뉴에서 "다른 브라우저로 열기"를 누르면 돼요. 그다음 앱 설치를 다시 눌러요.':isIOS?'1. 화면의 공유 버튼(네모에서 화살표가 나오는 그림)을 눌러요.\n2. "홈 화면에 추가"를 눌러요.\n3. "추가"를 누르면 아이콘이 생겨요.':'1. 크롬의 오른쪽 위 점 세 개를 눌러요.\n2. "홈 화면에 추가"나 "앱 설치"를 눌러요.\n벌써 설치했다면 홈 화면에서 아이콘을 찾아 보세요.';$('insp').hidden=false}
+function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
+ $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;
