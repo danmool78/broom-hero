@@ -1,10 +1,8 @@
 const look=new T.Vector3;
 // 시점: 앞의 셋은 늘 같은 쪽을 보고, 등 뒤와 내 눈은 영웅이 보는 쪽으로 부드럽게 돈다
-const VIEWS=['기본','멀리','위에서','등 뒤','1인칭'];let yaw=PI,camWas=0;
-// 1인칭 버튼: 누르면 1인칭, 다시 누르면 보던 시점으로
-function eyeView(){if(S.cam!=4)camWas=S.cam;nextView(S.cam==4?camWas:4)}
+const VIEWS=['기본','멀리','위에서','등 뒤','1인칭'];let yaw=PI;
 function nextView(v=(S.cam+1)%VIEWS.length){S.cam=v;S.camTip=false;save();yaw=P.face;drawView();say('시점: '+VIEWS[S.cam],1);battleCam(0,true)}
-function drawView(){$('bV').innerHTML='시점 바꾸기 (V)<small>지금: '+VIEWS[S.cam]+'</small>';$('bV').classList.toggle('tip',S.camTip);$('pv').textContent='시점 바꾸기 (지금: '+VIEWS[S.cam]+')';$('bE').textContent=S.cam==4?'1인칭 끄기 (F)':'1인칭 (F)';$('bE').setAttribute('aria-pressed',S.cam==4)}
+function drawView(){$('bV').innerHTML='시점 바꾸기 (V)<small>지금: '+VIEWS[S.cam]+'</small>';$('bV').classList.toggle('tip',S.camTip);$('pv').textContent='시점 바꾸기 (지금: '+VIEWS[S.cam]+')';}
 function battleCam(dt,snap){const v=S.cam,k=snap?1:1-Math.exp(-6*dt);B.shake=Math.max(0,B.shake-dt);const s=calm?0:B.shake,j=()=>rnd(s,-s)*.6,me=v==4&&!P.dead;
  // 내 눈 시점에서는 내 몸을 감추고 팔과 무기만 보여 준다
  for(const c of P.f.b.children)c.visible=!me||c==P.f.aL||c==P.f.aR;P.f.lL.visible=P.f.lR.visible=!me;P.f.w.scale.setScalar(me?(tall?.34:.45):1);P.f.aR.position.set(me?.62:ARMX,me?1.12:1.03,me?.45:0);P.f.aL.position.set(me?-.62:-ARMX,me?1.12:1.03,me?.45:0);

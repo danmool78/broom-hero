@@ -1,7 +1,7 @@
 /* ───────── 조작 ───────── */
 const K={},IN={x:0,z:0,a:false,s:false,r:false,j:false,g:false};let stick=null,mouseA=false,padA=false;
 const MOVE={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
-addEventListener('keydown',e=>{if(mode!='battle')return;if(e.code=='Escape'||e.code=='KeyP'){pause(!paused);return}if(paused)return;if(MOVE[e.code]||['Space','KeyJ','KeyK','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();K[e.code]=1;if(!e.repeat){if(e.code=='KeyK')IN.s=true;if(e.code=='Space')IN.j=true;if(e.code=='KeyI')flipAI();if(e.code=='KeyV')nextView();if(e.code=='KeyF')eyeView();if(e.code=='KeyL')IN.g=true;if(e.code.startsWith('Shift'))IN.r=true}});
+addEventListener('keydown',e=>{if(mode!='battle')return;if(e.code=='Escape'||e.code=='KeyP'){pause(!paused);return}if(paused)return;if(MOVE[e.code]||['Space','KeyJ','KeyK','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();K[e.code]=1;if(!e.repeat){if(e.code=='KeyK')IN.s=true;if(e.code=='Space')IN.j=true;if(e.code=='KeyI')flipAI();if(e.code=='KeyV')nextView();if(e.code=='KeyL')IN.g=true;if(e.code.startsWith('Shift'))IN.r=true}});
 addEventListener('keyup',e=>{K[e.code]=0});
 const clearIn=()=>{for(const k in K)K[k]=0;mouseA=padA=IN.s=IN.r=IN.j=IN.g=false;stick=null;$('stick').hidden=true};
 addEventListener('blur',()=>{clearIn()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='battle'&&!B.end)pause(true)});
@@ -11,3 +11,8 @@ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{mouseA=false;
 $('bA').onpointerdown=e=>{padA=true;$('bA').setPointerCapture(e.pointerId)};$('bA').onpointerup=$('bA').onpointercancel=()=>padA=false;$('bS').onpointerdown=()=>IN.s=true;$('bR').onpointerdown=()=>IN.r=true;const drawAI=()=>{const b=$('bI');b.hidden=!hasAI();b.textContent=S.ai?'AI 켜짐':'AI 꺼짐';b.setAttribute('aria-pressed',S.ai)},flipAI=()=>{if(!hasAI())return;S.ai=!S.ai;save();drawAI();say(S.ai?'AI 조종 시작!':'직접 조종!',1);tone(S.ai?900:500,.15,'sine',.1,S.ai?1500:300)};$('bI').onclick=()=>{flipAI();$('c').focus({preventScroll:true})};$('bG').onpointerdown=()=>IN.g=true;$('bJ').onpointerdown=()=>IN.j=true;
 addEventListener('contextmenu',e=>e.preventDefault());
 function input(){let x=0,z=0;for(const k in MOVE)if(K[k]){x+=MOVE[k][0];z+=MOVE[k][1]}if(stick){x=stick.dx;z=stick.dy}const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}if(S.cam>2){const a=x;x=-Math.cos(yaw)*a-Math.sin(yaw)*z;z=Math.sin(yaw)*a-Math.cos(yaw)*z}IN.x=l>.15?x:0;IN.z=l>.15?z:0;IN.a=!!(K.KeyJ||mouseA||padA);if(IN.x||IN.z||IN.a)P.man=.7;if(hasAI()&&S.ai&&!P.dead&&!B.end&&!(P.man>0))autopilot()}
+/* 화면이 확대되지 않게: 두 손가락 벌리기와 빠르게 두 번 누르기를 막고, 그래도 확대되면 되돌린다 */
+for(const e of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if((e.touches.length>1||e.scale>1)&&e.cancelable)e.preventDefault()},{passive:false});
+{let t=0;document.addEventListener('touchend',e=>{const n=e.timeStamp,fast=n-t<350;t=n;if(fast&&e.cancelable&&!e.target.closest?.('button,input,a,label,li,#rpc'))e.preventDefault()},{passive:false});
+ const m=document.querySelector('meta[name=viewport]'),v0=m?.content;window.visualViewport?.addEventListener('resize',()=>{if(m&&visualViewport.scale>1.01&&!document.activeElement?.matches('input')){m.content='width=device-width';setTimeout(()=>{m.content=v0;scrollTo(0,0)},60)}})}
