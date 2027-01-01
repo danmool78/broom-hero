@@ -4,7 +4,7 @@ function show(id){for(const s of['title','hud','king','forge','shop'])$(s).hidde
 const MODES={'':'전쟁',raid:'거대 대장',duel:'대결'};
 function go(n,m='',map=S.map){mode='battle';show('hud');$('bossbox').hidden=true;startWar(n,m,map);drawAI();drawView();$('bGn').innerHTML=skillOf(S.eq).b;$('wn').textContent=m=='duel'?'친구와 대결':map=='field'?warName(n):n+'. '+MAPS[map].n;NUM.forEach(k=>{k.t=0;k.e.style.opacity=0});say(m=='duel'?'준비…':m?'거대 대장이 온다!':map=='field'?warName(n):MAPS[map].n);if(MAPS[map].tip&&m!='duel'){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle')say(MAPS[map].tip,2)},1600)}view();battleCam(0,true);$('c').focus({preventScroll:true});sfx.horn()}
 // 대장간 버튼은 소리 켜짐 → 효과음만 → 소리 꺼짐 차례로 바뀐다
-function drawSnd(){$('pm').textContent=S.mute?'소리 켜기':'소리 모두 끄기';$('pn').textContent=S.nomu||S.mute?'음악 켜기':'음악 끄기';$('snd').textContent=S.mute?'소리 꺼짐':S.nomu?'효과음만':'소리 켜짐'}
+function drawSnd(){loud();$('pm').textContent=S.mute?'소리 켜기':'소리 모두 끄기';$('pn').textContent=S.nomu||S.mute?'음악 켜기':'음악 끄기';$('snd').textContent=S.mute?'소리 꺼짐':S.nomu?'효과음만':'소리 켜짐'}
 addEventListener('pointerdown',audio,{capture:true});addEventListener('keydown',audio,{capture:true});addEventListener('click',e=>{if(e.target.closest?.('button')&&!e.target.closest('#pads'))sfx.click()},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 function pause(v){if(mode!='battle'||B.end&&v)return;paused=v;$('pause').hidden=!v;clearIn();drawSnd();if(v)$('pc').focus();else $('c').focus()}
