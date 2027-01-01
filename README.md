@@ -16,7 +16,7 @@
 | `battle/` | 싸움, 스킬, 악당 움직임, 펫 |
 | `ui/` | 대장간, 상점, 왕의 방, 버튼, 시점 |
 | `sound/` | 효과음과 음악 |
-| `net/` | 같이 하기. `link-claude.js` 는 클로드용, `link-firebase.js` 는 웹사이트용 |
+| `net/` | 같이 하기. `link-claude.js` 는 클로드용, `link-firebase.js` 는 웹사이트용, `account.js` 는 아이디와 비밀번호 계정 (웹사이트용) |
 | `save/` | 저장과 불러오기 |
 | `core/` | 화면 준비와 시작 |
 
@@ -31,4 +31,4 @@
 - `firebase/rules-broomwar.json` 은 Realtime Database 규칙이다. 만들기만 해서는 올라가지 않는다.
 - `main` 에 올리면 `docs/index.html` 이 게임 주소에 나온다. 올리기 전에 꼭 `python3 build.py` 를 한다.
 
-글씨체: [Jua](https://fonts.google.com/specimen/Jua), [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).
+글씨체: [Jua](https://fonts.google.com/specimen/Jua), [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One) (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).

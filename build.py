@@ -15,7 +15,11 @@ def check(code,name):
     with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write('{\n'+code+'}\n')
     q=subprocess.run(['node','--check',t.name],capture_output=True,text=True);pathlib.Path(t.name).unlink()
     if q.returncode:sys.exit(name+' 에 잘못된 곳이 있어요:\n'+q.stderr)
-def put(f,t):f.parent.mkdir(parents=True,exist_ok=True);f.write_text(t);print('만들었어요',f.relative_to(D),len(t))
+def ids(t):
+    # 화면 부품 이름이 겹치는지 본다
+    a=re.findall(r'<[a-z0-9]+[^<>]*? id="([^"$]+)"',t);d=sorted({i for i in a if a.count(i)>1})
+    if d:sys.exit('화면 부품 이름이 겹쳐요: '+', '.join(d))
+def put(f,t):ids(t);f.parent.mkdir(parents=True,exist_ok=True);f.write_text(t);print('만들었어요',f.relative_to(D),len(t))
 def claude():
     code=''.join(map(rd,order));check(code,'클로드용');put(D/'dist/claude/index.html',page.replace('/*CODE*/\n',code))
 def web():
