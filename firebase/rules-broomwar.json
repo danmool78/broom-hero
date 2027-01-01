@@ -69,6 +69,34 @@
           }
         }
       },
+      "land": {
+        ".read": true,
+        "$p": {
+          ".write": "$p.matches(/^p[0-9]{1,2}$/) && (newData.exists() ? (!data.exists() || newData.child('w').val() > data.child('w').val() || now - data.child('t').val() > 604800000) : newData.parent().parent().child('rankkeys').child(data.child('id').val()).child('x').val() > root.child('broomwar/rankkeys').child(data.child('id').val()).child('x').val())",
+          ".validate": "newData.hasChildren(['n','w','id','x','g','t']) && newData.parent().parent().child('rankkeys').child(newData.child('id').val()).child('x').val() === newData.child('x').val() && root.child('broomwar/rankkeys').child(newData.child('id').val()).child('x').val() !== newData.child('x').val()",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+          },
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0"
+          },
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{24}$/)"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "g": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9+]{1,30}:[0-9]{1,2}:[0-9]{1,5}:[a-z]{0,10}:[a-z]{1,10}:[0-9]{1,2}:[0-9]{1,5}$/)"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
       "rankkeys": {
         "$id": {
           ".write": "$id.matches(/^[0-9a-f]{24}$/) && newData.exists() && (!data.exists() || newData.child('k').val() === data.child('k').val())",

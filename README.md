@@ -33,3 +33,4 @@
 - `main` 에 올리면 `docs/index.html` 이 게임 주소에 나온다. 올리기 전에 꼭 `python3 build.py` 를 한다.
 
 글씨체: [Jua](https://fonts.google.com/specimen/Jua), [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One) (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).
+- `src/net/land.js` 는 땅따먹기다. 깃발은 `broomwar/land` 에 있고, 땅 번호는 `src/maps/real.js` 의 `PLACES` 차례와 같다. 새 땅은 꼭 맨 뒤에 더한다.

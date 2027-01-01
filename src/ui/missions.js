@@ -1,5 +1,6 @@
 /* ── 오늘의 임무 화면 ── */
-let dayT=0;function dayDone(m){const e=$('dtoast');e.textContent='임무 완료! '+m.t;e.classList.add('on');clearTimeout(dayT);dayT=setTimeout(()=>e.classList.remove('on'),3200);sfx.up()}
+let dayT=0;function toast(t,ms=3200){const e=$('dtoast');e.textContent=t;e.classList.add('on');clearTimeout(dayT);dayT=setTimeout(()=>e.classList.remove('on'),ms);sfx.up()}
+const dayDone=m=>toast('임무 완료! '+m.t);
 function drawDay(){const l=daily(),q=today(),r=dayReady(),b=$('dbtn');$('dbn').textContent=r?`상금 받기 ${r}개!`:q.c[3]?'모두 해냈어요':`${q.c.slice(0,3).filter(Boolean).length} / 3`;b.classList.toggle('hot',!!r);b.disabled=busy>0;if($('day').hidden)return;
  const h=new Date,left=Math.ceil((new Date(h.getFullYear(),h.getMonth(),h.getDate()+1)-h)/6e4);$('di').textContent=`새 임무까지 ${left>=60?Math.floor(left/60)+'시간':left+'분'} 남았어요.`;
  const row=(i,t,n,g)=>{const li=document.createElement('li'),d=document.createElement('div'),b0=document.createElement('b'),bar=document.createElement('span'),f=document.createElement('i'),s=document.createElement('small'),got=q.c[i],ok=n>=g;li.className=got?'got':ok?'on':'';b0.textContent=t;bar.className='db';f.style.width=n/g*100+'%';bar.append(f);s.textContent=got?'상금을 받았어요':`${n} / ${g} · 금화 ${fmt(dayGold(i))}`;d.append(b0,bar,s);li.append(d);if(ok&&!got){const c=document.createElement('button');c.textContent='받기';c.dataset.i=i;li.append(c)}return li};
