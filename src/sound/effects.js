@@ -5,7 +5,11 @@ function wire(){const c=AC,o=c.createDynamicsCompressor(),all=c.createGain(),fx=
  const n=c.sampleRate*1.7|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=b.getChannelData(k);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**3.2}rv.buffer=b;wet.gain.value=.32;fx.gain.value=1.5;mu.gain.value=.5;
  fx.connect(all);mu.connect(all);rv.connect(wet).connect(all);all.connect(o).connect(c.destination);
  nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;BUS={all,fx,mu,rv}}
-const audio=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();wire();setInterval(conduct,60)}if(!document.hidden)AC.resume()}catch{}};
+// 아이폰은 무음 스위치가 켜져 있으면 웹 소리를 끈다. 게임 소리는 나게 하고, 소리를 껐을 때는 다른 앱의 음악을 막지 않는다
+const loud=()=>{try{if(navigator.audioSession)navigator.audioSession.type=S.mute?'ambient':'playback'}catch{}};
+const audio=()=>{loud();try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();wire();setInterval(conduct,60)}if(!document.hidden)AC.resume()}catch{}};
+// 전화나 다른 앱 때문에 소리가 멈췄으면 다음에 화면을 만질 때 다시 켠다
+for(const e of['touchend','pointerup','click','keydown'])addEventListener(e,()=>{if(AC&&AC.state!='running')audio()},true);
 const canFx=()=>AC&&!S.mute&&live<46,env=(g,t,v,d,a=.003)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+a,d*.3);g.gain.linearRampToValueAtTime(0,t+d*1.35)},track=o=>{live++;o.onended=()=>live--};
 function tone(f,d=.15,type='square',v=.08,to=f,at=0,wet=.25){if(!canFx())return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain(),q=AC.createBiquadFilter(),w=AC.createGain(),k=1+rnd(.02,-.02);o.type=type;o.frequency.setValueAtTime(f*k,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to*k),t+d);q.type='lowpass';q.frequency.value=type=='square'||type=='sawtooth'?3800:12000;env(g,t,v,d);w.gain.value=wet;o.connect(q).connect(g).connect(BUS.fx);g.connect(w).connect(BUS.rv);track(o);o.start(t);o.stop(t+d*1.35+.02)}
 function noise(d=.12,f=1200,v=.15,to=f,type='bandpass',at=0,Q=1){if(!canFx())return;const t=AC.currentTime+at,o=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain(),w=AC.createGain();o.buffer=nb;q.type=type;q.Q.value=Q;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);env(g,t,v,d);w.gain.value=.2;o.connect(q).connect(g).connect(BUS.fx);g.connect(w).connect(BUS.rv);track(o);o.start(t,Math.random()*.6,d*1.35)}
