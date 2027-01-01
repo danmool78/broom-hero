@@ -1192,6 +1192,50 @@ function foe(z=AZ0+1,kind,mini,x=rnd(11,-11),el){const n=B.n,th=B.th,nk=newKinds
 function spell(x,z,R0,t,dmg,tm,c=0xff5a1a){const m=new T.Mesh(fullG,new T.MeshBasicMaterial({color:0xff2038,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,.08,z);B.sc.add(m);B.rings.push({m,t,s:R0,fn(){for(const v of[...B.units])if(v.team==tm&&!v.dead&&Math.hypot(v.x-x,v.z-z)<R0+v.r*.5){const l=Math.hypot(v.x-x,v.z-z)||1;hurt(v,dmg,(v.x-x)/l*8,(v.z-z)/l*8)}B.bits.burst(x,.3,z,c,20,8,1.5);slash(fullG,x,z,0,R0,c,.2,.3,.8);B.shake=Math.max(B.shake,.15);noise(.25,200,.4)}})}
 function spawnBoss(){const n=B.n,th=B.th,big=B.mode=='raid';B.boss=unit({team:1,boss:1,rig:B.champ?.rig||rig('b'+th.k,{skin:th.skin,cloth:0x2c0816,head:th.head,hat:'crown',cape:0xc3263f,trim:GOLDC}),wp:B.champ?.wp||foeWeapon('axe'),z:AZ0+2,max:enemyHp(n)*B.mul*(big?50:n<3?7:bigWar(n)?14:10),dmg:enemyDmg(n)*(big?1.45:bigWar(n)?2.9:2.6),spd:big?1.5:2.9,rng:3.4,kind:'boss',sc:big?5.5:2.3*(B.champ?.sc||1),lord:B.champ?.lord,act:B.champ?.act,nm:B.champ?.t,r:big?2.4:1.1,raid:big});B.boss.wind=0;sfx.roar();
  const bt=B.champ?.t||bossTitle();$('bn').textContent=bt;$('bossbox').hidden=false;say(bt+' 등장!');sfx.boom()}
+/* ───────── 대장이 던지는 것 ─────────
+   멀리 있는 빨간 원에는 반드시 무언가 날아와 떨어진다. 빨간 원이 터지는 순간에 땅에 닿는다
+   [조각들, 꼬리 색, 빛나는지, 앞을 보고 나는지(아니면 빙글빙글 돈다)] */
+const flameP=(y=0,k=1)=>[[cone(.3*k,.8*k,7),0xff6a1a,0,y+.3*k],[cone(.2*k,.5*k,7),0xffc62e,0,y+.2*k,.14*k],[ball(.3*k,10),0xff8a2a,0,y]];
+const THROWS={
+rock:()=>[[[rock(.42),0x8f8890],[rock(.24),0x756d78,.24,.16,.1],[rock(.2),0xa9a2aa,-.24,-.12,.12]],0xb8a898],
+axe:()=>[[[cyl(.05,.05,1.1,7),WOOD,0,0],...[-1,1].map(s=>[plate([[.04,.16],[.4,.34],[.46,0],[.4,-.1],[.04,.02]],.07),STEEL,0,.28,0,0,s<0?PI:0]),[ball(.08,7),GOLDC,0,.56]],0xffe0a0],
+skull:()=>[[[ball(.36,12),0xf2eee0,0,.06],[box(.34,.2,.3),0xf2eee0,0,-.24,.05],...[-1,1].map(s=>[ball(.1,8),0x2c1a30,s*.14,.04,.28]),[cone(.05,.1,4),0x2c1a30,0,-.1,.35],...[-1,0,1].map(i=>[box(.03,.12,.03),0x2c1a30,i*.09,-.28,.2])],0xd8b8ff],
+ice:()=>[[[cone(.24,.8,6),0xbfeaff,0,.3],[cone(.24,.45,6),0x8fd0f5,0,-.3,0,PI],[cone(.12,.5,5),0xe8f9ff,.2,.1,.06,0,0,-.5],[cone(.1,.4,5),0xe8f9ff,-.18,.06,.1,0,0,.5]],0xd6f6ff,0,1],
+fire:()=>[flameP(),0xff8a2a,1],
+orb:()=>[[[ball(.28,12),0x9a5aff],[ball(.16,10),0xf0dcff,.06,.08,.16],[ring(.42,.045,18),0xd8b0ff,0,0,0,1.1],[ring(.42,.045,18),0xd8b0ff,0,0,0,-.5,.6]],0xb06bff,1],
+// 동네 대장
+haetae:()=>[[...flameP(.42,.7),[cyl(.12,.34,.46,12),0xffc62e,0,0],[ring(.34,.05,16),0xd98a1a,0,-.22,0,PI/2],[ball(.1,8),0xa8621a,0,-.3]],0xff8a2a],
+dokkaebi:()=>[[[cyl(.4,.4,.13,16),0xffc62e,0,0,0,PI/2],[ring(.36,.05,20),0xe08a14,0,0,.05],[ring(.36,.05,20),0xe08a14,0,0,-.05],[box(.17,.17,.18),0xa85a10]],0xffe14a],
+kraken:()=>[[[ball(.38,12),0x3a1a6a],[ball(.2,9),0x5a2f9a,.26,.16,.06],[ball(.16,9),0x5a2f9a,-.26,-.1,.1],[ball(.09,8),0xe6d4ff,.1,.2,.3]],0x6a3ab8],
+volcano:()=>[[[rock(.42),0x4a3a44],[rock(.3),0xff6a1a,.13,.12,.12],[rock(.22),0xffc62e,-.18,-.08,.18],[cone(.24,.7,6),0xff6a1a,0,.5]],0xff6a1a],
+robot:()=>[[[ball(.26,12),0xeafcff],[ring(.4,.055,20),0x4ae0ff],[ring(.4,.055,20),0xff5ac8,0,0,0,PI/2],[ring(.4,.055,20),0x4ae0ff,0,0,0,0,PI/2]],0x4ae0ff,1],
+clock:()=>[[[cyl(.34,.34,.14,16),0xd9982a,0,0,0,PI/2],...[...Array(8)].map((_,i)=>{const a=i*PI/4;return[box(.16,.16,.14),0xffc62e,Math.sin(a)*.39,Math.cos(a)*.39,0,0,0,-a]}),[cyl(.2,.2,.17,14),0xfff6e0,0,0,0,PI/2],[box(.03,.17,.2),0x2c1a30,0,.07],[box(.12,.03,.2),0x2c1a30,.05,0]],0xffe98a],
+gladiator:()=>[[[cyl(.045,.045,1.5,7),WOOD,0,-.2],[cone(.13,.42,4),STEEL,0,.74],[cyl(.08,.08,.1,8),GOLDC,0,.5],[cone(.14,.3,5),0xe2382e,0,-.85]],0xff8a7a,0,1],
+pharaoh:()=>[[[ball(.34,12),0x1f9ab0,0,0,0,0,0,0,1,.7,1.25],[ball(.17,10),0xffc62e,0,.02,.42],...[-1,1].flatMap(s=>[[plate([[0,0],[.6,.22],[.72,.02],[.5,-.18],[0,-.14]],.05),0xffc62e,0,.12,0,PI/2,s<0?PI:0],[box(.24,.04,.04),0xd9982a,s*.34,-.12,.25]])],0xffd98a],
+statue:()=>[[[cone(.2,.66,10),0x5fb89a,0,-.4,0,PI],[cyl(.28,.2,.14,12),0xffc62e,0,0],...flameP(.28,.8)],0x8affc0],
+singer:()=>[[[ball(.23,12),0xff5ac8,-.22,-.34,0,0,0,.4,1.2,.9,.9],[ball(.23,12),0xff5ac8,.34,-.22,0,0,0,.4,1.2,.9,.9],[box(.07,.8,.07),0xffffff,-.02,.06],[box(.07,.8,.07),0xffffff,.54,.18],[box(.63,.17,.09),0xffe14a,.26,.5,0,0,0,.2]],0xff9ae0],
+dragon:()=>[[...flameP(),[ring(.44,.05,16),0xffe98a,0,0,0,PI/2]],0xffb52e,1],
+elephant:()=>[[[ball(.28,12),0xd9a55a,0,.22],[ball(.3,12),0xd9a55a,0,-.2],[cyl(.2,.2,.3,10),0xc28a42],...[-1,0,1].map(i=>[ball(.06,6),0xa8702e,i*.15,-.2+Math.abs(i)*.06,.26]),[ball(.06,6),0xa8702e,0,.24,.26]],0xe8cfa0],
+book:()=>[[[box(.72,.92,.1),0xff6a8a],[box(.66,.86,.13),0xfffdf2,.02],[box(.3,.07,.15),0xe2382e,-.08,.2,0,0,0,.7],[box(.3,.07,.15),0xe2382e,-.08,.2,0,0,0,-.7],...[0,1,2].map(i=>[box(.44,.04,.15),0x8a90b0,0,-.08-i*.12])],0xffffff],
+slugger:()=>[[[ball(.36,16),0xffffff],...[-1,1].map(s=>[ring(.27,.03,18),0xe2382e,s*.23,0,0,0,PI/2])],0xffffff],
+train:()=>[[[rock(.4),0x3a3440],[rock(.2),0xff7a1a,.2,.14,.14],[rock(.16),0xffc62e,-.2,.08,.18],[rock(.2),0x524a5a,-.1,-.24,.1]],0xd8d0e0],
+rocket:()=>[MSL(-.55,1.1),0xffb06a,0,1],
+cat:()=>[[[ball(.3,12),0x6ab8f0,0,0,0,0,0,0,.62,1.5,.95],[ball(.24,10),0xe8f6ff,0,-.02,.1,0,0,0,.6,1.45,.85],[plate([[0,0],[.3,-.32],[0,-.2],[-.3,-.32]],.06),0x3a86d0,0,-.38,0,0,PI/2],...[-1,1].map(s=>[ball(.055,7),0x1b1020,s*.14,.26,.12]),[plate([[0,-.14],[.24,-.06],[0,.2]],.05),0x3a86d0,0,0,-.22,0,PI/2]],0xbfe6ff]};
+// 누가 던지는지에 따라 고른다
+function throwOf(u){if(u.kind=='mage')return'orb';if(u.lord)return THROWS[u.lord]?u.lord:'rock';if(!u.boss)return'rock';return B.th.k===3?'ice':{goblin:'rock',orc:'axe',skull:'skull',demon:'fire'}[B.th.head]||'rock'}
+// 빨간 원 r 로 물건을 던진다. 몸에 닿을 만큼 가까운 원은 직접 내려치는 것이라 던지지 않는다
+function lob(u,r){const x=r.m.position.x,z=r.m.position.z,far=Math.hypot(x-u.x,z-u.z);if(far<u.r+1.9)return;
+ const k=throwOf(u),q=THROWS[k]=Array.isArray(THROWS[k])?THROWS[k]:THROWS[k](),g=foeWeapons['throw-'+k]??=geo(q[0]),F=Math.min(r.t,clamp(.4+far*.035,.5,.85)),s0=clamp(r.s*.62,.9,2.2)*(u.boss?1:.8),H=1.4+far*.2;let m=null,a,px=0,py=0,pz=0;
+ r.mv=t=>{if(t<=0){if(m)B.sc.remove(m);m=null;return}if(t>F)return;
+  if(!m){m=mesh(g,q[2]?glowMat:mat);m.castShadow=false;m.scale.setScalar(s0);B.sc.add(m);a=Math.atan2(x-u.x,z-u.z);px=u.x+Math.sin(a)*u.r*.8;pz=u.z+Math.cos(a)*u.r*.8;py=Math.min(7,1.5*u.sc);if(!u.dead)u.f.aR.rotation.x=-2.9;if(gate('lob',110))noise(.16,900,.14,300)}
+  const k=1-t/F,y=lerp(py,.3,k)+Math.sin(k*PI)*H;m.position.set(lerp(px,x,k),y,lerp(pz,z,k));
+  if(q[3]){const vy=.3-py+Math.cos(k*PI)*PI*H;m.quaternion.setFromUnitVectors(_up,_v.set(x-px,vy,z-pz).normalize())}else m.rotation.set(k*9,a,0,'YXZ');
+  B.bits.add(m.position.x+rnd(.15,-.15),y+rnd(.15,-.15),m.position.z,0,.4,0,q[1],.38,1.5*s0,1)}}
+const _up=new T.Vector3(0,1,0);
+// fn 안에서 생긴 빨간 원마다 u 가 물건을 던진다
+function casting(u,fn){const n=B.rings.length;fn();for(const r of B.rings.slice(n))if(!r.mv)lob(u,r)}
+// 내려치는 힘이 땅을 타고 간다
+const quake=(u,x,z)=>{const a=Math.atan2(x-u.x,z-u.z);slash(slashG,u.x,u.z,a,Math.hypot(x-u.x,z-u.z)+2.6,B.th.path,.25,.4,.9);for(let i=1;i<6;i++)B.bits.burst(lerp(u.x,x,i/5),.2,lerp(u.z,z,i/5),B.th.path,4,4,1.3)};
 let sayT=0;function say(t,d=1.6){$('msg').textContent=t;$('msg').style.opacity=1;sayT=d}
 const NUM=[];for(let i=0;i<22;i++){const e=document.createElement('b');$('nums').append(e);NUM.push({e,t:0})}let ni=0;
 function num(u,v,c,big){const k=NUM[ni=(ni+1)%NUM.length];k.t=.75;k.x=u.x+rnd(.5,-.5);k.y=2.1*u.sc;k.z=u.z;k.e.textContent=fmt(v);k.e.style.color=c;k.e.style.fontSize=(big?34:23)+'px'}
@@ -1338,10 +1382,10 @@ function raidAI(u,dt){const H=B.units.filter(v=>(v.hero||v.rem)&&!v.dead),f=u.f;
  const dx=t.x-u.x,dz=t.z-u.z,d=Math.hypot(dx,dz)||1;u.face=Math.atan2(dx,dz);let mv=0;
  if(u.atk>=0){u.atk+=dt;f.aR.rotation.x=f.aL.rotation.x=u.atk<1?lerp(-.5,-2.9,u.atk):lerp(-2.9,-.2,Math.min(1,(u.atk-1)*5));if(u.atk>1.4)u.atk=-1}
  else{f.aR.rotation.x=lerp(f.aR.rotation.x,-.5,dt*6);if(d>u.r+4){mv=1;const w=guide(u,t),ex=w?w[0]-u.x:dx,ez=w?w[1]-u.z:dz,l=Math.hypot(ex,ez)||1;u.x+=ex/l*u.spd*dt;u.z+=ez/l*u.spd*dt}if((u.cd-=dt)<=0){u.cd=u.rage?1.1:2;u.atk=0;const k=u.pt=((u.pt??-1)+1)%4;
-  if(k==0)spell(u.x,u.z,u.r+4.5,1.3,u.dmg*1.2,0);
+  casting(u,()=>{if(k==0)spell(u.x,u.z,u.r+4.5,1.3,u.dmg*1.2,0);
   else if(k==1)for(const v of H)spell(v.x,v.z,3,1.1,u.dmg,0);
   else if(k==2){for(let i=0;i<(u.rage?12:8);i++){const v=H[i%H.length];spell(v.x+rnd(7,-7),v.z+rnd(7,-7),2,.9+i*.13,u.dmg*.8,0)}}
-  else for(let i=0;i<7;i++)spell(u.x+dx/d*(u.r+1+i*2.6),u.z+dz/d*(u.r+1+i*2.6),1.9,.8+i*.12,u.dmg,0)}}
+  else for(let i=0;i<7;i++)spell(u.x+dx/d*(u.r+1+i*2.6),u.z+dz/d*(u.r+1+i*2.6),1.9,.8+i*.12,u.dmg,0)})}}
  if(mv){u.wt+=dt*u.spd*.9;walk(f,u.wt,.5)}else walk(f,u.wt+=dt,.05);
  u.sm=(u.sm??6)-dt;if(u.sm<=0){u.sm=u.rage?5:8;if(B.units.filter(v=>v.team&&!v.dead).length<10)for(let i=0;i<4;i++)foe(u.z+rnd(5,-5),i?'std':pickKind(B.n),'call',u.x+(i%2?1:-1)*rnd(6,3))}}
 const bossTitle=()=>(B.mode=='raid'?'거대 ':'')+bossName(B.n);
@@ -1417,11 +1461,11 @@ function ai(u,dt){if(u.raid){raidAI(u,dt);return}u.tt-=dt;u.cd-=dt;if(u.tt<=0||!
  if(u.boss&&!u.rage&&B.n>2&&u.hp<u.max*.5){u.rage=1;u.spd*=1.35;say((u.nm||bossName(B.n))+' 분노!',1.3);sfx.roar();sfx.boom();wave(5,0xff2038,.5);for(let i=0;i<Math.min(7,1+(B.n>>1));i++)foe(u.z+rnd(3,-3),B.n>6&&i%3==0?pickKind(B.n):'std','call',u.x+rnd(5,-5))}
  if(u.boss&&u.rage&&Math.random()<dt*14)B.bits.add(u.x+rnd(1,-1),rnd(3.5,.5),u.z+rnd(1,-1),0,2,0,0xff2038,.5,1.4,0);
  if(u.atk>=0){u.atk+=dt;const W1=u.boss?(u.rage?.8:.95):u.kind=='bomb'?.75:u.kind=='golem'?.8:.42,k=u.atk/W1;f.aR.rotation.x=k<1?lerp(-.5,-2.9,Math.min(1,k*1.5)):lerp(-2.9,-.3,Math.min(1,(k-1)*6));
-  if(!u.hitd&&k>=1){u.hitd=true;if(u.boss){const R0=3.3;for(const v of[...B.units])if(!v.team&&!v.dead&&Math.hypot(v.x-u.ax,v.z-u.az)<R0){const l=Math.hypot(v.x-u.ax,v.z-u.az)||1;hurt(v,u.dmg,(v.x-u.ax)/l*12,(v.z-u.az)/l*12)}B.bits.burst(u.ax,.3,u.az,B.th.path,26,8,1.6);slash(fullG,u.ax,u.az,0,R0,0xffffff,.15,.3,.7);B.shake=.45;sfx.boom();if(u.rage&&B.n>5&&t)for(let i=0;i<Math.min(5,B.n-4);i++)spell(t.x+rnd(4,-4),t.z+rnd(4,-4),1.7,.9+i*.12,u.dmg*.6,0)}
+  if(!u.hitd&&k>=1){u.hitd=true;if(u.boss){const R0=3.3;for(const v of[...B.units])if(!v.team&&!v.dead&&Math.hypot(v.x-u.ax,v.z-u.az)<R0){const l=Math.hypot(v.x-u.ax,v.z-u.az)||1;hurt(v,u.dmg,(v.x-u.ax)/l*12,(v.z-u.az)/l*12)}B.bits.burst(u.ax,.3,u.az,B.th.path,26,8,1.6);slash(fullG,u.ax,u.az,0,R0,0xffffff,.15,.3,.7);quake(u,u.ax,u.az);B.shake=.45;sfx.boom();if(u.rage&&B.n>5&&t)casting(u,()=>{for(let i=0;i<Math.min(5,B.n-4);i++)spell(t.x+rnd(4,-4),t.z+rnd(4,-4),1.7,.9+i*.12,u.dmg*.6,0)})}
    else if(u.kind=='bomb'){blastAt(u,2.3);u.self=1;hurt(u,u.hp*2+1,0,0,null)}
    else if(u.kind=='golem'){blastAt(u,2.9)}
    else if(u.kind=='heal'){let n=0;for(const v of B.units)if(v.team==u.team&&v!=u&&!v.dead&&!v.hero&&v.hp<v.max&&Math.hypot(v.x-u.x,v.z-u.z)<7){v.hp=Math.min(v.max,v.hp+(v.boss?v.max*.02:v.max*.35));n++;B.bits.burst(v.x,1.4,v.z,0x5affa0,6,2.5,1)}if(n)tone(660,.25,'sine',.06,990)}
-   else if(u.kind=='mage'){if(t&&!t.dead){spell(t.x,t.z,1.8,1,u.dmg,1-u.team,0x9a5aff);tone(300,.3,'sawtooth',.04,600)}}
+   else if(u.kind=='mage'){if(t&&!t.dead){casting(u,()=>spell(t.x,t.z,1.8,1,u.dmg,1-u.team,0x9a5aff));tone(300,.3,'sawtooth',.04,600)}}
    else if(u.kind=='bow'){if(t&&!t.dead){const m=mesh([[cyl(.035,.035,.9,5),DARK,0,0,0,PI/2],[cone(.09,.22,4),STEEL,0,0,.5,PI/2]]);m.position.set(u.x,1.1,u.z);const a=Math.atan2(t.x-u.x,t.z-u.z);m.rotation.y=a;B.sc.add(m);B.shots.push({m,vx:Math.sin(a)*11,vz:Math.cos(a)*11,t:1.3,d:u.dmg,tm:1-u.team})}}
    else if(t&&!t.dead&&Math.hypot(t.x-u.x,t.z-u.z)-t.r<u.rng*1.15){const a=Math.atan2(t.x-u.x,t.z-u.z);hurt(t,u.dmg,Math.sin(a)*3,Math.cos(a)*3,null)}}
   if(u.atk>W1+.3){u.atk=-1;u.cd=u.boss?rnd(1.9,1.2)*(u.rage?.65:1):{bow:2.2,mage:3,heal:3,golem:2,wolf:1}[u.kind]||rnd(1.6,.9)}}
@@ -1797,7 +1841,7 @@ function fromHost(d,s){B.kills=fin(s.k,0,9999);B.total=Math.max(1,fin(s.t,1,9999
   if(!u){const X=clamp(x/10,-FARX,FARX),Z=clamp(z/10,-FARX,FARX);if(k=='boss'){spawnBoss();u=B.boss;u.x=X;u.z=Z}else u=k=='ally'?ally(X,Z):foe(Z,k,fl&2?'slime':'call',X,!!(fl&1));Object.assign(u,{id,mini:fl&2?'slime':fl&64?'call':undefined,pup:1,out:null,px:X,pz:Z,atk:-1})}
   u.tx=clamp(x/10,-FARX,FARX);u.tz=clamp(z/10,-FARX,FARX);u.max=Math.max(1,max);u.hp=clamp(hp,1,1000)/1000*u.max;u.face=fa/10;u.team=fl&4?0:1;u.rage=fl&16;if(fl&32)u.slow=Math.max(u.slow||0,.3);if(fl&8){if(!u.sw){u.sw=1;u.atk=0;u.hitd=false}}else u.sw=0}
  if(!B.end)for(const u of B.units)if(u.pup&&!u.dead&&!on.has(u.id)){u.dead=.9;u.hp=0;B.bits.burst(u.x,1*u.sc,u.z,u.team?B.th.skin:0x2f6fd0,9,5);if(u.team){sfx.pop();if(B.t-(u.my??-9)<1.5)credit(u)}}
- for(const r of list(d.r).slice(0,26)){const v=String(r).split(',').map(Number);if(v.length!=5||v.some(x=>!Number.isFinite(x))||NET.rings[v[0]])continue;NET.rings[v[0]]=1;const x=v[1]/10,z=v[2]/10,R0=clamp(v[3]/10,.5,12),m=new T.Mesh(fullG,new T.MeshBasicMaterial({color:0xff2038,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,.08,z);B.sc.add(m);if(R0==3.3&&B.boss){B.boss.ax=x;B.boss.az=z}B.rings.push({m,t:clamp(v[4]/100,.02,3),s:R0,fn(){B.bits.burst(x,.3,z,B.th.path,22,8,1.5);slash(fullG,x,z,0,R0,0xffffff,.2,.3,.8);B.shake=Math.max(B.shake,.2);sfx.boom()}})}
+ for(const r of list(d.r).slice(0,26)){const v=String(r).split(',').map(Number);if(v.length!=5||v.some(x=>!Number.isFinite(x))||NET.rings[v[0]])continue;NET.rings[v[0]]=1;const x=v[1]/10,z=v[2]/10,R0=clamp(v[3]/10,.5,12),m=new T.Mesh(fullG,new T.MeshBasicMaterial({color:0xff2038,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,.08,z);B.sc.add(m);if(R0==3.3&&B.boss){B.boss.ax=x;B.boss.az=z}B.rings.push({m,t:clamp(v[4]/100,.02,3),s:R0,fn(){B.bits.burst(x,.3,z,B.th.path,22,8,1.5);slash(fullG,x,z,0,R0,0xffffff,.2,.3,.8);B.shake=Math.max(B.shake,.2);sfx.boom();if(R0==3.3&&B.boss&&!B.boss.dead)quake(B.boss,x,z)}});/* 손님 화면에서도 던진 것이 보이게 */if(![2.3,2.9,3.3,3.4].includes(R0)){const ms=B.units.filter(u=>u.kind=='mage'&&!u.dead&&Math.hypot(u.x-x,u.z-z)<14),w=R0==1.8&&!B.boss?.lord&&ms.length?ms.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]:B.boss;if(w&&!w.dead)lob(w,B.rings.at(-1))}}
  const dm=fin(obj(d.dm)[me()],0,1e99);if(dm>NET.dm)hurt(P,dm-NET.dm);NET.dm=Math.max(NET.dm,dm);if((s.e===1||s.e===2)&&!B.end)finish(B.mode=='duel'?s.wn===me():s.e===1)}
 function puppet(u,dt){const a=u.out||[0,0,0,0],ox=u.x-u.px+u.kx/7,oz=u.z-u.pz+u.kz/7;if(Math.abs(ox)+Math.abs(oz)>.02){a[1]+=ox;a[2]+=oz;u.out=a}u.kx=u.kz=0;const k=1-Math.exp(-11*dt),dx=u.tx-u.x,dz=u.tz-u.z;if(Math.hypot(dx,dz)>10){u.x=u.tx;u.z=u.tz}else{u.x+=dx*k;u.z+=dz*k}let mv=Math.hypot(dx,dz)>.12;
  if(u.atk>=0){u.atk+=dt;const W1=u.boss?.9:u.kind=='bomb'?.75:u.kind=='golem'?.8:.42,q=u.atk/W1;u.f.aR.rotation.x=q<1?lerp(-.5,-2.9,Math.min(1,q*1.5)):lerp(-2.9,-.3,Math.min(1,(q-1)*6));mv=false;if(!u.hitd&&q>=1){u.hitd=true;if(u.kind=='bow'){const m=mesh([[cyl(.035,.035,.9,5),DARK,0,0,0,PI/2],[cone(.09,.22,4),STEEL,0,0,.5,PI/2]]);m.position.set(u.x,1.1,u.z);m.rotation.y=u.face;B.sc.add(m);B.shots.push({m,vx:Math.sin(u.face)*11,vz:Math.cos(u.face)*11,t:.9,d:0,tm:9})}}if(u.atk>W1+.3)u.atk=-1}else u.f.aR.rotation.x=lerp(u.f.aR.rotation.x,-.5,dt*8);
@@ -2254,10 +2298,11 @@ const LP={
  ring(u,t,c){for(const[R0,d]of[[3.4,.8],[6.2,1.25],[9,1.7]]){const n=Math.round(R0*2.1);for(let i=0;i<n;i++){const a=i/n*PI*2+R0;spell(u.x+Math.sin(a)*R0,u.z+Math.cos(a)*R0,1.25,d,u.dmg*.55,0,c)}}},
  rain(u,t,c){for(let i=0;i<(u.rage?13:9);i++)spell(t.x+(i?rnd(7,-7):0),t.z+(i?rnd(7,-7):0),1.8,.9+i*.13,u.dmg*.6,0,c)},
  line(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(const o of u.rage?[-.45,0,.45]:[0])for(let i=1;i<8;i++)spell(u.x+Math.sin(a+o)*(1+i*1.9),u.z+Math.cos(a+o)*(1+i*1.9),1.45,.75+i*.1,u.dmg*.65,0,c)},
- cross(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c);if(u.rage)later(1.1,()=>{for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+PI/4+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+PI/4+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c)})},
+ cross(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c);if(u.rage)later(1.1,()=>u.dead||casting(u,()=>{for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+PI/4+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+PI/4+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.5,0,c)}))},
  clock(u,t,c){const x=t.x,z=t.z;for(let i=0;i<12;i++){const a=PI-i*PI/6;for(const R0 of[2.4,4.9])spell(x+Math.sin(a)*R0,z+Math.cos(a)*R0,1.2,.8+i*.12,u.dmg*.6,0,c)}spell(x,z,1.5,2.4,u.dmg,0,LW)},
- leap(u,t,c){const go=(x,z)=>{spell(x,z,3.4,1,u.dmg*.7,0,c);later(.86,()=>{if(u.dead||B.freeze>0)return;B.bits.burst(u.x,1,u.z,c,24,7,1.5);if(clear(x,z)){u.x=x;u.z=z;warp(u)}})};go(t.x,t.z);if(u.rage)later(1.2,()=>t.dead||go(t.x,t.z))},
- missile(u,t,c){for(let i=0;i<(u.rage?12:8);i++){const x=t.x+(i?rnd(7,-7):0),z=t.z+(i?rnd(7,-7):0);spell(x,z,i?1.8:2.4,1.05+i*.15,u.dmg*.6,0,c);const m=mesh(foeWeapons.msl??=geo(MSL()));m.visible=false;B.sc.add(m);B.rings.at(-1).mv=s=>{if(s<=0){B.sc.remove(m);return}m.visible=s<.7;m.position.set(x+s*3,s*17,z-s*3);m.rotation.set(PI-.18,s*9,.18)}}},
+ // 대장이 직접 뛰어올라 덮친다. 내려앉을 수 없는 곳이면 바위를 던진다
+ leap(u,t,c){const go=(x,z)=>{spell(x,z,3.4,1,u.dmg*.7,0,c);if(!clear(x,z))return;let a=null;B.rings.at(-1).mv=s=>{if(u.dead||s>.6)return;if(!a){a=[u.x,u.z];B.bits.burst(u.x,.4,u.z,c,24,7,1.5);sfx.swing()}const k=1-Math.max(0,s)/.6;u.cd=Math.max(u.cd,.5);u.atk=-1;u.x=lerp(a[0],x,k);u.z=lerp(a[1],z,k);warp(u);u.f.g.position.y=s<=0?0:Math.sin(k*PI)*5}};go(t.x,t.z);if(u.rage)later(1.2,()=>t.dead||u.dead||casting(u,()=>go(t.x,t.z)))},
+ missile(u,t,c){for(let i=0;i<(u.rage?12:8);i++)spell(t.x+(i?rnd(7,-7):0),t.z+(i?rnd(7,-7):0),i?1.8:2.4,1.05+i*.15,u.dmg*.6,0,c)},
  call(u,t,c){for(let i=0;i<(u.rage?4:3);i++)foe(u.z+rnd(3,-3),'std','call',u.x+rnd(5,-5));LP.rain(u,t,c)},
  wave(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<(u.rage?4:3);k++)for(let i=-3;i<4;i++)spell(u.x+Math.sin(a+i*.24)*(3+k*2.7),u.z+Math.cos(a+i*.24)*(3+k*2.7),1.35,.8+k*.35,u.dmg*.55,0,c)}};
 // 끝이 위를 보는 장난감 미사일
@@ -2293,7 +2338,7 @@ const lordWp=k=>{const w=LORDS[k].w;return typeof w=='function'?w():foeWeapon(w|
 // 대장의 얼굴 그림
 const lordPic={},lordFace=k=>lordPic[k]??=(()=>{thumb('broom',0);const f=figure(lordRig(k),lordWp(k)),o=new T.Group;f.g.rotation.y=.32;f.g.position.y=-1.5;o.add(f.g);o.scale.setScalar(1.28);TS.add(o);TR.render(TS,TC);TS.remove(o);return TR.domElement.toDataURL()})();
 // 대장의 기술: 이름을 외치고 바닥에 미리 알린 다음 터진다
-function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();{const d=u.dmg;u.dmg*=.85;LP[l.f](u,t,l.c);u.dmg=d}B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
+function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();{const d=u.dmg;u.dmg*=.85;casting(u,()=>LP[l.f](u,t,l.c));u.dmg=d}B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
 function lordStart(){ACH.push(...[[1,'대장 사냥꾼'],[6,'전설 사냥꾼'],[19,'대장들의 대장']].map(([g,n],i)=>({id:'lord'+i,k:'lord',g,n,i,d:`동네 대장 ${g}종류 이기기`})));
  const sw=startWar;startWar=(n,m='',map='field')=>{sw(n,m,map);if(map!='real'||m)return;const k=lordAt(PL),l=LORDS[k];B.champ={rig:lordRig(k),wp:lordWp(k),t:l.n,lord:k,sc:l.sc,act:lordAct}};
  const f0=finish;finish=w=>{const was=B.end,k=B.champ?.lord;f0(w);if(w&&!was&&k&&!S.st['L_'+k]){bump('L_'+k);bump('lord');setTimeout(()=>toast(`새 대장을 이겼어요! ${LORDS[k].n} (${S.st.lord}/${Object.keys(LORDS).length})`,4200),900)}};

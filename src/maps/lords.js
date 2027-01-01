@@ -8,10 +8,11 @@ const LP={
  ring(u,t,c){for(const[R0,d]of[[3.4,.8],[6.2,1.25],[9,1.7]]){const n=Math.round(R0*2.1);for(let i=0;i<n;i++){const a=i/n*PI*2+R0;spell(u.x+Math.sin(a)*R0,u.z+Math.cos(a)*R0,1.25,d,u.dmg*.55,0,c)}}},
  rain(u,t,c){for(let i=0;i<(u.rage?13:9);i++)spell(t.x+(i?rnd(7,-7):0),t.z+(i?rnd(7,-7):0),1.8,.9+i*.13,u.dmg*.6,0,c)},
  line(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(const o of u.rage?[-.45,0,.45]:[0])for(let i=1;i<8;i++)spell(u.x+Math.sin(a+o)*(1+i*1.9),u.z+Math.cos(a+o)*(1+i*1.9),1.45,.75+i*.1,u.dmg*.65,0,c)},
- cross(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c);if(u.rage)later(1.1,()=>{for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+PI/4+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+PI/4+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c)})},
+ cross(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.6,0,c);if(u.rage)later(1.1,()=>u.dead||casting(u,()=>{for(let k=0;k<4;k++)for(let i=1;i<6;i++)spell(u.x+Math.sin(a+PI/4+k*PI/2)*(1.2+i*2),u.z+Math.cos(a+PI/4+k*PI/2)*(1.2+i*2),1.3,.9,u.dmg*.5,0,c)}))},
  clock(u,t,c){const x=t.x,z=t.z;for(let i=0;i<12;i++){const a=PI-i*PI/6;for(const R0 of[2.4,4.9])spell(x+Math.sin(a)*R0,z+Math.cos(a)*R0,1.2,.8+i*.12,u.dmg*.6,0,c)}spell(x,z,1.5,2.4,u.dmg,0,LW)},
- leap(u,t,c){const go=(x,z)=>{spell(x,z,3.4,1,u.dmg*.7,0,c);later(.86,()=>{if(u.dead||B.freeze>0)return;B.bits.burst(u.x,1,u.z,c,24,7,1.5);if(clear(x,z)){u.x=x;u.z=z;warp(u)}})};go(t.x,t.z);if(u.rage)later(1.2,()=>t.dead||go(t.x,t.z))},
- missile(u,t,c){for(let i=0;i<(u.rage?12:8);i++){const x=t.x+(i?rnd(7,-7):0),z=t.z+(i?rnd(7,-7):0);spell(x,z,i?1.8:2.4,1.05+i*.15,u.dmg*.6,0,c);const m=mesh(foeWeapons.msl??=geo(MSL()));m.visible=false;B.sc.add(m);B.rings.at(-1).mv=s=>{if(s<=0){B.sc.remove(m);return}m.visible=s<.7;m.position.set(x+s*3,s*17,z-s*3);m.rotation.set(PI-.18,s*9,.18)}}},
+ // 대장이 직접 뛰어올라 덮친다. 내려앉을 수 없는 곳이면 바위를 던진다
+ leap(u,t,c){const go=(x,z)=>{spell(x,z,3.4,1,u.dmg*.7,0,c);if(!clear(x,z))return;let a=null;B.rings.at(-1).mv=s=>{if(u.dead||s>.6)return;if(!a){a=[u.x,u.z];B.bits.burst(u.x,.4,u.z,c,24,7,1.5);sfx.swing()}const k=1-Math.max(0,s)/.6;u.cd=Math.max(u.cd,.5);u.atk=-1;u.x=lerp(a[0],x,k);u.z=lerp(a[1],z,k);warp(u);u.f.g.position.y=s<=0?0:Math.sin(k*PI)*5}};go(t.x,t.z);if(u.rage)later(1.2,()=>t.dead||u.dead||casting(u,()=>go(t.x,t.z)))},
+ missile(u,t,c){for(let i=0;i<(u.rage?12:8);i++)spell(t.x+(i?rnd(7,-7):0),t.z+(i?rnd(7,-7):0),i?1.8:2.4,1.05+i*.15,u.dmg*.6,0,c)},
  call(u,t,c){for(let i=0;i<(u.rage?4:3);i++)foe(u.z+rnd(3,-3),'std','call',u.x+rnd(5,-5));LP.rain(u,t,c)},
  wave(u,t,c){const a=Math.atan2(t.x-u.x,t.z-u.z);for(let k=0;k<(u.rage?4:3);k++)for(let i=-3;i<4;i++)spell(u.x+Math.sin(a+i*.24)*(3+k*2.7),u.z+Math.cos(a+i*.24)*(3+k*2.7),1.35,.8+k*.35,u.dmg*.55,0,c)}};
 // 끝이 위를 보는 장난감 미사일
@@ -47,7 +48,7 @@ const lordWp=k=>{const w=LORDS[k].w;return typeof w=='function'?w():foeWeapon(w|
 // 대장의 얼굴 그림
 const lordPic={},lordFace=k=>lordPic[k]??=(()=>{thumb('broom',0);const f=figure(lordRig(k),lordWp(k)),o=new T.Group;f.g.rotation.y=.32;f.g.position.y=-1.5;o.add(f.g);o.scale.setScalar(1.28);TS.add(o);TR.render(TS,TC);TS.remove(o);return TR.domElement.toDataURL()})();
 // 대장의 기술: 이름을 외치고 바닥에 미리 알린 다음 터진다
-function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();{const d=u.dmg;u.dmg*=.85;LP[l.f](u,t,l.c);u.dmg=d}B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
+function lordAct(u,dt,t){if(!t||B.end||B.freeze>0)return;u.lt=(u.lt??3.2)-dt;if(u.lt>0||u.atk>=0||Math.hypot(t.x-u.x,t.z-u.z)>17)return;u.lt=u.rage?5:7;const l=LORDS[u.lord];say(l.s,1.2);sfx.roar();{const d=u.dmg;u.dmg*=.85;casting(u,()=>LP[l.f](u,t,l.c));u.dmg=d}B.bits.burst(u.x,2.4,u.z,l.c,26,7,1.6);u.face=Math.atan2(t.x-u.x,t.z-u.z)}
 function lordStart(){ACH.push(...[[1,'대장 사냥꾼'],[6,'전설 사냥꾼'],[19,'대장들의 대장']].map(([g,n],i)=>({id:'lord'+i,k:'lord',g,n,i,d:`동네 대장 ${g}종류 이기기`})));
  const sw=startWar;startWar=(n,m='',map='field')=>{sw(n,m,map);if(map!='real'||m)return;const k=lordAt(PL),l=LORDS[k];B.champ={rig:lordRig(k),wp:lordWp(k),t:l.n,lord:k,sc:l.sc,act:lordAct}};
  const f0=finish;finish=w=>{const was=B.end,k=B.champ?.lord;f0(w);if(w&&!was&&k&&!S.st['L_'+k]){bump('L_'+k);bump('lord');setTimeout(()=>toast(`새 대장을 이겼어요! ${LORDS[k].n} (${S.st.lord}/${Object.keys(LORDS).length})`,4200),900)}};
