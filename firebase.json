@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "broom-hero",
+    "public": "docs",
+    "ignore": ["**/.*"],
+    "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]
+  }
+}
