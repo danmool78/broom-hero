@@ -52,6 +52,7 @@
  "ui/minimap.js",
  "ui/king.js",
  "ui/forge.js",
+  "ui/shine.js",
  "ui/pets.js",
  "ui/achievements.js",
  "ui/missions.js",
