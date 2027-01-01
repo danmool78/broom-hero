@@ -12,6 +12,32 @@
             }
           }
         }
+      },
+      "ids": {
+        "$key": {
+          ".read": "$key.matches(/^[0-9a-f]{64}$/)",
+          ".write": "$key.matches(/^[0-9a-f]{64}$/) && !data.exists()",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "saves": {
+        "$key": {
+          ".read": "$key.matches(/^[0-9a-f]{64}$/)",
+          ".write": "$key.matches(/^[0-9a-f]{64}$/) && newData.exists()",
+          ".validate": "newData.hasChildren(['r','d','n'])",
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 20000"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

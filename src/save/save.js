@@ -1,7 +1,8 @@
 /* ───────── 저장 ───────── */
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{}});
 let S=fresh(),sel=1;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
+let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
 const load=d=>{try{const o=d||JSON.parse(localStorage.getItem(KEY));if(o){for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k];
  if(!MAPS[S.map]||!Object.hasOwn(MAPS,S.map))S.map='field';S.mw=Object.fromEntries(Object.keys(MAPS).filter(k=>o.mw?.[k]).map(k=>[k,1]));
  // 갑옷이 없던 예전 저장: 무기 단계에 맞는 갑옷을 선물한다
