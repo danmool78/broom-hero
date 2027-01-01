@@ -58,6 +58,7 @@
  "ui/fusion.js",
  "ui/shop.js",
  "ui/flow.js",
+  "ui/guide.js",
  "net/about.js",
  "net/link-claude.js",
  "net/party.js",
