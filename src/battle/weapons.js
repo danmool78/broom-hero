@@ -24,5 +24,5 @@ function mine(dt){let held=true;B.mine=B.mine.filter(s=>{s.t-=dt;const q=s.m.pos
  if(k=='boom'||k=='mjol'){held=false;s.m.rotation.z+=dt*24;s.out-=dt;if(s.out<=0){if(!s.back){s.back=true;s.hit=[]}s.a=Math.atan2(P.x-q.x,P.z-q.z);if(Math.hypot(P.x-q.x,P.z-q.z)<.8)s.t=0}}
  q.x+=Math.sin(s.a)*s.v*dt;q.z+=Math.cos(s.a)*s.v*dt;if(q.y>1.1)q.y=Math.max(1.1,q.y-dt*9);if(k=='ice')B.bits.add(q.x,1.1,q.z,rnd(1,-1),rnd(1),rnd(1,-1),0xd6f8ff,.3,.7,2);if(k=='ball'){q.y=1.1+Math.sin(clamp(s.t/.75,0,1)*PI)*.5;B.bits.add(q.x,q.y,q.z,0,.5,0,0x9a8f95,.3,.8,0)}
  if(s.t>0)for(const u of[...B.units])if(u.team&&!u.dead&&!s.hit.includes(u)&&Math.hypot(u.x-q.x,u.z-q.z)<u.r+({ice:.6,boom:.75,mjol:.75,wind:1,ball:.4}[k]||.35)){if(k=='ball'){s.t=0;break}s.hit.push(u);strike(u,s.mul);sfx.hit();if(k=='ice')u.slow=2;else if(k=='arrow'||k=='star'){s.t=0;break}}
- if(s.t<=0){if(k=='ball')blast(s,q);B.sc.remove(s.m);return false}return true});P.f.w.visible=held}
+ if(s.t<=0){if(k=='ball')blast(s,q);B.sc.remove(s.m);return false}return true});P.f.w.visible=held&&!P.grip}
 
