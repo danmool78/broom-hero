@@ -10,8 +10,8 @@ function num(u,v,c,big){const own=u.hero?c=='#8affa8'?'heal':'me':u.boss||u.rem?
 // 글자는 화면마다 한 번만 바꾼다
 function numUp(k,dt,put){k.t-=dt;k.a+=dt;k.pop=Math.max(0,k.pop-dt*8);if(k.t<.4)k.y+=dt*1.6;if(k.new){k.new=false;const s=(k.own=='me'?'-':'+')+tiny(Math.max(1,k.v));if(k.e.textContent!=s)k.e.textContent=s;k.e.style.color=k.c;k.e.style.fontSize=(k.big?24:19)+'px'}
  _v.set(k.x,k.y,k.z).project(cam);const px=(_v.x+1)/2*W,w=k.e.textContent.length*(k.big?7.5:6);let py=(1-_v.y)/2*H;
- // 먼저 놓인 숫자와 겹치면 위로 비킨다
- for(let i=0;i<put.length;i++){const q=put[i];if(Math.abs(q[0]-px)<q[2]+w&&Math.abs(q[1]-py)<25){py=q[1]-25;i=-1}}put.push([px,py,w]);
+ // 먼저 놓인 숫자와 겹치면 위로 비킨다. 정해진 횟수만 살핀다(소수점 오차나 아주 먼 값 때문에 끝없이 돌면 게임이 멈춘다)
+ for(let n=0;n<8;n++){const q=put.find(q=>Math.abs(q[0]-px)<q[2]+w&&Math.abs(q[1]-py)<24.5);if(!q)break;py=q[1]-25}put.push([px,py,w]);
  k.e.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%) scale(${1+(calm?0:k.pop*k.pop*.3)})`;k.e.style.opacity=k.t>0&&_v.z<1?Math.min(1,k.t*4):0}
 // 내가 쓰러뜨린 적에게서 얻는 것: 프라이팬 금화, 능력 모으기, 체력
 function credit(u){bump('kill');gainXp(u);if(cw().gold&&!u.self&&!P.dead){B.pan=(B.pan||0)+reward(B.n)*cw().gold;B.bits.burst(u.x,1.2,u.z,0xffc62e,5,5,1);sfx.coin()}if(!u.boss&&!P.dead){if(charge('meteor'))meteors();if(charge('giant')){P.big=6;say('거인 변신!',1.2);sfx.boom()}}if(!P.dead&&!u.self)P.hp=Math.min(P.max,P.hp+P.max*killHeal())}
