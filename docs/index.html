@@ -494,7 +494,7 @@ const LOOK0={
 mjol:{28:'458026',50:'452001',60:'458021'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
 /* ───────── 저장 ───────── */
-const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:'',mk:0});
+const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:'',mk:0,bk:{}});
 let S=fresh(),sel=1;
 // 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
 let onSave=()=>{};const save=()=>{S.gold=S.gold>=0?Math.min(GOLDMAX,S.gold):0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
@@ -2663,7 +2663,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='33bb29d493';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='badd31b1be';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3459,15 +3459,17 @@ function landDuelStart(){document.head.append(Object.assign(document.createEleme
 /* ───────── 제작자가 꾸민 무기 모습 나누기 (웹사이트용) ─────────
    broomwar/looks/무기/단계 = 여섯 글자. 누구나 읽고, 제작자 계정만 고친다(서버 규칙이 지킨다) */
 const MAKER='c21bedefd5b849bbb992cfe3',LOOKKEY='broom-hero-looks';
-// 제작자가 부탁한 대로 제작자의 총을 1강으로 한 번 맞춘다. mk 는 몇 번째 부탁까지 했는지 (1: 100강, 2: 1000강, 3: 1강)
-function makerGift(){S.mk=3;S.items.gun={lv:1,pity:0,ov:0,pw:[],p:''};S.eq='gun';save();FM='w';forge();toast('총을 1강으로 맞췄어요',6000)}
+// 제작자가 부탁한 대로 제작자의 저장을 한 번씩만 고친다. mk 는 몇 번째 부탁까지 했는지
+// 3: 총을 1강으로, 4: 금화 0과 빗자루 +0 (원래 값은 bk 에 적어 두어 되돌릴 수 있다)
+function makerGift(){const t=[];if(S.mk<3){S.items.gun={lv:1,pity:0,ov:0,pw:[],p:''};S.eq='gun';t.push('총은 1강')}
+ S.bk={gold:S.gold,lv:S.lv,ov:S.ov,p:S.p,pw:S.pw,pity:S.pity};Object.assign(S,{gold:0,lv:0,ov:0,p:'',pw:[],pity:0,mk:4});t.push('금화는 0, 빗자루는 +0');save();FM='w';forge();toast(t.join(', ')+'으로 맞췄어요',6000)}
 function looksStart(){const put=o=>{LOOKS=looksMix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
  // 지난번에 받은 모습으로 먼저 시작한다
  try{put(JSON.parse(localStorage.getItem(LOOKKEY)||'{}'))}catch{}
  dzCan=()=>!!ACC&&rankMe?.id==MAKER;
  dzSend=async d=>{const m=rankMe;if(m?.id!=MAKER)throw 0;await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x:Date.now()},...Object.fromEntries(Object.entries(d).map(([k,c])=>['looks/'+k,c||null]))}))};
  let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(looksFix(v)))}catch{}},()=>{})}
-  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c&&!accLate&&!(S.mk>=3)&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU&&!DSE)makerGift();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
+  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c&&!accLate&&!(S.mk>=4)&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU&&!DSE)makerGift();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;
