@@ -1,5 +1,5 @@
 /* ───────── 저장 ───────── */
-const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
+const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
 let S=fresh(),sel=1;
 // 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
 let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
@@ -15,6 +15,8 @@ const load=d=>{try{const o=d||JSON.parse(localStorage.getItem(KEY));if(o){for(co
  const dq=S.dq||{},dn={};for(const k in dq.n||{})if(dq.n[k]>0)dn[k]=dq.n[k]|0;S.dq={d:String(dq.d||''),n:dn,c:[0,1,2,3].map(i=>dq.c?.[i]?1:0)};
  // 내가 깃발을 꽂은 땅 (뺏겼는지 알려 주려고 적어 둔다)
  S.ld=Object.fromEntries(Object.entries(S.ld||{}).filter(([k,v])=>/^p\d{1,2}$/.test(k)&&v>0).map(([k,v])=>[k,v|0]));
+ // 땅마다 이미 경험치를 받은 방어 횟수
+ S.dg=Object.fromEntries(Object.entries(S.dg||{}).filter(([k,v])=>/^p\d{1,2}$/.test(k)&&v>0&&S.ld[k]).map(([k,v])=>[k,Math.min(1e6,v|0)]));
  S.fl=(Array.isArray(S.fl)?S.fl:[]).filter(f=>f&&typeof f.n=='string'&&typeof f.k=='string'&&(f.k=='me'||Math.abs(f.la)<=80&&Math.abs(f.ln)<=180)).slice(0,80).map(f=>f.k=='me'?{n:'우리 동네',k:'me'}:{n:f.n.slice(0,20),k:f.k,la:+f.la,ln:+f.ln});
  // 친구: k 둘만 아는 자리, s 내 쪽, n 별명. fk 는 내 열쇠
  S.fr=(Array.isArray(S.fr)?S.fr:[]).filter(f=>f&&/^[0-9a-f]{40}$/.test(f.k)&&(f.s=='a'||f.s=='b')).slice(0,30).map(f=>({k:f.k,s:f.s,n:String(f.n??'').slice(0,10),h:f.h?1:0}));if(S.fk.length>300)S.fk='';

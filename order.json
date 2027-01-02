@@ -19,6 +19,7 @@
  "models/famous-weapons.js",
  "models/shop-weapons.js",
  "models/evolutions.js",
+ "models/forms.js",
  "models/people.js",
  "models/armor.js",
  "battle/evolution-powers.js",

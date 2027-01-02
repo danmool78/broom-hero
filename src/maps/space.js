@@ -1,18 +1,18 @@
 /* ───────── 우주 여행 ─────────
    달 → 지구: 달나라에서 시작한 곳부터 SKYD 만큼 가면 빛나는 선이 있고, 그 너머에서 점프한다
    지구 → 달: 지구에 서 있는 로켓 옆에서 점프한다
-   묠니르: 공중에서 한 번 더 점프하면 다른 행성으로 간다
+   묠니르: 공중에서 한 번 더 점프하면 아스가르드로, 거기서 또 하면 다른 행성으로 차례차례 간다. 진짜 동네와 땅따먹기에서도 된다
    악당과 병사, 잡은 수, 체력은 그대로 따라온다. 같이 싸울 때는 방장이 정하고 모두 함께 간다 */
 const SKYD=100,FLY=2.5,DROP=1.5,RK0=[6,-3],RKR=3.4;
 MAPS.moon.to='달로';MAPS.moon.grav=10;
 Object.defineProperty(MAPS,'earth',{value:{n:'지구',to:'지구로',th:THEMES[0],make:()=>field(1)}}); // 맵 고르기에는 안 나온다
-const PLS=['mars','saturn','neptune','venus','earth'],canLand=id=>id=='moon'||PLS.includes(id);
+const PLS=['asgard','mars','saturn','neptune','venus','earth'],canLand=id=>id=='moon'||PLS.includes(id);
 // 상금과 임무에서는 처음에 고른 맵에서 이긴 것으로 친다
 const warMap=()=>B.home||B.map;
-const moonWay=()=>Math.hypot(P.x,P.z-5),canTrip=()=>B.mode!='duel'&&!B.end&&!B.trip&&!L.real&&!B.land;
+const moonWay=()=>Math.hypot(P.x,P.z-5),canTrip=()=>B.mode!='duel'&&!B.end&&!B.trip&&!B.lms;
 const hasMjol=()=>S.eq.split('+').includes('mjol'),canMjol=()=>hasMjol()&&canTrip()&&B.t>(B.tc||0);
 const rkWay=()=>B.rk&&!B.rk.away?Math.max(0,Math.hypot(P.x-B.rk.x,P.z-B.rk.z)-RKR):1e9;
-const nextStar=()=>{const i=PLS.indexOf(B.map);return PLS[i<0?Math.random()*4|0:(i+1)%PLS.length]};
+const nextStar=()=>{const i=PLS.indexOf(B.map);return PLS[(i+1)%PLS.length]};
 $('mini').insertAdjacentHTML('afterend','<b id="far" hidden></b>');
 // 새 전쟁이 시작될 때마다
 function spaceReset(){NET.ask=0;NET.asks={};$('hud').classList.remove('fly');$('white').style.opacity=0;B.home=Object.keys(MAPS).includes(B.map)||B.map=='real'?B.map:B.map=='earth'?'moon':'field';if(B.mode!='duel')spaceSet()}
@@ -28,8 +28,8 @@ function rocketMesh(){rocketG??=geo([[cyl(1.9,2.1,.3,16),0x6a6c80,0,.15,0],[cyl(
 // 달에 내려 준 로켓은 다시 날아간다. 서 있는 로켓은 가끔 김을 뿜는다
 function spaceTick(dt){const r=B.rk;if(!r)return;if(r.away){r.away+=dt;const k=Math.max(0,r.away-1);r.m.fl.visible=true;r.m.fl.scale.y=.8+Math.random()*.5;r.m.position.y=k*k*9;if(k<1.5)B.bits.add(r.x+rnd(.8,-.8),.3+r.m.position.y,r.z+rnd(.8,-.8),rnd(3,-3),rnd(1),rnd(3,-3),0xffffff,.6,1.5,0);if(k>2.4){B.sc.remove(r.m);B.rk=null}}else if(Math.random()<dt*5)B.bits.add(r.x+rnd(1.6,-1.6),.3,r.z+rnd(1.6,-1.6),rnd(.6,-.6),1.3,rnd(.6,-.6),0xffffff,.8,1.2,0)}
 function spaceHud(){const mj=canMjol(),moon=B.map=='moon'&&canTrip(),d=moon?Math.ceil(Math.max(0,SKYD-moonWay())):B.rk&&!B.rk.away&&canTrip()?Math.ceil(rkWay()):-1,up=mj&&P.y>.2&&!P.slam,go=up?'우주로!':d==0&&P.y<=0?(moon?'지구로!':'달로!'):'점프',
-  t=d==0?(moon?'점프! 지구로!':'점프! 달로!'):mj&&(d<0||d>=SKYD)?'점프 두 번! 행성':d>0?(moon?'지구까지 ':'로켓까지 ')+d+'m':'',key=go+t;if(key!=B.hkey){B.hkey=key;const e=$('far'),b=$('bJ');e.hidden=!t;e.textContent=t;e.classList.toggle('on',!d||t.includes('두 번'));b.classList.toggle('sky',go!='점프');b.children[1].textContent=go}
- if(moon&&d>0&&d<=50&&B.near<1){B.near=1;say('지구까지 50m!',1.4)}if(!d&&B.near<2){B.near=2;say(moon?'점프하면 지구로!':'점프하면 달로!',2.4);sfx.up()}if(mj&&!B.mjt&&B.t>5){B.mjt=1;say('점프 두 번! 다른 행성으로!',2.6)}}
+  t=d==0?(moon?'점프! 지구로!':'점프! 달로!'):mj&&(d<0||d>=SKYD)?'점프 두 번! '+MAPS[nextStar()].n:d>0?(moon?'지구까지 ':'로켓까지 ')+d+'m':'',key=go+t;if(key!=B.hkey){B.hkey=key;const e=$('far'),b=$('bJ');e.hidden=!t;e.textContent=t;e.classList.toggle('on',!d||t.includes('두 번'));b.classList.toggle('sky',go!='점프');b.children[1].textContent=go}
+ if(moon&&d>0&&d<=50&&B.near<1){B.near=1;say('지구까지 50m!',1.4)}if(!d&&B.near<2){B.near=2;say(moon?'점프하면 지구로!':'점프하면 달로!',2.4);sfx.up()}if(mj&&!B.mjt&&B.t>5){B.mjt=1;say('점프 두 번! '+MAPS[nextStar()].to+'!',2.6)}}
 // 점프를 눌렀을 때. 날아가기 시작하면 참. 손님은 방장에게 부탁한다: 1 지구로, 2 다른 행성으로, 3 달로
 const askTrip=k=>{if(NET.role=='guest'){NET.an=(NET.an||0)+1;NET.ask=NET.an*10+k;return false}return tripFor(k)};
 function tripFor(k,who){if(!canTrip())return false;const to=k==1?B.map=='moon'&&'earth':k==3?B.map=='earth'&&'moon':k==2&&B.t>(B.tc||0)&&nextStar();if(!to)return false;tripGo(to,who);return true}
@@ -44,8 +44,8 @@ function tripGo(to,who=''){skillsOff();endOff();clearIn();for(const s of[...B.sh
  B.trip={t:0,y:P.y,to,rk,mj,e,sh,st,low:back.filter(o=>o!=e&&o.renderOrder!=-9),sky:B.sc.fog.color.clone()};P.face=Math.atan2(-34,-92);$('hud').classList.add('fly');
  say((who?'다 같이 ':'')+MAPS[to].to+(who?'!':' 출발!'),1.8);B.bits.burst(P.x,.3,P.z,B.th.path,30,9,1.6);wave(5,mj?0xffe98a:0x8affff,.6);if(mj)for(const[x,z]of[[0,0],[2,1],[-2,1]])bolt(P.x+x,P.z+z);tone(180,2.2,'sawtooth',.07,1500);noise(2.2,500,.22,3200)}
 // 바탕만 갈아 끼우고, 움직이는 것은 모두 옮긴다
-function toMap(to){const old=B.sc,fix=new Set(B.fix),from=B.map;if(B.gate){old.remove(B.gate);B.gate.geometry.dispose();B.gate=null}if(B.rk&&!B.trip.rk){old.remove(B.rk.m);B.rk=null}if(B.folk){for(const f of B.folk)old.remove(f.f.g,f.c,f.m);B.folk=null}const mv=old.children.filter(o=>!fix.has(o));TILE=MAPS[to].tile||96;const F=MAPS[to].make?MAPS[to].make():town(B.n,to);
- for(const o of fix)o.traverse(m=>{if(m.isLight)m.dispose?.();m.geometry?.dispose()});Object.assign(B,{X:undefined,rooms:undefined,in:undefined,see:undefined,ate:undefined},F,{map:to,fix:[...F.sc.children]});for(const o of mv)B.sc.add(o);MINI.b=null;NET.ask=0;const keepRk=B.rk;spaceSet();if(keepRk)B.rk=keepRk;
+function toMap(to){const old=B.sc,from=B.map;B.gone?.();if($('osm'))$('osm').hidden=true;const fix=new Set(B.fix);if(B.gate){old.remove(B.gate);B.gate.geometry.dispose();B.gate=null}if(B.rk&&!B.trip.rk){old.remove(B.rk.m);B.rk=null}if(B.folk){for(const f of B.folk)old.remove(f.f.g,f.c,f.m);B.folk=null}const mv=old.children.filter(o=>!fix.has(o));TILE=MAPS[to].tile||96;const F=MAPS[to].make?MAPS[to].make():town(B.n,to);
+ for(const o of fix)o.traverse(m=>{if(m.isLight)m.dispose?.();m.geometry?.dispose()});Object.assign(B,{X:undefined,rooms:undefined,in:undefined,see:undefined,ate:undefined,gone:undefined,shut:undefined,place:undefined},F,{map:to,fix:[...F.sc.children]});for(const o of mv)B.sc.add(o);MINI.b=null;NET.ask=0;const keepRk=B.rk;spaceSet();if(keepRk)B.rk=keepRk;
  const i=NET.role?Math.max(0,mates(NET.pt).map(p=>p.peer).sort().indexOf(me())):0;P.x=[0,-3,3,-6][i%4];P.z=5;P.face=PI;warp(P);$('wn').textContent=B.n+'. '+MAPS[to].n;
  for(const u of B.units){if(u==P)continue;if(u.rem){u.x=u.tx=0;u.z=u.tz=5}else for(let j=0;j<14;j++){const a=rnd(PI*2),d=u.team?rnd(21,14):rnd(7,3.5);u.x=Math.sin(a)*d;u.z=5+Math.cos(a)*d;if(clear(u.x,u.z))break}u.px=u.x;u.pz=u.z;u.tgt=null;u.way=null;u.atk=-1;u.kx=u.kz=0;warp(u);u.f.g.position.x=u.x;u.f.g.position.z=u.z}if(B.pet){const q=petSpot(P);B.pet.position.set(q.x,0,q.z)}}
 function tripUp(dt){const q=B.trip,f=P.f;q.t+=dt;const a=q.t/FLY,b=(q.t-FLY)/DROP;if(a>=1&&!q.on){q.on=1;toMap(q.to);noise(1.5,2600,.25,300);say(MAPS[q.to].n+'!',1.3)}
@@ -63,7 +63,7 @@ function tripCam(dt){const q=B.trip,a=q.t/FLY;if(a>=1){battleCam1(dt,!q.cut);q.c
 const battleCam1=battleCam;battleCam=(dt,snap)=>{if(B.trip&&!snap)tripCam(dt);else battleCam1(dt,snap)};
 function starField(r,n=500){const s=[];for(let i=0;i<n;i++){const a=rnd(PI*2),y=rnd(1,-.15),k=Math.sqrt(Math.max(0,1-y*y));s.push(Math.sin(a)*k*r,y*r,Math.cos(a)*k*r)}const v=new T.BufferGeometry;v.setAttribute('position',new T.Float32BufferAttribute(s,3));return new T.Points(v,new T.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true}))}
 /* 별 모양: 작은 세모로 나눈 공에 바다와 땅, 줄무늬, 구덩이를 칠하고 구름이나 고리, 은은한 빛을 두른다 */
-const globeG={},GLOW={earth:[.45,.8,1],mars:[1,.6,.4],saturn:[1,.85,.5],neptune:[.4,.6,1],venus:[1,.7,.3]};
+const globeG={},GLOW={earth:[.45,.8,1],mars:[1,.6,.4],saturn:[1,.85,.5],neptune:[.4,.6,1],venus:[1,.7,.3],asgard:[1,.85,.45]};
 function makeGlobe(id){const sun=new T.Vector3(.45,.55,.7).normalize(),wv=(x,y,z)=>Math.sin(x*2.1+1.3+Math.sin(y*2.7)*.8)*Math.cos(y*2.3-.4)+Math.sin(z*2.6+x*1.7+.7)*.8+Math.sin(x*5.3+y*4.1)*Math.cos(z*4.7+1)*.38,
   paint=(g,f)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,C=new Float32Array(p.count*3),c=new T.Vector3;for(let i=0;i<p.count;i+=3){c.set(0,0,0);for(let j=0;j<3;j++)c.add(_v.fromBufferAttribute(p,i+j));c.normalize();_c.set(f(c)).multiplyScalar(.62+.46*Math.max(0,c.dot(sun)));for(let j=0;j<3;j++)_c.toArray(C,(i+j)*3)}g.setAttribute('color',new T.BufferAttribute(C,3));return g},
   band=(c,a,n,w)=>a[Math.abs(Math.floor((c.y+Math.sin(c.x*5+c.z*3)*w+1.2)*n))%a.length],pit=c=>{let m=9;for(let i=0;i<22;i++){const y=1-2*(i+.5)/22,a=i*2.399,r=Math.sqrt(1-y*y);m=Math.min(m,Math.hypot(c.x-Math.sin(a)*r,c.y-y,c.z-Math.cos(a)*r)/(.13+i%4*.045))}return m},
@@ -73,7 +73,7 @@ function makeGlobe(id){const sun=new T.Vector3(.45,.55,.7).normalize(),wv=(x,y,z
    saturn:c=>band(c,[0xf2dca8,0xe0bc7c,0xffeec4,0xcfa464,0xf0d296,0xd9b06e],9,.02),
    neptune:c=>{const q=Math.hypot(c.x+.2,(c.y+.25)*1.8,c.z-.95);return q<.3?0x1c3a9a:band(c,[0x3a78e8,0x4f92f4,0x2f62d4,0x6ab0ff,0x3a78e8],7,.05)},
    venus:c=>band(c,[0xf2b04a,0xe0903a,0xffd07a,0xd87a30,0xf6c060],8,.13)};
- const G=globeG[id]??=(()=>{const g=new T.IcosahedronGeometry(13,16);if(id=='earth'){const p=g.attributes.position;for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i).normalize();const k=13+Math.max(0,Math.min(.55,(wv(_v.x,_v.y,_v.z)-.35)*.5));p.setXYZ(i,_v.x*k,_v.y*k,_v.z*k)}}
+ const G=globeG[id]??=(()=>{if(id=='asgard')return[asgardIsle()];const g=new T.IcosahedronGeometry(13,16);if(id=='earth'){const p=g.attributes.position;for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i).normalize();const k=13+Math.max(0,Math.min(.55,(wv(_v.x,_v.y,_v.z)-.35)*.5));p.setXYZ(i,_v.x*k,_v.y*k,_v.z*k)}}
   const out=[paint(g,LOOK[id])];if(id=='earth'){const q=[];for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,a=i*2.399+.6,r=Math.sqrt(1-y*y);if(Math.abs(y)>.86)continue;const n=3+i%3;for(let j=0;j<n;j++){const b=a+(j-n/2)*.13;q.push([new T.IcosahedronGeometry(1.25-Math.abs(j-n/2+.5)*.32,1),0xffffff,Math.sin(b)*r*14.1,y*14.1+Math.sin(j*2+i)*.35,Math.cos(b)*r*14.1])}}out.push(paint(geo(q,false),()=>0xffffff))}
   if(id=='saturn')out.push(geo([0,1,2,3,4].map(i=>[new T.RingGeometry(16.4+i*2.1,18.2+i*2.1,80),[0xf2dca8,0xcfae78,0xffeec4,0xb8945e,0xe2c48a][i],0,0,0,-1.25,.22]),false));return out})(),g=new T.Group;
  G.forEach((v,i)=>g.add(new T.Mesh(v.clone(),id=='saturn'&&i?ringMat:farMat)));const w=GLOW[id];if(w)g.add(new T.Mesh(new T.SphereGeometry(15.2,40,24),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,vertexShader:'varying vec3 n;varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 n;varying vec3 v;void main(){float k=clamp(dot(n,v),0.,1.);gl_FragColor=vec4(${w.map(x=>x.toFixed(2))},pow(k,1.6)*1.5);}`})));return g}
