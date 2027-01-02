@@ -6,7 +6,7 @@
   쓰는 법: python3 build.py"""
 import hashlib,json,re,pathlib,subprocess,sys,tempfile,shutil
 D=pathlib.Path(__file__).resolve().parent;S=D/'src';order=json.loads((D/'order.json').read_text())
-lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js','net/account.js','net/install.js','net/rank.js','maps/real.js','maps/landmarks.js','ui/place.js','maps/lords.js','net/land.js','net/resume.js','web/sw.js'}
+lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js','net/account.js','net/install.js','net/rank.js','maps/real.js','maps/landmarks.js','ui/place.js','maps/lords.js','net/land.js','net/resume.js','net/friends.js','web/sw.js'}
 if lost:sys.exit('order.json 에 없는 파일: '+', '.join(sorted(lost)))
 rd=lambda f:(S/f).read_text()
 page=rd('page.html').replace('/*STYLE*/\n',rd('style.css'))
@@ -25,7 +25,7 @@ def claude():
     code=''.join(map(rd,order));check(code,'클로드용');put(D/'dist/claude/index.html',page.replace('/*CODE*/\n',code))
 def web():
     files=[f for f in order if f!='net/link-claude.js'];cfg=json.loads((D/'firebase/config.json').read_text())
-    code=''.join(map(rd,files[:-1]))+rd('net/link-firebase.js').replace('__FIREBASE_CONFIG__',json.dumps(cfg))+rd('net/account.js')+rd('net/install.js')+rd('net/rank.js')+rd('maps/real.js')+rd('maps/landmarks.js')+rd('ui/place.js')+rd('maps/lords.js')+rd('net/land.js')+rd('net/resume.js')+'webStart();\n'+rd(files[-1]);check(code,'웹사이트용')
+    code=''.join(map(rd,files[:-1]))+rd('net/link-firebase.js').replace('__FIREBASE_CONFIG__',json.dumps(cfg))+rd('net/account.js')+rd('net/install.js')+rd('net/rank.js')+rd('maps/real.js')+rd('maps/landmarks.js')+rd('ui/place.js')+rd('maps/lords.js')+rd('net/land.js')+rd('net/resume.js')+rd('net/friends.js')+'webStart();\n'+rd(files[-1]);check(code,'웹사이트용')
     s=page.replace('/*CODE*/\n',code)
     def r(a,b):
         nonlocal s
@@ -36,13 +36,16 @@ def web():
     r('HZ=.08','HZ=.14')
     r("$('mi').textContent=t}","$('mi').textContent=t;webParty()}")
     r("\nfunction startTogether(){","\n{const leave=leaveRoom;leaveRoom=t=>{leave(t);NET.link?.exit()}}\nfunction startTogether(){")
-    r("친구와 연결하는 중이에요. 계속 안 되면, 게임 페이지의 공유 버튼으로 초대한 친구와 claude.ai에 로그인해서 들어와 주세요. 혼자 하기는 그대로 돼요.","친구와 연결하는 중이에요. 계속 안 되면 인터넷을 확인해 주세요. 혼자 하기는 그대로 돼요.")
+    r("친구와 연결하는 중이에요. 계속 안 되면, 게임 페이지의 공유 버튼으로 초대한 친구와 claude.ai에 로그인해서 들어와 주세요. 혼자 하기는 그대로 돼요.","연결하는 중이에요…")
     i=s.index("else if(!NET.pt){t=(t?t+' ':'')"); j=s.index("\n else{for(const p of mates(NET.pt))",i)
-    s=s[:i]+"else if(!NET.pt)t=t||'방을 만들고 친구를 초대하거나, 친구가 알려 준 방 번호를 적으세요.';"+s[j:]
-    r('<ul id="mu" class="pl"></ul>','<label id="wl2">별명 (진짜 이름은 쓰지 마세요)<input id="wn2" maxlength="10" placeholder="용사" autocomplete="off"></label><div id="wr2" hidden><span>방 번호 <b id="wc"></b></span><button id="wi2" class="s">친구 초대하기</button></div><ul id="mu" class="pl"></ul>')
+    s=s[:i]+"else if(!NET.pt)t=t||'방을 만들거나 친구 방에 들어가요.';"+s[j:]
+    r('<ul id="mu" class="pl"></ul>','<label id="wl2">별명 (진짜 이름은 안 돼요)<input id="wn2" maxlength="10" placeholder="용사" autocomplete="off"></label><div id="wr2" hidden><span>방 번호 <b id="wc"></b></span><button id="wi2" class="s">친구 초대하기</button></div><ul id="mu" class="pl"></ul>')
     r('<button id="mm">방 만들기</button>','<button id="mm">방 만들기</button><div id="wj"><input id="wq" maxlength="6" placeholder="방 번호" aria-label="방 번호" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="wg" class="s">들어가기</button></div>')
     r('</style>','#party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}\n</style>')
     r("$('start').disabled=false;$('start').textContent=S.met?'이어서 하기':'게임 시작';$('reset').hidden=!S.met;","titleBtn();")
+    # 글꼴은 게임과 함께 둔다. 굵기를 모두 맡아서 흉내 낸 굵은 글자가 나오지 않는다
+    r('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">',''.join(f'<link rel="preload" href="{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in('jua','bagel')))
+    r('</style>',''.join(f'@font-face{{font-family:"{n}";src:url({f}.woff2) format("woff2");font-weight:100 900;font-display:block}}' for n,f in(('Jua','jua'),('Bagel Fat One','bagel')))+'\n</style>')
     # 게임이 새 버전을 알아차리는 번호
     v=hashlib.sha256(s.encode()).hexdigest()[:10];r('__VERSION__',v)
     for d in('dist/web/public','docs'):(D/d/'v.json').write_text(json.dumps({'v':v}))

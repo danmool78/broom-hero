@@ -1,5 +1,5 @@
 /* ── 한옥 마을: 갇힌 주민 구하기 ── */
-MAPS.village={n:'한옥 마을',tip:'갇힌 주민 4명을 구해 주세요!',th:{k:'v',sky:0xc4e6f2,ground:0x9cc268,path:0xdcc89c,tree:0xffa9c6,rock:0x9a9a92,skin:0x4f8fd0,cloth:0xc98a2a,head:'demon'}};
+MAPS.village={n:'한옥 마을',tip:'주민 4명을 구해요!',th:{k:'v',sky:0xc4e6f2,ground:0x9cc268,path:0xdcc89c,tree:0xffa9c6,rock:0x9a9a92,skin:0x4f8fd0,cloth:0xc98a2a,head:'demon'}};
 BUILD.village=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  const W0=0xf5ecd8,PL=0x7a4426,TL=0x3f4c5a,ST=0xa8a498;
  F.push([box(6,.06,96),0xdcc89c,0,0,0],[box(96,.05,5),0xdcc89c,0,0,23]);for(let i=0;i<70;i++)F.push([cyl(rnd(.55,.3),.5,.08,6),new T.Color(0xbcb4a2).multiplyScalar(rnd(1.1,.9)),rnd(2.6,-2.6),.01,rnd(47,-47)]);

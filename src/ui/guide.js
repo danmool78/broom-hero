@@ -11,7 +11,7 @@ const GDS=[
  {w:'forge',at:'go',t:()=>'잘했어요! 더 세진 무기로 다음 전쟁에 나가요',ok:()=>false}];
 // 배우는 동안에는 악당이 기다려 준다
 const gdHold=()=>S.gd<2&&mode=='battle'&&!B.mode&&!NET.role;
-function gdEnd(gift){S.gd=GDEND;if(gift){S.gold+=100;toast('안내를 다 배웠어요! 선물로 금화 100개',4500)}save();gdHide();if(mode=='battle')drawView()}
+function gdEnd(gift){S.gd=GDEND;if(gift){S.gold+=100;toast('다 배웠어요! 금화 100개 선물',4500)}save();gdHide();if(mode=='battle')drawView()}
 function gdHide(){GD.on=-1;$('gd').hidden=$('gdr').hidden=$('gdst').hidden=true;document.body.classList.toggle('gd',S.gd<4)}
 function guideUp(dt){if(S.gd>=GDS.length){if(GD.on>=0)gdHide();return}
  if(S.gd>3&&S.st.up>0&&S.gd!=5&&GD.on!=4){gdEnd();return}

@@ -1,5 +1,5 @@
 /* ── 도시: 달리는 자동차 ── */
-MAPS.city={n:'도시',tip:'자동차 조심! 악당도 치여요',th:{k:'c',sky:0x43366e,ground:0x77778c,path:0x8c8ca0,tree:0x3f9a5d,rock:0x8a8a9a,skin:0x9a86e0,cloth:0x23233f,head:'orc'}};
+MAPS.city={n:'도시',tip:'자동차 조심!',th:{k:'c',sky:0x43366e,ground:0x77778c,path:0x8c8ca0,tree:0x3f9a5d,rock:0x8a8a9a,skin:0x9a86e0,cloth:0x23233f,head:'orc'}};
 BUILD.city=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  const RD=0x3c3c4c,SW=0xa6a6b4;F.push([box(96,.04,96),SW,0,0,0]);
  for(const z of[22,-30]){F.push([box(96,.06,8),RD,0,.01,z]);for(let i=0;i<16;i++)F.push([box(2.6,.08,.18),0xffe14a,-45+i*6,.01,z])}

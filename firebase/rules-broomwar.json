@@ -111,6 +111,74 @@
             ".validate": false
           }
         }
+      },
+      "lobby": {
+        ".read": "query.orderByChild === 't' && query.limitToLast <= 30",
+        ".indexOn": "t",
+        "$code": {
+          ".write": "$code.matches(/^[A-Z2-9]{6}$/) && (!newData.exists() || root.child('broomwar/rooms').child($code).exists())",
+          ".validate": "newData.hasChildren(['n','c','w','m','p','t'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+          },
+          "c": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+          },
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().matches(/^(raid|duel)?$/)"
+          },
+          "p": {
+            ".validate": "newData.isBoolean()"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "pals": {
+        "$k": {
+          ".read": "$k.matches(/^[0-9a-f]{40}$/)",
+          ".write": "$k.matches(/^[0-9a-f]{40}$/) && !newData.exists()",
+          "$s": {
+            ".write": "$k.matches(/^[0-9a-f]{40}$/) && $s.matches(/^[ab]$/)",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "l": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+            },
+            "r": {
+              ".validate": "newData.isString() && newData.val().matches(/^([A-Z2-9]{6})?$/)"
+            },
+            "o": {
+              ".validate": "newData.isBoolean()"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "i": {
+              ".validate": "newData.hasChildren(['c','t'])",
+              "c": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{6}$/)"
+              },
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
       }
     }
   }

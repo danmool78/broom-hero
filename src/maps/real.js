@@ -41,7 +41,7 @@ const PLACES=[{n:'경복궁',la:37.57755,ln:126.97689,ko:1,kr:1},
  // th: 그곳에만 나오는 부하의 모습. only: 짐승 없이 사람 모양 부하만
  {n:'평양',la:39.0365,ln:125.7307,kr:1,th:{k:'rr',skin:0xe23a2c,cloth:0x3c2a3a,only:1}}];PLACES.forEach((p,i)=>p.id='p'+i);
 let PL=PLACES[0],WORLD=null;
-Object.defineProperty(MAPS,'real',{value:{n:'진짜 동네',tip:'빛나는 곳에 가 봐요!',tile:1e7,th:{k:'r',sky:0xa6dcff,ground:0x8ccb5e,path:0xe2c48c,tree:0x4fae54,rock:0x9aa0a8,skin:0x6fb04a,cloth:0x7a4426,head:'goblin'}}});
+Object.defineProperty(MAPS,'real',{value:{n:'진짜 동네',tip:'빛나는 곳으로!',tile:1e7,th:{k:'r',sky:0xa6dcff,ground:0x8ccb5e,path:0xe2c48c,tree:0x4fae54,rock:0x9aa0a8,skin:0x6fb04a,cloth:0x7a4426,head:'goblin'}}});
 /* 지도 조각(벡터 타일) 풀기 */
 function readTile(buf){const b=new Uint8Array(buf),out={},TD=new TextDecoder,D=new DataView(buf);let p=0;
  const num=()=>{let v=0,m=1,c;do{c=b[p++];v+=(c&127)*m;m*=128}while(c&128);return v},zz=n=>n%2?-(n+1)/2:n/2,each=(end,f)=>{while(p<end){const k=num(),w=k&7,id=k>>>3;if(w==2){const l=num(),e=p+l;f(id,e);p=e}else if(w==0)f(id,0,num());else{const s=p;p+=w==1?8:4;f(id,0,w==1?D.getFloat64(s,true):D.getFloat32(s,true))}}},str=e=>TD.decode(b.subarray(p,e));

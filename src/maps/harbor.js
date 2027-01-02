@@ -1,5 +1,5 @@
 /* ── 해적 항구: 대포 ── */
-MAPS.harbor={n:'해적 항구',tip:'대포 옆에 서면 대포가 나가요!',th:{k:'h',sky:0xffd3a0,ground:0xecd49a,path:0xb98a56,tree:0x4fae58,rock:0xa09080,skin:0xf2eee0,cloth:0x8a1f2a,head:'skull'}};
+MAPS.harbor={n:'해적 항구',tip:'대포 옆에 서 봐요!',th:{k:'h',sky:0xffd3a0,ground:0xecd49a,path:0xb98a56,tree:0x4fae58,rock:0xa09080,skin:0xf2eee0,cloth:0x8a1f2a,head:'skull'}};
 BUILD.harbor=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  const WD=0xa8743e,W2=0x8a5a30;F.push([box(96,.05,7),0xd9b878,0,0,22]);for(let i=0;i<12;i++)F.push([box(30,.1,1.05),i%2?WD:W2,0,0,-26.5-i*1.1+12]);
  // 바닷길: 다리로만 건널 수 있다

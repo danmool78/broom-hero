@@ -1,5 +1,5 @@
 /* ── 놀이공원: 트램펄린 ── */
-MAPS.park={n:'놀이공원',tip:'트램펄린을 밟고 높이 날아요!',th:{k:'p',sky:0x9fdcff,ground:0x8ed06a,path:0xf6dcae,tree:0x49a95a,rock:0xb0a0c0,skin:0xfff0e6,cloth:0xe0408a,head:'goblin'}};
+MAPS.park={n:'놀이공원',tip:'트램펄린을 밟아요!',th:{k:'p',sky:0x9fdcff,ground:0x8ed06a,path:0xf6dcae,tree:0x49a95a,rock:0xb0a0c0,skin:0xfff0e6,cloth:0xe0408a,head:'goblin'}};
 BUILD.park=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  const CO=[0xff5a7a,0xffc62e,0x4fb8ff,0x6fd06a,0xb07aff];F.push([box(8,.05,96),0xf6dcae,0,0,0],[box(96,.06,6),0xf6dcae,0,0,22],[cyl(9,9,.07,32),0xf6dcae,0,0,-4]);for(let i=0;i<8;i++)F.push([cyl(.01,8,.1,3,1),CO[i%5],0,-9,0]);
  const tent=(x,z,r,c)=>{post(x,z,r);for(let i=0;i<12;i++){const a=new T.CylinderGeometry(.06,r*1.15,r*.9,1,1,true,i*PI/6,PI/6),b=new T.CylinderGeometry(r,r,2.6,1,1,true,i*PI/6,PI/6);q.push([a,i%2?c:0xffffff,x,2.6+r*.45,z],[b,i%2?0xffffff:c,x,1.3,z])}q.push([cyl(.05,.05,1.4,5),DARK,x,3+r*.95,z],[plate([[0,0],[.9,-.25],[0,-.5]],.03),c,x,3.6+r*.95,z])},
