@@ -347,7 +347,7 @@ NAMES.mjol=['낡은 묠니르','단단한 묠니르','번개 깃든 묠니르','
 const mjolForm=l=>l<4?0:l<8?1:2,mjolText=l=>['북유럽 신화 천둥신의 망치.','폭풍을 부르는 도끼. 번개가 더 많은 적에게 튄다.','신들의 왕 오딘의 힘이 깃들었다. 번개가 훨씬 많은 적에게 튀고, 치명타마다 하늘에서 황금 벼락이 떨어진다.'][mjolForm(l)];
 // 총은 강화하면 두 번 크게 변신한다: 총 → 연발총(+4) → 기관총(+8)
 NAMES.gun=['낡은 딱총','쇠테 나팔총','사냥꾼의 장총','강철 쌍발총','연발총','회전 연발총','은빛 연발총','불꽃 연발총','기관총','용의 기관총','황금 기관총','울림석 기관총'];
-const gunN=l=>l<4?1:l<8?3:6,gunText=l=>['한 번에 한 발씩 쏜다.','한 번에 세 발씩 이어서 쏜다.','두두두두! 총알을 쉬지 않고 쏟아낸다.'][l<4?0:l<8?1:2];
+const gunN=l=>l<4?1:l<8?3:6,gunText=l=>['한 번에 한 발씩 쏜다.','한 번에 세 발씩 이어서 쏜다.','두두두두! 총알을 쉬지 않고 쏟아낸다. 총알 한 발에 금화 1,000.'][l<4?0:l<8?1:2];
 // 안경: +3부터 레이저, AI_LV부터 혼자서 싸운다
 const AI_LV=7,glassText=l=>(l<3?'얼굴에 쓰면 눈에서 눈부신 빛이 나간다.':'눈에서 나간 레이저가 줄지어 선 적을 모두 꿰뚫는다.')+' 안경 벗기 스킬을 쓰면 눈에서 엄청 굵은 레이저가 쏟아진다.'+(l>=AI_LV?' AI가 주인공을 혼자서 움직이며 싸운다. 전쟁터에서 AI 버튼으로 끄고 켤 수 있다.':'');
 const FX={fire:'불꽃',bolt:'번개',wave:'검기',all:'불꽃, 번개, 검기'};
@@ -1828,7 +1828,7 @@ function beam(a,mul){const w=cw(),L=beamL(),sx=Math.sin(a),sz=Math.cos(a),W=eLv(
  tone(E.lv<3?900:1700,.14,'sawtooth',.05,E.lv<3?1300:420)}
 let LITE=false; // 이어 쏘는 총알에는 번개 같은 덤을 붙이지 않는다
 // kind: 합친 무기의 기술처럼, 든 무기와 다른 것을 쏠 때
-function shoot(a,mul=1,lite,kind){const w=cw(),k=kind||w.shot;if(k=='laser'){beam(a,mul);return}let g,mt=mat;if(k=='boom'||k=='mjol')g=partsOf(S.eq,E.lv)[0];else{g=shotGeo[k]??=geo(k=='ice'?[[rock(.3),0x9fe8ff],[cone(.2,.8,5),0xe6fbff,0,0,-.3,-PI/2]]:k=='wind'?[[plate([...Array(9)].map((_,i)=>{const a=-1.1+i*.275;return[Math.sin(a)*1.1,Math.cos(a)*1.1-.6]}).concat([...Array(9)].map((_,i)=>{const a=1.1-i*.275;return[Math.sin(a)*.95,Math.cos(a)*.8-.5]})).reverse(),.05),0xc8fff0,0,0,0,PI/2]]:k=='gun'?[[cyl(.045,.02,.62,6),0xffe9a0,0,0,-.1,PI/2],[ball(.06,6),0xffffff,0,0,.22]]:k=='ball'?[[ball(.34),0x2c2430],[ring(.34,.05),0xff7a1a]]:k=='star'?[[rock(.2),0xffe14a],[cone(.12,.7,5),0xffa8e0,0,0,-.35,-PI/2]]:[[cyl(.04,.04,1,5),DARK,0,0,0,PI/2],[cone(.11,.28,4),STEEL,0,0,.55,PI/2],[box(.2,.02,.24),0xc3263f,0,0,-.45]]);if(k=='ice'||k=='star'||k=='wind'||k=='gun')mt=glowMat}
+function shoot(a,mul=1,lite,kind){const w=cw(),k=kind||w.shot;if(k=='laser'){beam(a,mul);return}if(k=='gun'&&!ammoPay())return;let g,mt=mat;if(k=='boom'||k=='mjol')g=partsOf(S.eq,E.lv)[0];else{g=shotGeo[k]??=geo(k=='ice'?[[rock(.3),0x9fe8ff],[cone(.2,.8,5),0xe6fbff,0,0,-.3,-PI/2]]:k=='wind'?[[plate([...Array(9)].map((_,i)=>{const a=-1.1+i*.275;return[Math.sin(a)*1.1,Math.cos(a)*1.1-.6]}).concat([...Array(9)].map((_,i)=>{const a=1.1-i*.275;return[Math.sin(a)*.95,Math.cos(a)*.8-.5]})).reverse(),.05),0xc8fff0,0,0,0,PI/2]]:k=='gun'?[[cyl(.045,.02,.62,6),0xffe9a0,0,0,-.1,PI/2],[ball(.06,6),0xffffff,0,0,.22]]:k=='ball'?[[ball(.34),0x2c2430],[ring(.34,.05),0xff7a1a]]:k=='star'?[[rock(.2),0xffe14a],[cone(.12,.7,5),0xffa8e0,0,0,-.35,-PI/2]]:[[cyl(.04,.04,1,5),DARK,0,0,0,PI/2],[cone(.11,.28,4),STEEL,0,0,.55,PI/2],[box(.2,.02,.24),0xc3263f,0,0,-.45]]);if(k=='ice'||k=='star'||k=='wind'||k=='gun')mt=glowMat}
  const m=mesh(g,mt);m.position.set(P.x+Math.sin(a)*.6,1.1+P.y,P.z+Math.cos(a)*.6);m.rotation.y=a;if(k=='boom'||k=='mjol'){m.rotation.x=-PI/2;const gl=partsOf(S.eq,E.lv)[1];if(k=='mjol'&&gl)m.add(mesh(gl,glowMat,false))}B.sc.add(m);B.mine.push({m,a,k,w,v:{ice:13,arrow:20,boom:16,mjol:18,wind:14,ball:15,star:11,gun:27}[k],t:{ice:.95,arrow:.6,boom:3,mjol:3,wind:.75,ball:.75,star:1.7,gun:.46}[k],out:.5,mul,hit:[],lite,...(k=='mjol'&&{fly:2.4,left:hamN(),t:5})})}
 function volley(){if(cw().shot=='mjol'){if(!hamOut())shoot(P.face);return}if(cw().shot=='gun'){gunFire();return}if(cw().shot=='star'){const n=eLv()>=9?5:3;for(let i=0;i<n;i++)shoot(P.face+(i-(n-1)/2)*.6);tone(900,.2,'sine',.08,1700);return}if(cw().shot=='ball'){sfx.boom();B.shake=.15;B.bits.burst(P.x+Math.sin(P.face),1.1,P.z+Math.cos(P.face),0xc9c0c4,10,4,1.4)}if(cw().n3){const n=eLv()>=9?2:1;for(let i=-n;i<=n;i++)shoot(P.face+i*.32);return}const n=eLv()>=9?1:0;for(let i=-n;i<=n;i++)shoot(P.face+i*.2,i?.5:1)}
 function blast(s,q){slash(fullG,q.x,q.z,0,2.8,0xffb52e,.5,.3,.9).grow=2.8;B.bits.burst(q.x,.8,q.z,0xff7a1a,16,8,1.5);B.bits.burst(q.x,.8,q.z,0x5a4a50,10,5,1.8,.7);sfx.boom();B.shake=Math.max(B.shake,.18);for(const u of[...B.units])if(u.team&&!u.dead&&Math.hypot(u.x-q.x,u.z-q.z)<2.8+u.r)strike(u,s.mul)}
@@ -1862,9 +1862,12 @@ function hamSpin(){let s=B.mine.find(s=>s.k=='mjol');if(!s){shoot(P.face,.8);s=B
    공격 한 번에 총은 한 발, 연발총은 세 발, 기관총은 여섯 발을 이어 쏜다. 한 발마다 가장 가까운 적을 다시 겨눈다.
    공격력은 여러 발에 나눠 싣고, 번개 같은 덤은 첫 발에만 붙는다 */
 const gunPass=()=>/wave|all/.test(cw().fx)?3:1;
-function gunShot(i,n){const t=near(P.x,P.z,1,13);if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);const a=P.face+(n>1?rnd(.05,-.05):0),s=Math.sin(a),c=Math.cos(a);shoot(a,{1:1.25,3:.5,6:.38}[n],i>0);
+function gunShot(i,n){if(ammoOn()&&S.gold<AMMO){ammoPay();return}const t=near(P.x,P.z,1,13);if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);const a=P.face+(n>1?rnd(.05,-.05):0),s=Math.sin(a),c=Math.cos(a);shoot(a,{1:1.25,3:.5,6:.38}[n],i>0);
  const x=P.x+s*1.25,y=1.15+P.y,z=P.z+c*1.25;for(let j=0;j<3;j++)B.bits.add(x,y,z,s*rnd(9,3)+rnd(1,-1),rnd(1.5,-.5),c*rnd(9,3)+rnd(1,-1),j?0xffc24a:0xffffff,.12,1.1,0);
  if(n>1)B.bits.add(P.x+s*.4,y,P.z+c*.4,c*rnd(4,2),rnd(4,2.5),-s*rnd(4,2),0xe3b552,.5,.45,14);sfx.gun(n)}
+/* 기관총(+8부터)은 총알 한 발에 금화 1000. 가진 금화에서 바로 뺀다. 금화가 떨어지면 총알이 나가지 않는다. 돈은 shoot 에서 뺀다(회전 공격과 기술도 함께) */
+const AMMO=1000,ammoOn=()=>cw().shot=='gun'&&eLv()>=8;
+function ammoPay(){if(!ammoOn())return true;if(S.gold<AMMO){if(!B.dry){B.dry=1;say('총알 살 금화가 없어요!',2);sfx.click()}return false}S.gold-=AMMO;B.dry=0;return true}
 function gunFire(){const n=gunN(eLv()),T0=.34*cw().iv;gunShot(0,n);for(let i=1;i<n;i++)later(i*T0/n,()=>{if(!P.dead&&!B.end&&P.roll<=0)gunShot(i,n)})}
 /* ───────── 조작 ───────── */
 const K={},IN={x:0,z:0,a:false,s:false,r:false,j:false,g:false};let stick=null,mouseA=false,padA=false;
@@ -2659,7 +2662,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='6d709767d6';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='9551a16eef';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
