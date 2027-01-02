@@ -2128,7 +2128,7 @@ function foe(z=AZ0+1,kind,mini,x=rnd(11,-11),el){const n=B.n,th=B.th,nk=newKinds
  u.ms=[];f.g.traverse(m=>m.isMesh&&u.ms.push([m,m.material]));return u}
 // 바닥에 빨간 원으로 예고한 뒤 터지는 공격
 function spell(x,z,R0,t,dmg,tm,c=0xff5a1a){const m=new T.Mesh(fullG,new T.MeshBasicMaterial({color:0xff2038,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,.08,z);B.sc.add(m);B.rings.push({m,t,s:R0,fn(){for(const v of[...B.units])if(v.team==tm&&!v.dead&&Math.hypot(v.x-x,v.z-z)<R0+v.r*.5){const l=Math.hypot(v.x-x,v.z-z)||1;hurt(v,dmg,(v.x-x)/l*8,(v.z-z)/l*8)}B.bits.burst(x,.3,z,c,20,8,1.5);slash(fullG,x,z,0,R0,c,.2,.3,.8);B.shake=Math.max(B.shake,.15);noise(.25,200,.4)}})}
-function spawnBoss(){const n=B.n,th=B.th,big=B.mode=='raid';B.boss=unit({team:1,boss:1,rig:B.champ?.rig||rig('b'+th.k,{skin:th.skin,cloth:0x2c0816,head:th.head,hat:'crown',cape:0xc3263f,trim:GOLDC}),wp:B.champ?.wp||foeWeapon('axe'),z:AZ0+2,max:enemyHp(n)*B.mul*(big?50:n<3?8:bigWar(n)?18:13),dmg:enemyDmg(n)*(big?1.45:bigWar(n)?3.1:2.8),spd:big?1.5:B.champ?.own?4.3:3.3,rng:3.4,kind:'boss',sc:big?5.5:2.3*(B.champ?.sc||1),lord:B.champ?.lord,act:B.champ?.act||(big||n<2?null:kingAct),own:B.champ?.own,nm:B.champ?.t,r:big?2.4:1.1,raid:big});B.boss.wind=0;sfx.roar();
+function spawnBoss(){const n=B.n,th=B.th,big=B.mode=='raid';B.boss=unit({team:1,boss:1,rig:B.champ?.rig||rig('b'+th.k,{skin:th.skin,cloth:0x2c0816,head:th.head,hat:'crown',cape:0xc3263f,trim:GOLDC}),wp:B.champ?.wp||foeWeapon('axe'),z:AZ0+2,max:enemyHp(n)*B.mul*(big?50:n<3?8:bigWar(n)?n<10?14:18:n<10?10:13),dmg:enemyDmg(n)*(big?1.45:n>2&&n<10?2:bigWar(n)?3.1:2.8),spd:big?1.5:B.champ?.own?4.3:3.3,rng:3.4,kind:'boss',sc:big?5.5:2.3*(B.champ?.sc||1),lord:B.champ?.lord,act:B.champ?.act||(big||n<2?null:kingAct),own:B.champ?.own,nm:B.champ?.t,r:big?2.4:1.1,raid:big});B.boss.wind=0;sfx.roar();
  const bt=B.champ?.t||bossTitle();$('bn').textContent=bt;$('bossbox').hidden=false;say(bt+' 등장!');sfx.boom()}
 /* ───────── 대장이 던지는 것 ─────────
    멀리 있는 빨간 원에는 반드시 무언가 날아와 떨어진다. 빨간 원이 터지는 순간에 땅에 닿는다
@@ -2243,7 +2243,7 @@ function powers(dt){const k=cw().pow,w=cw();if(!k)return;B.pt=(B.pt||0)+dt;if(!B
  B.holes=B.holes.filter(h=>{h.t-=dt;h.k-=dt;const t=h.k<=0;if(t)h.k=.3;h.m.rotation.y+=dt*6;h.m.scale.setScalar(Math.min(1,h.t*3,(2.6-h.t)*5+.1));for(const u of foesIn(h.x,h.z,7)){const dx=h.x-u.x,dz=h.z-u.z,l=Math.hypot(dx,dz)||1,v=(u.boss?.6:8)*dt;u.x+=dx/l*Math.min(l,v);u.z+=dz/l*Math.min(l,v);if(t&&l<3.2)hurt(u,w.atk*.4,0,0,'#ffc48a')}const a=rnd(PI*2);B.bits.add(h.x+Math.sin(a)*3,1.2,h.z+Math.cos(a)*3,-Math.sin(a)*6,0,-Math.cos(a)*6,0xff8a2a,.45,1,0);if(h.t<=0){B.sc.remove(h.m);return false}return true});
  const Ms=B.mets;B.mets=[];for(const m of Ms){m.t-=dt;const f=clamp(m.t/.45,0,1);m.m.visible=m.t<.45;m.m.position.set(m.x+f*3,f*13,m.z-f*3);m.m.rotation.set(-.22,0,-.22);if(m.t<=0){B.sc.remove(m.m);if(!B.end)blast({mul:1.1},{x:m.x,z:m.z})}else B.mets.push(m)}
  const D=B.drag;if(D){D.t-=dt;D.x+=Math.sin(D.a)*11*dt;D.z+=Math.cos(D.a)*11*dt;D.g.position.set(D.x,3.4,D.z);const f=Math.sin(B.pt*13)*.6;D.L.rotation.z=f;D.Rr.rotation.z=-f;const fx=D.x+Math.sin(D.a)*3.4,fz=D.z+Math.cos(D.a)*3.4;for(let i=0;i<3;i++)B.bits.add(fx+rnd(.5,-.5),4.6,fz+rnd(.5,-.5),Math.sin(D.a)*9+rnd(3,-3),-9,Math.cos(D.a)*9+rnd(3,-3),i?0xff7a1a:0xffe14a,.55,2.2,2);D.k-=dt;if(D.k<=0){D.k=.12;const q=foesIn(fx+Math.sin(D.a)*3,fz+Math.cos(D.a)*3,3);for(const u of q){hurt(u,w.atk*.7,0,0,'#ffb35a');u.burn=3}}if(D.t<=0){B.sc.remove(D.g);B.drag=null}}}
-function finish(w){if(B.end)return;B.end=2.4;B.won=w;B.lost=!w;if(!w)endOff();say(B.mode=='duel'?w?'대결 승리!':'대결에서 졌다…':w?B.mode=='raid'?'거대 대장을 쓰러뜨렸다!':'전쟁 승리!':'쓰러졌다…',3);if(B.mode=='duel')duelDone(w);if(w){bump(B.mode||'win');if(!B.mode)dayBump('w_'+warMap(),1);if(NET.role&&B.mode!='duel')bump('coop')}w?sfx.win():sfx.lose();if(w)for(const u of B.units)if(u.team&&!u.dead&&!u.rem)u.dead=.9}
+function finish(w){if(B.end)return;B.end=2.4;B.won=w;B.lost=!w;if(!w)endOff();say(B.mode=='duel'?w?'대결 승리!':'대결에서 졌다…':w?B.mode=='raid'?'거대 대장을 쓰러뜨렸다!':'전쟁 승리!':'쓰러졌다…',3);if(B.mode=='duel')duelDone(w);if(w){/* 왕이 쓰러지면 남은 병사들의 경험치도 받는다 */const left=B.mode?0:B.total+1-B.kills;if(left>0)gainXp({},left);bump(B.mode||'win');if(!B.mode)dayBump('w_'+warMap(),1);if(NET.role&&B.mode!='duel')bump('coop')}w?sfx.win():sfx.lose();if(w)for(const u of B.units)if(u.team&&!u.dead&&!u.rem)u.dead=.9}
 const near=(x,z,team,max=99,skip)=>{let b=null,bd=max;for(const u of B.units)if(u.team==team&&!u.dead&&!(skip&&skip.includes(u))){const d=Math.hypot(u.x-x,u.z-z)-u.r;if(d<bd){bd=d;b=u}}return b};
 // 자국은 바깥이 밝고 안쪽과 양 끝으로 갈수록 옅어진다
 const fadeRing=(g,ends)=>{const p=g.attributes.position,C=new Float32Array(p.count*4),u=g.parameters;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),f=clamp((Math.hypot(x,y)-u.innerRadius)/(u.outerRadius-u.innerRadius),0,1),e=ends?Math.sin(clamp((Math.atan2(y,x)-u.thetaStart)/u.thetaLength,0,1)*PI):1;C[i*4]=C[i*4+1]=C[i*4+2]=1;C[i*4+3]=f>.97?.75*Math.sqrt(e):Math.min(1,f*f*1.5+.06)*Math.pow(e,.7)}g.setAttribute('color',new T.BufferAttribute(C,4));g.rotateX(-PI/2);return g};
@@ -2584,7 +2584,7 @@ function kingAct(u,dt,t){if(!t||t.dead||B.end||B.freeze>0)return;u.lt=(u.lt??3.5
 function battle(dt){liftOff();B.t+=dt;netTick(dt);if(B.trip){tripUp(dt);return}if(B.stop>0){B.stop-=dt;dt*=.1}if(B.end){B.end-=dt;if(B.end<=0){endWar();return}}
  input();if(B.end)IN.a=IN.s=IN.r=IN.j=IN.g=false;
  const foes=B.units.filter(u=>u.team&&!u.dead).length,al=B.units.filter(u=>!u.team&&!u.dead&&!u.hero&&!u.charm&&!u.clone&&!u.rem).length;
- if(!B.end&&NET.role!='guest'&&B.mode!='duel'){if(gdHold())B.sp=.3;B.sp-=dt;if(B.spawned<B.total&&foes<Math.min(45,8+Math.round(B.n*1.7))&&B.sp<=0){B.sp=Math.max(.1,.66-B.n*.04);const[x,z]=birth();foe(z,undefined,undefined,x)}if(B.intro>0&&(B.intro-=dt)<=0)say('새 악당: '+newKinds(B.n).map(k=>KIND[k].n).join(', ')+'!',2);if(!B.boss&&B.kills>=B.total*(B.champ?.own?.5:1)){spawnBoss();const[x,z]=birth();if(z!=AZ0+1){B.boss.x=x;B.boss.z=z;warp(B.boss)}}if((B.fo=(B.fo||0)-dt)<=0){B.fo=.5;follow()}B.ra-=dt;if(B.ra<=0){B.ra=7;for(let i=al;i<Math.min(B.allies,al+3);i++)ally(...birth(1))}}
+ if(!B.end&&NET.role!='guest'&&B.mode!='duel'){if(gdHold())B.sp=.3;B.sp-=dt;if(B.spawned<B.total&&foes<Math.min(45,8+Math.round(B.n*1.7))&&B.sp<=0){B.sp=Math.max(.1,.66-B.n*.04);const[x,z]=birth();foe(z,undefined,undefined,x)}if(B.intro>0&&(B.intro-=dt)<=0)say('새 악당: '+newKinds(B.n).map(k=>KIND[k].n).join(', ')+'!',2);if(!B.boss&&B.kills>=B.total*.5/* 절반 쓰러뜨리면 왕이 나온다 */){spawnBoss();const[x,z]=birth();if(z!=AZ0+1){B.boss.x=x;B.boss.z=z;warp(B.boss)}}if((B.fo=(B.fo||0)-dt)<=0){B.fo=.5;follow()}B.ra-=dt;if(B.ra<=0){B.ra=7;for(let i=al;i<Math.min(B.allies,al+3);i++)ally(...birth(1))}}
  for(const u of B.units){if(u.dead){u.dead-=dt;if(u.hero||u.rem)u.dead=Math.max(u.dead,.3);u.f.g.rotation.x=-Math.min(1,(.9-u.dead)*3.5)*PI/2;u.f.g.position.y=u.dead<.3&&!u.hero&&!u.rem?-(.3-u.dead)*2:.15}
   else{if(u.slow>0){u.slow-=dt;if(Math.random()<dt*8)B.bits.add(u.x+rnd(.5,-.5),rnd(1.6,.4),u.z,0,.6,0,0xbdf2ff,.5,.8,0)}if(u.hero)hero(dt);else if(u.pup)puppet(u,dt);else if(u.rem)friend(u,dt);else if(u.team&&B.freeze>0){if(Math.random()<dt*2)B.bits.add(u.x,2.2*u.sc,u.z,0,.3,0,0x8affd8,.6,1,0)}else ai(u,u.slow>0?dt*.45:dt);u.x+=u.kx*dt;u.z+=u.kz*dt;const k=Math.exp(-7*dt);u.kx*=k;u.kz*=k;if(u.burn>0){u.burn-=dt;u.bt=(u.bt||0)-dt;if(u.bt<=0){u.bt=.5;hurt(u,cw().atk*.14,0,0,'#ff9a4a');B.bits.add(u.x,1.3,u.z,0,2,0,0xff7a1a,.5,1.3,0)}}}
   if(u.flash>0){u.flash-=dt;const on=u.flash>0;for(const[m,o]of u.ms)m.material=on?(u.hero?red:white):o}}
@@ -2848,7 +2848,7 @@ function drawDay(){const l=daily(),q=today(),r=dayReady(),b=$('dbtn');$('dbn').t
 $('dl').onclick=e=>{const i=e.target.closest('button')?.dataset.i,q=today(),m=daily()[i];if(i==null||q.c[i]||(i==3?!dayAll():!m||dayN(m)<m.g))return;q.c[i]=1;S.gold+=dayGold(+i);sfx.buy();save();drawForge();($('dl').querySelector('button')||$('dx')).focus({preventScroll:true})};
 $('dbtn').onclick=()=>{audio();if(busy>0)return;$('day').hidden=false;drawDay();$('dx').focus({preventScroll:true})};$('dx').onclick=()=>{$('day').hidden=true;$('dbtn').focus({preventScroll:true})};
 /* ───────── 용사 레벨: 전쟁터에서 오르기, 능력 고르기 화면 ───────── */
-function gainXp(u){if(B.mode=='duel')return;const a=heroLv(),n=xpOf(NET.role?B.n:Math.min(B.n,S.war),u);S.xp=Math.min(1e12,S.xp+n);B.xp=(B.xp||0)+n;const b=heroLv();if(b>a)heroUp(b)}
+function gainXp(u,k=1){if(B.mode=='duel')return;const a=heroLv(),n=xpOf(NET.role?B.n:Math.min(B.n,S.war),u)*k;S.xp=Math.min(1e12,S.xp+n);B.xp=(B.xp||0)+n;const b=heroLv();if(b>a)heroUp(b)}
 function heroUp(l){B.lup=(B.lup||0)+1;if(!P.dead)P.hp=P.max;$('hlb').classList.remove('up');void $('hlb').offsetWidth;$('hlb').classList.add('up');
  say('레벨 업! Lv.'+l,1.8);for(const[R0,c,t]of[[3.2,0xffe14a,.5],[2,0xffffff,.35]])slash(fullG,P.x,P.z,0,R0,c,.25,t,.95).grow=R0;
  for(let i=0;i<36;i++){const a=i/36*PI*2;B.bits.add(P.x+Math.sin(a)*1.1,.2+i%6*.15,P.z+Math.cos(a)*1.1,Math.sin(a)*.6,6+i%5,Math.cos(a)*.6,i%3?0xffd24a:0xfff6c8,.9,1.5,4)}
@@ -2934,7 +2934,7 @@ const GDS=[
  {w:'battle',at:'gdst',t:()=>GDT?'여기를 누른 채로 밀면 움직여요':'W A S D 키로 움직여요',go:dt=>{if(P.man>0&&(IN.x||IN.z))GD.m+=dt},ok:()=>GD.m>.7},
  {w:'battle',at:'bA',t:()=>GDT?'공격! 세 번 눌러 보세요':'J 키나 마우스로 공격! 세 번 해 보세요',go:()=>{const a=P.atk>=0?P.atk:9;if(a<GD.a&&a<9)GD.m++;GD.a=a},ok:()=>GD.m>=3},
  {w:'battle',at:'bR',t:()=>GDT?'위험할 때 누르면 굴러서 피해요':'위험할 땐 Shift 키로 굴러서 피해요',ok:()=>P.roll>0},
- {w:'battle',t:()=>'악당을 모두 물리치면 대장이 나와요. 대장을 이기면 왕이 금화를 줘요!',ok:()=>GD.t>6},
+ {w:'battle',t:()=>'악당을 절반 물리치면 대장이 나와요. 대장을 이기면 왕이 금화를 줘요!',ok:()=>GD.t>6},
  {w:'forge',at:()=>S.gold>=cost(0)?'up':'go',t:()=>S.gold>=cost(0)?'상금으로 빗자루를 강화해 봐요!':'한 번 더 싸워서 금화를 모아요',ok:()=>S.st.up>0&&!(busy>0)},
  {w:'forge',at:'go',t:()=>'잘했어요! 더 세진 무기로 다음 전쟁에 나가요',ok:()=>false}];
 // 배우는 동안에는 악당이 기다려 준다
@@ -3204,7 +3204,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='f7a81fabb4';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='35546c0d34';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3852,8 +3852,8 @@ function readNow(){try{const o=JSON.parse(localStorage.getItem(RKEY));return o&&
 function backIn(o){const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
  B.intro=0;B.lms=null;$('hud').classList.remove('lmshow');$('lmt').hidden=true;B.xp=num(o.xp,0,1e12,0);P.hp=P.max*num(o.hp,.05,1,1);P.gcd=num(o.c,0,60,3);P.scd=num(o.s,0,60,0);if(!L.real&&clear(num(o.x,-400,400,0),num(o.z,-400,400,5))){P.x=num(o.x,-400,400,0);P.z=num(o.z,-400,400,5);warp(P)}
  const out=u=>{B.sc.remove(u.f.g);B.units.splice(B.units.indexOf(u),1)};
- if(o.b>0){for(const u of B.units.filter(u=>u.team&&!u.boss))out(u);B.kills=B.spawned=B.total;if(!B.boss)spawnBoss();B.boss.hp=B.boss.max*num(o.b,.01,1,1);if(Math.hypot(P.x-B.boss.x,P.z-B.boss.z)<6){P.x=0;P.z=5;warp(P)}}
- else if(!B.mode){B.kills=Math.floor(num(o.k,0,B.total,0));const e=B.units.filter(u=>u.team);while(e.length>B.total-B.kills)out(e.pop());B.spawned=B.kills+e.length}
+ if(!B.mode){B.kills=Math.floor(num(o.k,0,B.total,0));const e=B.units.filter(u=>u.team&&!u.boss);while(e.length>B.total-B.kills)out(e.pop());B.spawned=B.kills+e.length}
+ if(o.b>0){if(!B.boss)spawnBoss();B.boss.hp=B.boss.max*num(o.b,.01,1,1);if(Math.hypot(P.x-B.boss.x,P.z-B.boss.z)<6){P.x=0;P.z=5;warp(P)}}
  for(const u of B.units){u.f.g.position.x=u.x;u.f.g.position.z=u.z}battleCam(0,true);hud(0);pause(true);toast('계속하기를 눌러요!',5000)}
 async function resumeGo(o){const num=Math.floor(o.n);sel=clamp(Math.floor(o.sel)||S.war,1,S.war);forge();
  if(o.m=='shop')return shop();if(o.rm){party(true);const t0=Date.now(),t=setInterval(()=>{if(NET.pt||mode!='forge'||Date.now()-t0>15000)clearInterval(t);else if(NET.link?.ok()){clearInterval(t);enterCode(o.rm)}},300);return}

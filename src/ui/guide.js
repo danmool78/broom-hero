@@ -6,7 +6,7 @@ const GDS=[
  {w:'battle',at:'gdst',t:()=>GDT?'여기를 누른 채로 밀면 움직여요':'W A S D 키로 움직여요',go:dt=>{if(P.man>0&&(IN.x||IN.z))GD.m+=dt},ok:()=>GD.m>.7},
  {w:'battle',at:'bA',t:()=>GDT?'공격! 세 번 눌러 보세요':'J 키나 마우스로 공격! 세 번 해 보세요',go:()=>{const a=P.atk>=0?P.atk:9;if(a<GD.a&&a<9)GD.m++;GD.a=a},ok:()=>GD.m>=3},
  {w:'battle',at:'bR',t:()=>GDT?'위험할 때 누르면 굴러서 피해요':'위험할 땐 Shift 키로 굴러서 피해요',ok:()=>P.roll>0},
- {w:'battle',t:()=>'악당을 모두 물리치면 대장이 나와요. 대장을 이기면 왕이 금화를 줘요!',ok:()=>GD.t>6},
+ {w:'battle',t:()=>'악당을 절반 물리치면 대장이 나와요. 대장을 이기면 왕이 금화를 줘요!',ok:()=>GD.t>6},
  {w:'forge',at:()=>S.gold>=cost(0)?'up':'go',t:()=>S.gold>=cost(0)?'상금으로 빗자루를 강화해 봐요!':'한 번 더 싸워서 금화를 모아요',ok:()=>S.st.up>0&&!(busy>0)},
  {w:'forge',at:'go',t:()=>'잘했어요! 더 세진 무기로 다음 전쟁에 나가요',ok:()=>false}];
 // 배우는 동안에는 악당이 기다려 준다

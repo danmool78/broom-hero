@@ -11,8 +11,8 @@ function readNow(){try{const o=JSON.parse(localStorage.getItem(RKEY));return o&&
 function backIn(o){const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
  B.intro=0;B.lms=null;$('hud').classList.remove('lmshow');$('lmt').hidden=true;B.xp=num(o.xp,0,1e12,0);P.hp=P.max*num(o.hp,.05,1,1);P.gcd=num(o.c,0,60,3);P.scd=num(o.s,0,60,0);if(!L.real&&clear(num(o.x,-400,400,0),num(o.z,-400,400,5))){P.x=num(o.x,-400,400,0);P.z=num(o.z,-400,400,5);warp(P)}
  const out=u=>{B.sc.remove(u.f.g);B.units.splice(B.units.indexOf(u),1)};
- if(o.b>0){for(const u of B.units.filter(u=>u.team&&!u.boss))out(u);B.kills=B.spawned=B.total;if(!B.boss)spawnBoss();B.boss.hp=B.boss.max*num(o.b,.01,1,1);if(Math.hypot(P.x-B.boss.x,P.z-B.boss.z)<6){P.x=0;P.z=5;warp(P)}}
- else if(!B.mode){B.kills=Math.floor(num(o.k,0,B.total,0));const e=B.units.filter(u=>u.team);while(e.length>B.total-B.kills)out(e.pop());B.spawned=B.kills+e.length}
+ if(!B.mode){B.kills=Math.floor(num(o.k,0,B.total,0));const e=B.units.filter(u=>u.team&&!u.boss);while(e.length>B.total-B.kills)out(e.pop());B.spawned=B.kills+e.length}
+ if(o.b>0){if(!B.boss)spawnBoss();B.boss.hp=B.boss.max*num(o.b,.01,1,1);if(Math.hypot(P.x-B.boss.x,P.z-B.boss.z)<6){P.x=0;P.z=5;warp(P)}}
  for(const u of B.units){u.f.g.position.x=u.x;u.f.g.position.z=u.z}battleCam(0,true);hud(0);pause(true);toast('계속하기를 눌러요!',5000)}
 async function resumeGo(o){const num=Math.floor(o.n);sel=clamp(Math.floor(o.sel)||S.war,1,S.war);forge();
  if(o.m=='shop')return shop();if(o.rm){party(true);const t0=Date.now(),t=setInterval(()=>{if(NET.pt||mode!='forge'||Date.now()-t0>15000)clearInterval(t);else if(NET.link?.ok()){clearInterval(t);enterCode(o.rm)}},300);return}
