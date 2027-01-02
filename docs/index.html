@@ -239,7 +239,7 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 <div id="pads"><button id="bR" class="r"><em></em><span>구르기</span><small>Shift</small></button><button id="bS" class="r"><em></em><span>회전</span><small>K</small></button><button id="bG"><em></em><span id="bGn">스킬</span><small>L</small></button><button id="bJ"><em></em><span>점프</span><small>Space</small></button><button id="bA"><span>공격</span><small>J</small></button></div></section>
 <section id="king" class="screen" hidden><div class="panel"><h2 id="kt"></h2><p id="ks"></p><small id="kx" hidden></small><div id="pay"><div><small id="kd"></small><span class="big coin" id="kg">0</span></div><button id="kgo"></button></div><div id="kmore"><button id="kag" hidden>한 판 더!</button><small id="kan" aria-live="polite"></small></div></div></section>
 <section id="forge" class="screen" hidden><header><span class="gold big" id="gold">0</span><button id="toshop">상점</button><button id="snd" class="s"></button></header><button id="dbtn"><span><b>오늘의 임무</b><small id="dbn"></small></span></button><button id="lvb"><b id="lvn"></b><span><i id="lvx"></i></span><small id="lvs"></small></button><div id="res" class="big"></div>
-<div id="fp" class="panel side"><div id="tabs" role="tablist"><button id="tabw" role="tab">무기</button><button id="taba" role="tab">갑옷</button><button id="tabp" role="tab">펫</button></div><div><span class="lv" id="lv"></span><h2 id="nm"></h2><button id="dsb" class="s" hidden>꾸미기</button></div><div id="cmp"></div><p id="fx"></p><p id="risk"></p><p id="gapn" hidden></p><button id="up"></button><div id="road"></div><div id="dz" hidden><div class="dw"><button id="dza" class="s" aria-label="앞 무기">◀</button><h2 id="dzh" tabindex="-1"></h2><button id="dzb" class="s" aria-label="다음 무기">▶</button></div><div class="dw"><button id="dzm" class="s" aria-label="낮은 단계">◀</button><b id="dzn" aria-live="polite"></b><button id="dzp" class="s" aria-label="높은 단계">▶</button></div><div id="dzt" role="group" aria-label="무엇을 바꿀까요"><button data-t="v"></button><button data-t="f"></button><button data-t="t">무늬</button><button data-t="c">색</button></div><div id="dzg"></div><div class="dr"><button id="dzr" class="s">아무거나</button><button id="dzl" class="s">앞 단계처럼</button><button id="dzo" class="s">원래대로</button></div><div class="two"><button id="dzx" class="s">나가기</button><button id="dzs"></button></div></div>
+<div id="fp" class="panel side"><div id="tabs" role="tablist"><button id="tabw" role="tab">무기</button><button id="taba" role="tab">갑옷</button><button id="tabp" role="tab">펫</button></div><div><span class="lv" id="lv"></span><h2 id="nm"></h2><button id="dsb" class="s" hidden>꾸미기</button></div><div id="cmp"></div><p id="fx"></p><p id="risk"></p><p id="gapn" hidden></p><button id="up"></button><div id="road"></div><div id="dz" hidden><div class="dw"><button id="dza" class="s" aria-label="앞 무기">◀</button><h2 id="dzh" tabindex="-1"></h2><button id="dzb" class="s" aria-label="다음 무기">▶</button></div><div class="dw"><button id="dzm" class="s" aria-label="낮은 단계">◀</button><b id="dzn" aria-live="polite"></b><button id="dzp" class="s" aria-label="높은 단계">▶</button></div><div id="dzt" role="group" aria-label="무엇을 바꿀까요"><button data-t="v"></button><button data-t="f"></button><button data-t="t">무늬</button><button data-t="c">색</button></div><div id="dzg"></div><div class="dr"><button id="dzr" class="s">아무거나</button><button id="dzl" class="s">앞 단계처럼</button><button id="dzo" class="s">원래대로</button></div><div class="two"><button id="dzx" class="s">나가기</button><button id="dzs">게임에 넣기</button></div></div>
 <div id="war"><div class="row"><button id="wl" class="s" aria-label="이전 전쟁">◀</button><div><b id="wt"></b><small id="wi"></small></div><button id="wr" class="s" aria-label="다음 전쟁">▶</button></div><div id="maps" role="group" aria-label="맵 고르기"></div><div class="two"><button id="go">전쟁 나가기</button><button id="mp">같이 싸우기</button></div><div class="two"><button id="raid">거대 대장</button><button id="abtn">업적</button></div></div></div></section>
 <section id="shop" class="screen" hidden><header><span class="gold big" id="gold2">0</span></header><div id="sp" class="panel side"><div><h2>상점</h2><p>무기, 갑옷, 펫이 있어요. 합치기에서는 무기 두 개를 하나로 만들어요.</p></div><div id="filt"></div><ul id="goods"></ul><button id="shopgo">대장간으로</button></div></section>
 <section id="ach" class="screen pop" role="dialog" aria-label="업적" hidden><div><h2>업적</h2><p id="ai"></p><button id="ax" class="s">닫기</button><ul id="al" class="pl"></ul></div></section>
@@ -473,6 +473,9 @@ const DTH=['용','불사조','얼음','바다','기계','꽃','해골','별','�
 const dsOk=(id,c)=>{const d=DSP[String(id).split('+')[0]];return!!d&&typeof c=='string'&&/^[0-9ab]{6}$/.test(c)&&d[0].includes(c[0])&&d[1].includes(c[1])&&parseInt(c[4],36)<DCK.length&&parseInt(c[5],36)<DCG.length};
 // 받은 것 가운데 쓸 수 있는 것만 남긴다
 const DSTOP=60,looksFix=o=>{const r={};for(const id in DSP){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c));if(q.length)r[id]=Object.fromEntries(q)}return r};
+// 게임 파일에 넣어 둔 모습. 제작자가 복사해 준 글(무기/단계=여섯 글자)을 여기에 옮겨 적는다. 서버에 있는 모습이 먼저다
+const LOOK0={};
+const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
 /* ───────── 저장 ───────── */
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
 let S=fresh(),sel=1;
@@ -1036,7 +1039,7 @@ const LVF=new Set(['katana','spear','bow','hammer','axe','mjol','whip','boom','s
 function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));return skel(id,e,formOf(id,i+4),LVA[id]?.[i]??i+1,l<7)}
 /* ───────── 제작자가 꾸민 무기의 모습 ───────── */
 // DSE: 꾸미는 중 {id 무기, t 단계, d 아직 게임에 안 넣은 모습들}
-const dsGeos=new Map,dsOf=(id,l)=>{const m=MAIN(id),t=l+(l==MAX?ovW(id):0),d=DSE?.d[m+'/'+t];return d??LOOKS[m]?.[t]??''};
+LOOKS=looksMix();const dsGeos=new Map,dsOf=(id,l)=>{const m=MAIN(id),t=l+(l==MAX?ovW(id):0),d=DSE?.d[m+'/'+t];return d??LOOKS[m]?.[t]??''};
 function dsGeo(id,c,l){id=MAIN(id);const lo=l<7,key=id+c+(lo?'-':''),old=dsGeos.get(key);if(old){dsGeos.delete(key);dsGeos.set(key,old);return old}
  const[V,F,t,m,k,g]=[...c].map(x=>parseInt(x,36)),M=DCM[m][1],dark=_c.set(M).getHSL({}).l<.35,e=kitOf({id:EVO[t].id,m:M,k:DCK[k][1],g:DCG[g][1],h:dark?0x4a3026:0x2b1d22,L:0},'D'+c.slice(2)),q=skel(id,e,F,V,lo);dsGeos.set(key,q);
  // 오래 안 쓴 모양은 치운다
@@ -2082,29 +2085,32 @@ function forgeUp(dt){const f=FG;f.t+=dt;f.l.intensity=40+Math.sin(f.t*13)*6+Math
 
 /* ───────── 무기 꾸미기 화면 (제작자만) ─────────
    무기와 강화 단계를 고르고, 몸통, 날, 무늬, 색을 조립한다. 여러 개를 꾸민 뒤 한꺼번에 게임에 넣는다 */
-let dzCan=()=>false,dzSend=async()=>{},dzT='v',dzQ=0,dzPic={},dzBusy=false;
+let dzCan=()=>false,dzSend=async()=>{},dzT='v',dzQ=0,dzPic={},dzBusy=false,dzNo=false;
+// 아직 안 넣은 디자인은 기기에 적어 둔다
+const DZKEY='broom-hero-draft',dzKeep=()=>{try{localStorage.setItem(DZKEY,JSON.stringify(DSE.d))}catch{}},dzLoad=()=>{const r={};try{for(const[k,c]of Object.entries(JSON.parse(localStorage.getItem(DZKEY)||'{}'))){const[id,t]=k.split('/');if(DSP[id]&&/^\d{1,2}$/.test(t)&&t<=DSTOP&&(c===''||dsOk(id,c))&&c!=(LOOKS[id]?.[t]??''))r[id+'/'+t]=c}}catch{}return r};
 const DZN={katana:['손잡이','날'],spear:['손잡이','날'],dagger:['','날'],fist:['몸통','날'],shield:['칼','방패']},dzId=()=>DSE.id+'/'+DSE.t,dzL=()=>Math.min(DSE.t,MAX),dzNow=()=>dsOf(DSE.id,dzL()),dzLeft=()=>Object.keys(DSE.d).length;
 // 아직 안 꾸민 단계는 그 단계에 어울리는 조합에서 시작한다
 const dzBase=()=>{const d=DSP[DSE.id],t=DSE.t;return dzNow()||d[0][t%d[0].length]+d[1][t%d[1].length]+DA[t%12]+'001'};
 const dzParts=()=>{const d=DSP[DSE.id];return{v:d[0],f:d[2]?.includes(dzBase()[0])||d[1].length<2?'':d[1],t:DA}};
 const dzPrev=()=>{for(let t=DSE.t-1;t>=0;t--){const c=DSE.d[DSE.id+'/'+t]??LOOKS[DSE.id]?.[t];if(c)return c}return''};
-function design(){if(busy>0||FM!='w'||!dzCan())return;const id=MAIN(S.eq),t=Math.min(DSTOP,E.lv+E.ov);DSE={id,t,d:{}};dzPic={};dzT='v';$('forge').classList.add('dz');$('dz').hidden=false;$('fp').scrollTop=0;dzDraw();$('dzh').focus({preventScroll:true})}
-function dzEnd(){if(!DSE)return;DSE=null;dzQ++;dzPic={};delete $('dzx').dataset.q;$('dz').hidden=true;$('forge').classList.remove('dz');if(mode=='forge'){putWeapon();drawForge()}}
+function design(){if(busy>0||FM!='w'||!dzCan())return;const id=MAIN(S.eq),t=Math.min(DSTOP,E.lv+E.ov);dzNo=false;DSE={id,t,d:dzLoad()};dzPic={};dzT='v';$('forge').classList.add('dz');$('dz').hidden=false;$('fp').scrollTop=0;dzDraw();$('dzh').focus({preventScroll:true})}
+function dzEnd(){if(!DSE)return;DSE=null;dzQ++;dzPic={};$('dz').hidden=true;$('forge').classList.remove('dz');if(mode=='forge'){putWeapon();drawForge()}}
 // 게임에 이미 있는 모습과 같아지면 바꾼 목록에서 뺀다
-function dzSet(c){if(!DSE||dzBusy)return;if(c==(LOOKS[DSE.id]?.[DSE.t]??''))delete DSE.d[dzId()];else DSE.d[dzId()]=c;dzDraw()}
+function dzSet(c){if(!DSE||dzBusy)return;if(c==(LOOKS[DSE.id]?.[DSE.t]??''))delete DSE.d[dzId()];else DSE.d[dzId()]=c;dzKeep();dzDraw()}
 function dzMove(w,t){if(dzBusy)return;const K=Object.keys(DSP);DSE.id=K[(K.indexOf(DSE.id)+w+K.length)%K.length];DSE.t=clamp(DSE.t+t,0,DSTOP);if(w)dzT='v';$('dzg').scrollTop=0;dzPic={};dzDraw()}
 const dzPut=(i,x)=>{const c=[...dzBase()];c[i]=x;return c.join('')};
 function dzDraw(){putWeapon();const P0=dzParts(),now=dzNow(),c=dzBase(),g=$('dzg'),q=++dzQ,l=dzL(),n=dzLeft(),N=DZN[DSE.id]||['몸통','장식'];if(dzT!='c'&&P0[dzT].length<2)dzT=P0.f.length>1?'f':'t';
  $('dzh').textContent=DSE.id=='broom'?'빗자루':item(DSE.id).n;$('dzn').textContent=`+${DSE.t} ${DSE.t>MAX?evoOf(DSE.t-MAX).nm:cwBase(DSE.id,l,'vib').n}`;$('dzm').disabled=!DSE.t;$('dzp').disabled=DSE.t>=DSTOP;
- [...$('dzt').children].forEach((b,i)=>{const k=b.dataset.t;if(i<2)b.textContent=N[i];b.hidden=k!='c'&&P0[k].length<2;b.setAttribute('aria-pressed',k==dzT)});$('dzo').disabled=!now;$('dzl').disabled=!dzPrev();$('dzs').disabled=!n||dzBusy;$('dzs').textContent=dzBusy?'넣는 중…':n?`게임에 넣기 (${n}개)`:'게임에 넣기';if(!n||dzBusy){delete $('dzx').dataset.q}$('dzx').textContent=$('dzx').dataset.q?'버리고 나가기':'나가기';
+ [...$('dzt').children].forEach((b,i)=>{const k=b.dataset.t;if(i<2)b.textContent=N[i];b.hidden=k!='c'&&P0[k].length<2;b.setAttribute('aria-pressed',k==dzT)});$('dzo').disabled=!now;$('dzl').disabled=!dzPrev();$('dzs').disabled=!n||dzBusy;$('dzs').textContent=dzBusy?'넣는 중…':n&&dzNo?`디자인 복사 (${n}개)`:n?`게임에 넣기 (${n}개)`:'게임에 넣기';
  const y=g.dataset.t==dzT?g.scrollTop:0;g.dataset.t=dzT;g.className=dzT=='c'?'c':'';const E0=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  if(dzT=='c'){g.replaceChildren(...[['몸',DCM,3],['장식',DCK,4],['빛',DCG,5]].map(([n,L,i])=>{const r=E0('div','cr');r.setAttribute('role','group');r.setAttribute('aria-label',n+' 색');r.append(E0('b','',n),...L.map(([nm,h],j)=>{const b=E0('button'),x=j.toString(36);b.style.setProperty('--c','#'+h.toString(16).padStart(6,'0'));b.setAttribute('aria-label',nm);b.title=nm;b.setAttribute('aria-pressed',!!now&&c[i]==x);b.onclick=()=>{audio();dzSet(dzPut(i,x))};return b}));return r}));return}
  const i='vft'.indexOf(dzT),todo=[];g.replaceChildren(...[...P0[dzT]].map((x,j)=>{const b=E0('button'),k=dzPut(i,x),m=E0('img');m.alt='';if(dzPic[k])m.src=dzPic[k];else todo.push([m,k]);b.append(m,E0('small','',dzT=='t'?DTH[j]:N[i]+' '+(j+1)));b.setAttribute('aria-pressed',!!now&&c[i]==x);b.onclick=()=>{audio();dzSet(k)};return b}));g.scrollTop=y;
  // 그림은 하나씩 그려서 화면이 멈추지 않게 한다
  const next=()=>{if(q!=dzQ||!DSE||!todo.length)return;const[m,k]=todo.shift(),id=dzId(),has=id in DSE.d,was=DSE.d[id];DSE.d[id]=k;try{m.src=dzPic[k]=snap(DSE.id,l,'vib')}finally{if(has)DSE.d[id]=was;else delete DSE.d[id]}setTimeout(next,8)};setTimeout(next,8)}
 function dzRandom(){const d=DSP[DSE.id],r=s=>s[Math.random()*s.length|0],n=k=>(Math.random()*k|0).toString(36);let c;do c=r(d[0])+r(d[1])+r(DA)+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());dzSet(c)}
-async function dzSave(){if(dzBusy||!DSE)return;const q=DSE,d={...q.d};dzBusy=true;dzDraw();let t='모두의 게임에 들어갔어요!';try{await dzSend(d);for(const k in d){const[id,s]=k.split('/');(LOOKS[id]??={})[s]=d[k];if(!d[k])delete LOOKS[id][s];if(q.d[k]===d[k])delete q.d[k]}sfx.up()}catch(e){t=/PERMISSION/i.test(e?.code||e?.message||'')?'아직 넣을 수 없어요. 서버 규칙을 먼저 게시해 주세요':'못 넣었어요. 인터넷을 확인하고 다시 눌러 주세요';sfx.fail()}dzBusy=false;toast(t,3500);if(DSE)dzDraw()}
-$('dsb').onclick=()=>{audio();design()};$('dzx').onclick=()=>{if(dzBusy)return;if(dzLeft()&&!$('dzx').dataset.q){$('dzx').dataset.q=1;dzDraw();return}dzEnd()};$('dzs').onclick=()=>{audio();dzSave()};$('dzr').onclick=()=>{audio();dzRandom()};$('dzo').onclick=()=>{audio();dzSet('')};$('dzl').onclick=()=>{audio();dzSet(dzPrev())};
+async function dzCopy(){const t='무기 디자인: '+Object.entries(DSE.d).map(([k,c])=>k+'='+(c||'원래대로')).join(' ');try{await navigator.clipboard.writeText(t);toast('복사했어요! Claude 대화에 붙여넣어 주세요',5000)}catch{prompt('길게 눌러 복사하세요',t)}}
+async function dzSave(){if(dzBusy||!DSE)return;if(dzNo)return dzCopy();const q=DSE,d={...q.d};dzBusy=true;dzDraw();let t='모두의 게임에 들어갔어요!';try{await dzSend(d);for(const k in d){const[id,s]=k.split('/');(LOOKS[id]??={})[s]=d[k];if(!d[k])delete LOOKS[id][s];if(q.d[k]===d[k])delete q.d[k]}if(DSE==q)dzKeep();sfx.up()}catch(e){dzNo=/PERMISSION/i.test(e?.code||e?.message||'');t=dzNo?'디자인을 복사해서 Claude에게 보내 주세요. 대신 넣어 줘요!':'못 넣었어요. 인터넷을 확인하고 다시 눌러 주세요';sfx.fail()}dzBusy=false;toast(t,3500);if(DSE)dzDraw()}
+$('dsb').onclick=()=>{audio();design()};$('dzx').onclick=()=>{if(!dzBusy)dzEnd()};$('dzs').onclick=()=>{audio();dzSave()};$('dzr').onclick=()=>{audio();dzRandom()};$('dzo').onclick=()=>{audio();dzSet('')};$('dzl').onclick=()=>{audio();dzSet(dzPrev())};
 $('dza').onclick=()=>dzMove(-1,0);$('dzb').onclick=()=>dzMove(1,0);$('dzm').onclick=()=>dzMove(0,-1);$('dzp').onclick=()=>dzMove(0,1);
 $('dzt').onclick=e=>{const b=e.target.closest('button');if(b){audio();dzT=b.dataset.t;dzDraw()}};
 /* ───────── 무기 빛: 강화할수록 화려해진다 ─────────
@@ -2543,7 +2549,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='245bc234f0';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='43f71dd0ca';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3335,12 +3341,12 @@ function landDuelStart(){document.head.append(Object.assign(document.createEleme
 /* ───────── 제작자가 꾸민 무기 모습 나누기 (웹사이트용) ─────────
    broomwar/looks/무기/단계 = 여섯 글자. 누구나 읽고, 제작자 계정만 고친다(서버 규칙이 지킨다) */
 const MAKER='c21bedefd5b849bbb992cfe3',LOOKKEY='broom-hero-looks';
-function looksStart(){const put=o=>{LOOKS=looksFix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
+function looksStart(){const put=o=>{LOOKS=looksMix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
  // 지난번에 받은 모습으로 먼저 시작한다
  try{put(JSON.parse(localStorage.getItem(LOOKKEY)||'{}'))}catch{}
  dzCan=()=>!!ACC&&rankMe?.id==MAKER;
  dzSend=async d=>{const m=rankMe;if(m?.id!=MAKER)throw 0;await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x:Date.now()},...Object.fromEntries(Object.entries(d).map(([k,c])=>['looks/'+k,c||null]))}))};
- let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(LOOKS))}catch{}},()=>{})}
+ let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(looksFix(v)))}catch{}},()=>{})}
   if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
