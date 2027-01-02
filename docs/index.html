@@ -1482,7 +1482,7 @@ const ASET=[
   if(l==6){both(s=>b.push([ring(.17,.025,24),k,s*.22,.98,-.4],[ring(.05,.022,12),k,s*.22,.98,-.4],...[0,1,2].map(i=>[box(.31,.02,.02),k,s*.22,.98,-.4,0,0,i*PI/3])));horns(b,3,CRM,.95)}
   if(l==7){both(s=>{for(let i=0;i<2;i++)b.push([bend(u=>.06*(1-u*.8),u=>.14*u*u,8,.03,.42-i*.1),i?c:k,s*.36,1.52-i*.08,-.05,-.55,s<0?PI:0,-.55-i*.35])});bt(0,.88,.35,.7)}
   if(l==8){bt(0,1.84,.2,.75);both(s=>bt(s*.5,1.2,0,.5,-s*.6))}
-  if(l==9){horn(CRM,1.08);both(s=>b.push([ball(.085,10),CRM,s*.2,.58,.31],[ball(.02,6),INKC,s*.17,.59,.385],[ball(.02,6),INKC,s*.23,.59,.385]));bt(0,.9,.36,.5)}
+  if(l==9){horn(CRM,1.08);b.push([cyl(.36,.365,.12,28),d,0,.565],[cyl(.12,.12,.05,8),k,0,.565,.355,PI/2]);bt(0,.565,.39,.28);bt(0,.9,.36,.5)}
   if(l==10){b.push([pl([[-.2,0],[-.16,.2],[-.08,.08],[0,.32],[.08,.08],[.16,.2],[.2,0],[0,-.07]],.025),k,0,1.7,.34,-.2]);bt(0,1.74,.385,.28);b.push([cyl(.36,.365,.12,28),k,0,.565],[cyl(.11,.11,.05,8),S1,0,.565,.355,PI/2]);bt(0,.565,.39,.25);bt(0,.9,.37,.62);both(s=>bt(s*.44,1.2,-.02,.55,-s*.5));horn(CRM,1.05)}}},
 {id:'odin',n0:'오딘 갑옷',price:3000,d:'까마귀 두 마리가 날아가 적을 쪼고, 하늘에서 거대한 룬 창이 떨어진다.',
  n:['떠돌이 옷','까마귀 깃옷','늑대 가죽 갑옷','룬 새김 갑옷','은빛 창지기 갑옷','발할라 기사 갑옷','두 까마귀 갑옷','폭풍 사냥꾼 갑옷','세계수 갑옷','왕좌의 갑옷','오딘의 갑옷'],
@@ -2597,8 +2597,10 @@ function dzDraw(){putWeapon();const ar=dzAr(),Q=dzTabs(),now=dzNow(),c=dzBase(),
  // 그림은 하나씩 그려서 화면이 멈추지 않게 한다
  const next=()=>{if(q!=dzQ||!DSE||!todo.length)return;const[m,k]=todo.shift(),id=dzId(),has=id in DSE.d,was=DSE.d[id];DSE.d[id]=k;try{m.src=dzPic[k]=snap(dzSid(),l,'vib')}finally{if(has)DSE.d[id]=was;else delete DSE.d[id]}setTimeout(next,8)};setTimeout(next,8)}
 function dzRandom(){if(dzAr()){const n=k=>(Math.random()*k|0).toString(36);let c;do c=DAP.map(([,s],i)=>i==6&&dzA()=='base'?'b':i==6?dzBase()[6]:n(s.length)).join('')+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());return dzSet(c)}const d=DSP[DSE.id],r=s=>s[Math.random()*s.length|0],n=k=>(Math.random()*k|0).toString(36);let c;do c=r(d[0])+r(d[1])+r(DA)+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());dzSet(c)}
-async function dzCopy(){const t='디자인: '+Object.entries(DSE.d).map(([k,c])=>k+'='+(c||'원래대로')).join(' ');try{await navigator.clipboard.writeText(t);toast('복사했어요! Claude 대화에 붙여넣어 주세요',5000)}catch{prompt('길게 눌러 복사하세요',t)}}
-async function dzSave(){if(dzBusy||!DSE)return;if(dzNo)return dzCopy();const q=DSE,d={...q.d};dzBusy=true;dzDraw();let t='모두의 게임에 들어갔어요!';try{await dzSend(d);for(const k in d){const[id,s]=k.split('/');(LOOKS[id]??={})[s]=d[k];if(!d[k])delete LOOKS[id][s];if(q.d[k]===d[k])delete q.d[k]}if(DSE==q)dzKeep();sfx.up()}catch(e){dzNo=/PERMISSION/i.test(e?.code||e?.message||'');t=dzNo?'디자인을 복사해서 Claude에게 보내 주세요. 대신 넣어 줘요!':'못 넣었어요. 인터넷을 확인하고 다시 눌러 주세요';sfx.fail()}dzBusy=false;toast(t,3500);if(DSE)dzDraw()}
+const dzText=()=>'디자인: '+Object.entries(DSE.d).map(([k,c])=>k+'='+(c||'원래대로')).join(' '),dzDone='복사했어요! Claude 대화에 붙여넣어 주세요';
+async function dzCopy(){const t=dzText();try{await navigator.clipboard.writeText(t);toast(dzDone,5000)}catch{prompt('길게 눌러 복사하세요',t)}}
+// 아이폰은 누른 그 순간에만 복사할 수 있어서, 보내기 전에 먼저 복사해 둔다. 서버가 안 받아도 한 번만 누르면 된다
+async function dzSave(){if(dzBusy||!DSE)return;if(dzNo)return dzCopy();const q=DSE,d={...q.d};let cp=null;try{cp=navigator.clipboard.writeText(dzText()).then(()=>true,()=>false)}catch{}dzBusy=true;dzDraw();let t='모두의 게임에 들어갔어요!';try{await dzSend(d);for(const k in d){const[id,s]=k.split('/');(LOOKS[id]??={})[s]=d[k];if(!d[k])delete LOOKS[id][s];if(q.d[k]===d[k])delete q.d[k]}if(DSE==q)dzKeep();sfx.up()}catch(e){dzNo=/PERMISSION/i.test(e?.code||e?.message||'');t=dzNo?await cp?dzDone:'디자인 복사를 한 번 더 눌러 주세요':'못 넣었어요. 인터넷을 확인하고 다시 눌러 주세요';sfx.fail()}dzBusy=false;toast(t,3500);if(DSE)dzDraw()}
 $('dsb').onclick=()=>{audio();design()};$('dzx').onclick=()=>{if(!dzBusy)dzEnd()};$('dzs').onclick=()=>{audio();dzSave()};$('dzr').onclick=()=>{audio();dzRandom()};$('dzo').onclick=()=>{audio();dzSet('')};$('dzl').onclick=()=>{audio();dzSet(dzPrev())};
 $('dza').onclick=()=>dzMove(-1,0);$('dzb').onclick=()=>dzMove(1,0);$('dzm').onclick=()=>dzMove(0,-1);$('dzp').onclick=()=>dzMove(0,1);
 $('dzt').onclick=e=>{const b=e.target.closest('button');if(b){audio();dzT=b.dataset.t;dzDraw()}};
@@ -3042,7 +3044,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='cd64cdb224';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='dc3da5e96b';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
