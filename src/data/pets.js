@@ -5,4 +5,4 @@ const PETS=[{id:'dog',n:['웰시코기','무쇠 갑옷 코기','은빛 기사 �
 {id:'fairy',n:['반딧불이','빛 요정','숲 요정','요정 여왕'],c:0x8affc0,price:3000,d:'내 체력을 계속 채워 준다.'},
 {id:'fox',n:['아기 여우','세 꼬리 여우','여섯 꼬리 여우','구미호'],c:0xff8a3a,price:6000,d:'여우불을 던져 악당을 태운다.'},
 {id:'dragon',n:['아기 용','꼬마 용','푸른 용','용왕'],c:0x4ab06a,price:15000,d:'불을 뿜어 모여 있는 악당을 한꺼번에 태운다.'}],PTP=['','튼튼한 ','날쌘 '];
-const petOf=id=>PETS.find(p=>p.id===id),petLv=id=>S.pets[id]?.lv??0,petName=(id,l)=>l>11?evoName(petOf(id).n[3],l-11):PTP[l%3]+petOf(id).n[l/3|0],petAtk=l=>.4+.06*l+Math.max(0,l-11)*.06,lvCost=l=>cost(Math.min(l,11),Math.max(0,l-11));
+const petOf=id=>PETS.find(p=>p.id===id),petLv=id=>S.pets[id]?.lv??0,petName=(id,l)=>l>11?evoName(petOf(id).n[3],l-11):PTP[l%3]+petOf(id).n[l/3|0],petAtk=l=>.4+.06*l+Math.max(0,l-11)*.06;
