@@ -72,7 +72,7 @@
       "land": {
         ".read": true,
         "$p": {
-          ".write": "$p.matches(/^p[0-9]{1,2}$/) && (newData.exists() ? (!data.exists() || newData.child('w').val() > data.child('w').val() || now - data.child('t').val() > 604800000) : newData.parent().parent().child('rankkeys').child(data.child('id').val()).child('x').val() > root.child('broomwar/rankkeys').child(data.child('id').val()).child('x').val())",
+          ".write": "$p.matches(/^p[0-9]{1,2}$/) && (newData.exists() ? (!data.exists() || newData.child('w').val() > data.child('w').val() - (now - data.child('t').val() - (now - data.child('t').val()) % 86400000) / 86400000 || now - data.child('t').val() > 604800000) : newData.parent().parent().child('rankkeys').child(data.child('id').val()).child('x').val() > root.child('broomwar/rankkeys').child(data.child('id').val()).child('x').val())",
           ".validate": "newData.hasChildren(['n','w','id','x','g','t']) && newData.parent().parent().child('rankkeys').child(newData.child('id').val()).child('x').val() === newData.child('x').val() && root.child('broomwar/rankkeys').child(newData.child('id').val()).child('x').val() !== newData.child('x').val()",
           "n": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
@@ -96,6 +96,9 @@
             ".validate": false
           }
         }
+      },
+      "landday": {
+        ".read": true
       },
       "guard": {
         ".read": true,
