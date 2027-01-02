@@ -6,6 +6,8 @@
 const LDWAIT=180e3,LDSEE=6e3;let LDU=null,ldCall=null,ldRef=null,ldSeen=0,ldQuiet=0,ldOff=0;const ldSkip=new Map;
 async function ldWrite(o){const m=rankMe;if(!m)throw 0;for(let i=0;;i++)try{const x=Date.now();await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x},...o(x)}));return}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,120))}}
 const ldTell=c=>{const q=LDU;return ldWrite(x=>({['call/'+q.oid]:{p:q.p.id,n:mild(rankName()),b:rankMe.id,c,x,t:firebase.database.ServerValue.TIMESTAMP}}))};
+// 레벨별 땅이 생기기 전에 센 용사가 낮은 땅에 꽂은 깃발은 진짜 대결 없이 깃발 용사와만 싸운다 (싸움 도중 오른 레벨은 봐준다)
+const ldBig=(p,o)=>{const m=landLv(p).m,h=landSee(o.g).hl;return m<LVMAX&&(!h||h>m+3)};
 /* 도전하는 쪽 */
 async function ldAsk(p,n){const was=LAND[p.id],q=LDU={host:1,p,n,was,oid:was.id,t0:performance.now(),st:'ask'};$('land').hidden=true;ldDraw();
  try{await rankFind();const c=pick(6,ABC);if(!await NET.link.enter(c)||LDU!=q)throw 0;q.code=c;NET.md='duel';q.do=[DO.f,DO.b];DO.f=0;DO.b=3;NET.pt=me();NET.note='';tell({pt:NET.pt,w:sel,md:mdOut(),s:null});await ldTell(c);
@@ -39,7 +41,7 @@ function ldFight(){const q=LDU;q.st='go';q.ref?.off();$('ldu').hidden=true;S.lok
 function landDuelStart(){document.head.append(Object.assign(document.createElement('style'),{textContent:"#ldu,#ldi{z-index:7;text-align:center}#lduc,#ldic{font:400 40px/1.1 'Bagel Fat One','Malgun Gothic',sans-serif;color:var(--gold)}#lduc:empty{display:none}#ldu p,#ldi p{font-size:17px;line-height:1.45}"}));
  $('land').insertAdjacentHTML('afterend','<section id="ldu" class="screen pop" role="dialog" aria-label="땅 주인 기다리기" hidden><div><h2 id="lduh"></h2><p id="ldut" role="status"></p><b id="lduc"></b><p id="ldup">강화한 무기 그대로 3판 2승! 주인은 깃발을 꽂을 때의 힘으로 싸워요.</p><button id="ldux" class="s">그만두기</button></div></section><section id="ldi" class="screen pop" role="dialog" aria-label="내 땅에 온 도전" hidden><div><h2>도전이다!</h2><p id="ldit"></p><b id="ldic"></b><p id="ldig"></p><p>깃발을 꽂을 때의 레벨과 무기로 싸워요. 3판 2승, 지면 땅을 뺏겨요.</p><button id="ldi1">직접 막기</button><button id="ldi2" class="s">깃발 용사에게 맡기기</button></div></section>');
  $('ldux').onclick=()=>{ldClose();landOpen()};$('ldi1').onclick=ldGuard;$('ldi2').onclick=ldLeave;
- const g0=$('ldgo').onclick;$('ldgo').onclick=()=>{const o=landP&&LAND?.[landP.id],t=o&&ldSkip.get(o.id),now=performance.now();if(!ACC||!o||landMine(o)||landOld(o)||NET.pt||LDU||!NET.link?.ok()||ldOff&&now-ldOff<6e5||t&&now-t<6e5){g0();return}audio();ldAsk(landP,landN)};
+ const g0=$('ldgo').onclick;$('ldgo').onclick=()=>{const o=landP&&LAND?.[landP.id],t=o&&ldSkip.get(o.id),now=performance.now();if(!ACC||!o||landOver(landP)||landMine(o)||ldBig(landP,o)||landOld(o)||NET.pt||LDU||!NET.link?.ok()||ldOff&&now-ldOff<6e5||t&&now-t<6e5){g0();return}audio();ldAsk(landP,landN)};
  const sw=startWar;startWar=(n,m='',map='field')=>{if(LDU&&!LDU.host&&m=='duel'&&LAND?.[LDU.p.id])ldWear(LAND[LDU.p.id].g);else ldStrip();sw(n,m,map);if(LDU&&m=='duel'){B.ldu=LDU;if(LDU.host)B.land={p:LDU.p,n:LDU.n,was:LDU.was}}};
  // 상대가 맵을 다 불러올 때까지 기다렸다가 첫 판을 시작한다
  const dh=duelHost;duelHost=dt=>{const q=B.ldu;if(q&&!q.met){if(Object.keys(NET.rem).length){q.met=1;if(B.t>1)newRound(1)}else if(B.t<40){B.go=1;say('땅 주인을 기다려요…',.5);return}}dh(dt)};
