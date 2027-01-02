@@ -6,7 +6,7 @@ const tiny=n=>n>=1e4&&n<1e8?(n<1e5?Math.floor(n/1e3)/10:fmt(Math.floor(n/1e4)))+
 function num(u,v,c,big){const own=u.hero?c=='#8affa8'?'heal':'me':u.boss||u.rem?u:null,on=NUM.filter(k=>k.t>0),d=k=>Math.hypot(k.x-u.x,k.z-u.z),kd=u.kind||'';let k;
  if(own)k=on.find(k=>k.own==own&&k.a<NUMLIFE);else{const L=on.filter(k=>!k.own).sort((a,b)=>d(a)-d(b)),f=L.filter(k=>k.a<NUMLIFE);k=f.find(k=>k.kd==kd&&d(k)<NUMR);if(!k&&L.length>=NUMTOP)k=f.find(k=>k.kd==kd)||f[0]||L[0]}
  if(k&&k.a<NUMLIFE){k.v+=v;if(!own){k.x=lerp(k.x,u.x,.12);k.z=lerp(k.z,u.z,.12)}}else{k=k||NUM.reduce((a,b)=>b.t<a.t?b:a);Object.assign(k,{own,kd,v,a:0,big:false,x:u.x,z:u.z})}
- impact(u,c,big);k.y=(u.hero?2.1:2.3)*u.sc+(u.rd||0);k.t=.8;k.pop=1;k.big=k.big||!!big;k.c=c;k.new=true}
+ impact(u,c,big);k.y=(u.hero?2.1:2.3)*u.sc+(u.rd||0)+(u.flr||0);k.t=.8;k.pop=1;k.big=k.big||!!big;k.c=c;k.new=true}
 // 글자는 화면마다 한 번만 바꾼다
 function numUp(k,dt,put){k.t-=dt;k.a+=dt;k.pop=Math.max(0,k.pop-dt*8);if(k.t<.4)k.y+=dt*1.6;if(k.new){k.new=false;const s=(k.own=='me'?'-':'+')+tiny(Math.max(1,k.v));if(k.e.textContent!=s)k.e.textContent=s;k.e.style.color=k.c;k.e.style.fontSize=(k.big?24:19)+'px'}
  _v.set(k.x,k.y,k.z).project(cam);const px=(_v.x+1)/2*W,w=k.e.textContent.length*(k.big?7.5:6);let py=(1-_v.y)/2*H;

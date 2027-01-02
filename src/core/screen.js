@@ -13,5 +13,5 @@ class Bits{constructor(sc,g,n,m){this.m=new T.InstancedMesh(g,m||new T.MeshBasic
  add(x,y,z,vx,vy,vz,c,t=.6,s=1,gr=14,keep=false){const i=this.i=(this.i+1)%this.a.length;this.a[i]={x,y,z,vx,vy,vz,t,T:t,s,gr,keep,r:rnd(6),q:rnd(9,3)};this.m.setColorAt(i,_c.set(c));this.m.instanceColor.needsUpdate=true}
  burst(x,y,z,c,n=8,v=5,s=1,t=.5){for(let i=0;i<n;i++){const a=rnd(PI*2),k=rnd(v,v*.3);this.add(x,y,z,Math.cos(a)*k,rnd(v),Math.sin(a)*k,c,rnd(t,t*.5),s)}}
  up(dt){this.a.forEach((p,i)=>{let s=0;if(p.t>0){if(!p.keep)p.t-=dt;p.vy-=p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.06&&p.vy<0){p.y=.06;p.vy*=-.35;p.vx*=.5;p.vz*=.5;if(Math.abs(p.vy)<.6){p.vy=0;p.q*=.5}}p.r+=p.q*dt;s=p.keep?p.s:p.s*Math.min(1,p.t/p.T*2)}
-  this.m.setMatrixAt(i,_m.compose(_v.set(p.x||0,p.y||0,p.z||0),_q.setFromEuler(_e.set(p.r||0,p.keep?0:(p.r||0)*.7,0)),_s.setScalar(s)))});this.m.instanceMatrix.needsUpdate=true}}
+  this.m.setMatrixAt(i,_m.compose(_v.set(p.x||0,(p.y||0)+(s&&this.gy?this.gy(p.x,p.z):0),p.z||0),_q.setFromEuler(_e.set(p.r||0,p.keep?0:(p.r||0)*.7,0)),_s.setScalar(s)))});this.m.instanceMatrix.needsUpdate=true}}
 
