@@ -14,4 +14,4 @@ function battle(dt){B.t+=dt;netTick(dt);if(B.trip){tripUp(dt);return}if(B.stop>0
  B.slashes=B.slashes.filter(s=>{s.t-=dt;s.m.material.opacity=s.o*Math.max(0,s.t/s.T);if(s.spin)s.m.rotation.y+=s.spin*dt;if(s.grow)s.m.scale.setScalar(Math.max(.1,s.grow*(1-s.t/s.T)));if(s.v){s.m.position.x+=Math.sin(s.face)*s.v*dt;s.m.position.z+=Math.cos(s.face)*s.v*dt;for(const u of[...B.units])if(u.team&&!u.dead&&!s.hit.includes(u)&&Math.hypot(u.x-s.m.position.x,u.z-s.m.position.z)<1.7+u.r){s.hit.push(u);hurt(u,cw().atk*.5,0,0,'#ffb3c8')}}if(s.t<=0){B.sc.remove(s.m);s.m.material.dispose();return false}return true});
  B.rings=B.rings.filter(r=>{r.t-=dt;r.mv?.(r.t);r.m.scale.setScalar(r.s*clamp(1.1-r.t,.3,1));r.m.material.opacity=.35+.25*Math.sin(r.t*30);if(r.t<=0){B.sc.remove(r.m);r.m.material.dispose();if(r.fn&&!B.end)r.fn();return false}return true});
  for(const u of B.units)if(!u.pup&&!u.rem&&!u.dead&&(u.x!=u.gx||u.z!=u.gz)){keep(u);u.f.g.position.x=u.x;u.f.g.position.z=u.z}
- B.bits.up(dt)}
+ impactUp(dt);B.bits.up(dt)}

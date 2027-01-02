@@ -38,7 +38,7 @@
  "maps/castle.js",
  "maps/world.js", "maps/planets.js", "maps/space.js",
  "battle/units.js", "battle/throws.js",
- "battle/damage.js",
+ "battle/damage.js", "battle/impact.js",
  "battle/powers.js",
  "battle/weapons.js",
  "battle/hammer.js", "battle/armor-powers.js",
