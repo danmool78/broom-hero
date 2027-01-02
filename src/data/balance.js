@@ -7,11 +7,12 @@ const OVC=.6,PETC=.4,OVA=1.35;                                // +11을 넘은 �
 // 용사 레벨보다 GAPOK 넘게 높은 장비와 펫은 강화가 잘 안 된다. 한 단계 더 높을 때마다 확률이 0.85배, 아무리 낮아도 0.2배
 const GAPOK=3,lvGap=n=>Math.max(0,n-heroLv()-GAPOK),gapF=n=>Math.max(.2,.85**lvGap(n));
 const upOdds=(top,l,pity,o=0)=>Math.min(1,((l>=top?OVC:CHANCE[l])+pity*.1)*gapF(l+o)),petOdds=o=>Math.min(1,((CHANCE[o.lv]??PETC)+o.pity*.1)*gapF(o.lv));
-const pityUp=n=>Math.max(1,Math.round(gapF(n)*10));
+// 실패한 뒤의 확률이 지금보다 몇 % 오르는지. 한 단계 내려가는 것까지 셈한다
+const pityUp=(next,ch)=>Math.max(1,Math.round(next*100)-Math.round(ch*100));
 function gapNote(n){const g=lvGap(n),e=$('gapn');e.hidden=!g;if(g)e.textContent=`레벨보다 높아 확률↓ · Lv.${n-GAPOK}부터 원래대로`}
 // 무한 강화는 실패하면 한 단계 내려간다. +15, +20처럼 5칸마다 있는 안전한 곳과, 무한 강화를 시작한 곳 아래로는 내려가지 않는다
 const canFall=(top,l,o)=>l>=top&&o>0&&(top+o)%5!=0;
 function upFail(a,top){const d=canFall(top,a.lv,a.ov||0);a.pity++;if(d)a.ov--;return d}
 // +20으로, +21로
 const toLv=n=>`+${n}${[0,3,6].includes(n%10)?'으로':'로'}`;
-function riskNote(top,l,o,ch){const e=$('risk'),f=canFall(top,l,o)&&ch<1,n=top+o,p=' (다음 확률 +'+pityUp(l+o)+'%)';gapNote(l+o);e.hidden=false;e.className=f?'down':'safe';e.textContent=ch>=1?'이번에는 꼭 성공해요!':f?`실패하면 ${toLv(n-1)} 내려가요${p}`:l>=top&&n%5==0?`안전한 곳! 안 내려가요${p}`:`실패해도 안 내려가요${p}`}
+function riskNote(top,l,o,ch,pity){const e=$('risk'),f=canFall(top,l,o)&&ch<1,n=top+o,p=' (다음 확률 +'+pityUp(upOdds(top,l,pity+1,f?o-1:o),ch)+'%)';gapNote(l+o);e.hidden=false;e.className=f?'down':'safe';e.textContent=ch>=1?'이번에는 꼭 성공해요!':f?`실패하면 ${toLv(n-1)} 내려가요${p}`:l>=top&&n%5==0?`안전한 곳! 안 내려가요${p}`:`실패해도 안 내려가요${p}`}
