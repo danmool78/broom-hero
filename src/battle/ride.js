@@ -1,9 +1,9 @@
 /* ───────── 말 타기 ─────────
    말은 펫과 따로다. S.ride 면 전쟁에서 타고 다니고, 펫도 함께 온다. 강화할수록 끝없이 빨라지지만 조금씩 덜 늘어난다. 공정한 대결에서는 타지 않는다.
    B.hs: 없음 타고 있음, 1 내려서 걷는 중, 2 말을 부르는 중. g.mt 는 올라타는 동안 0→1 */
-const horseUp=l=>.3+.06*Math.min(l,11)+1.1*Math.max(0,l-11)/(Math.max(0,l-11)+30),RIDEH=.74;
+const horseUp=l=>.25+.04*Math.min(l,11)+.5*Math.max(0,l-11)/(Math.max(0,l-11)+30),RIDEH=.74;
 const horseOn=()=>!!(S.ride&&S.pets.horse);
-const canRide=()=>!!B?.horse&&B.mode!='duel'&&!fair(),riding=()=>canRide()&&!P.dead&&!B.hs,rideRun=sp=>riding()?Math.min(21,sp*(1+horseUp(B.horse.lv))):sp;
+const canRide=()=>!!B?.horse&&B.mode!='duel'&&!fair(),riding=()=>canRide()&&!P.dead&&!B.hs,/* 너무 빠르면 조종하기 힘들다: 13을 넘는 빠르기는 조금만 더해진다 */rideRun=sp=>{if(!riding())return sp;const v=sp*(1+horseUp(B.horse.lv));return v>13?Math.min(17,13+(v-13)*.4):v};
 // 타기, 내리기 단추
 function rideKey(){if(!canRide()||P.dead||B.end||B.trip||paused)return;const g=B.horse;if(B.hs==2){B.hs=1;return}if(B.hs){B.hs=2;tone(1500,.12,'sine',.1,2300);setTimeout(()=>tone(2200,.16,'sine',.1,1500),110);return}
  // 말 옆으로 뛰어내린다
