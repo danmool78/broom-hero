@@ -23,4 +23,3 @@ function weapon(l,pw=pOf('broom')){let q;if(l==MAX){curP=pw;q=shopGeo['broom11'+
 function emblem(l,q,Q,x,y,z,a=1){const{m,k,g}=pal(l),r=.15*a;shiny(k,g);
  if(l<3)q.push([cyl(r*.8,r*.8,.05,[4,10,6][l]),k,x,y,z,PI/2],[cyl(r*.45,r*.45,.07,[4,10,6][l]),l?m:DARK,x,y,z,PI/2]);
  else medal(q,x,y,z,r,g||[0xb0643a,0xaebccb,0x3f7fc8,0xc8323f][l-3],{k:l==10||l==4?k:l>5&&l<10?k:k,n:[18,4,8,20,6,4,20,24,6][l-3],pts:[0,4,0,0,0,4,0,8,6][l-3]})}
-const sidesOf=f=>[-1,1].forEach(f);

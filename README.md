@@ -31,6 +31,9 @@
 - 저장 이름 `broom-hero-v1` 을 바꾸면 사람들의 무기가 사라진다.
 - `firebase/rules-broomwar.json` 은 Realtime Database 규칙이다. 만들기만 해서는 올라가지 않는다.
 - `main` 에 올리면 `docs/index.html` 이 게임 주소에 나온다. 올리기 전에 꼭 `python3 build.py` 를 한다.
+- `src/net/land.js` 는 땅따먹기다. 깃발은 `broomwar/land` 에 있고, 땅 번호는 `src/maps/real.js` 의 `PLACES` 차례와 같다. 새 땅은 꼭 맨 뒤에 더한다. 막아낸 횟수는 `broomwar/guard` 에 있고, 진 사람의 기기가 하나씩 올린다.
+- 무기 모양은 +3까지 `models/shop-weapons.js`, 그 위는 `models/forms.js` 가 만든다. 단계마다 윤곽이 달라야 하고, 다른 종류의 무기로 변하면 안 된다 (빗자루만 예외).
+- 행성과 아스가르드는 `maps/planets.js` 에 있다. 날아가는 차례는 `maps/space.js` 의 `PLS` 다.
+- 난이도 숫자는 `data/wars.js` 에 있다. `tough` 는 졸병이 얼마나 튼튼한지, `soft` 는 한 방이 얼마나 약해지는지다.
 
 글씨체: [Jua](https://fonts.google.com/specimen/Jua), [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One) (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).
-- `src/net/land.js` 는 땅따먹기다. 깃발은 `broomwar/land` 에 있고, 땅 번호는 `src/maps/real.js` 의 `PLACES` 차례와 같다. 새 땅은 꼭 맨 뒤에 더한다.
