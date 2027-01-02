@@ -4,7 +4,7 @@
   dist/web/public/index.html   Firebase Hosting 에 올리는 게임
   docs/index.html              같은 게임. GitHub Pages 가 이 파일을 보여 준다
   쓰는 법: python3 build.py"""
-import json,re,pathlib,subprocess,sys,tempfile,shutil
+import hashlib,json,re,pathlib,subprocess,sys,tempfile,shutil
 D=pathlib.Path(__file__).resolve().parent;S=D/'src';order=json.loads((D/'order.json').read_text())
 lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js','net/account.js','net/install.js','net/rank.js','maps/real.js','ui/place.js','maps/lords.js','net/land.js','web/sw.js'}
 if lost:sys.exit('order.json 에 없는 파일: '+', '.join(sorted(lost)))
@@ -43,6 +43,9 @@ def web():
     r('<button id="mm">방 만들기</button>','<button id="mm">방 만들기</button><div id="wj"><input id="wq" maxlength="6" placeholder="방 번호" aria-label="방 번호" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="wg" class="s">들어가기</button></div>')
     r('</style>','#party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}\n</style>')
     r("$('start').disabled=false;$('start').textContent=S.met?'이어서 하기':'게임 시작';$('reset').hidden=!S.met;","titleBtn();")
+    # 게임이 새 버전을 알아차리는 번호
+    v=hashlib.sha256(s.encode()).hexdigest()[:10];r('__VERSION__',v)
+    for d in('dist/web/public','docs'):(D/d/'v.json').write_text(json.dumps({'v':v}))
     put(D/'dist/web/public/index.html',s)
     put(D/'docs/index.html',s)
     # 앱 아이콘과 설치 정보
