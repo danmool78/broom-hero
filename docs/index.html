@@ -493,7 +493,7 @@ const LOOK0={
 mjol:{28:'458026',50:'452001',60:'458021'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
 /* ───────── 저장 ───────── */
-const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
+const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:'',mk:0});
 let S=fresh(),sel=1;
 // 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
 let onSave=()=>{};const save=()=>{S.gold=S.gold>=0?Math.min(GOLDMAX,S.gold):0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
@@ -2659,7 +2659,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='2944a47f3d';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='6d709767d6';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3228,7 +3228,9 @@ const landOld=o=>Date.now()-o.t>LANDT,landMine=o=>!!o&&!!ACC&&o.id==rankMe?.id,l
 const LANDLV=[{n:'새싹 땅',m:10},{n:'병사 땅',m:25},{n:'기사 땅',m:50},{n:'영웅 땅',m:100},{n:'왕의 땅',m:LVMAX}],LANDOF='4012043322311131000031013442243224';
 const landLv=p=>LANDLV[LANDOF[+p.id.slice(1)]??4],landOver=p=>heroLv()>landLv(p).m,landLvTxt=p=>{const t=landLv(p);return t.n+(t.m<LVMAX?` · Lv.${t.m}까지`:' · 누구나')};
 const josa=(w,a,b)=>(w.charCodeAt(w.length-1)-44032)%28?a:b,landLook=()=>[S.eq,E.lv,E.ov,E.p,S.aeq,aLv(),ovA(armId()),.../* 꽂을 때의 용사 레벨과 능력 점수 */(landFade?[heroLv(),S.sp.p,S.sp.h,S.sp.s]:[])].join(':'),landSee=g=>{const[eq,lv,ov,p,aeq,al,ao,hl,...sp]=String(g||'').split(':');return{eq,lv:+lv||0,ov:+ov||0,p,aeq,al:+al||0,ao:+ao||0,hl:clamp(hl|0,0,LVMAX),sp:sp.map(v=>clamp(v|0,0,LVMAX))}};
-async function landLoad(){if(!NET.link?.ok()||!FDB)throw 0;if(ACC)await rankFind();await fadeLook();const v=(await slow(FDB.ref('broomwar/land').get())).val()||{},o={};for(const p of PLACES){const a=v[p.id];if(a&&typeof a=='object')o[p.id]={n:BADNICK.test(a.n)?'용사':cleanNick(a.n)||'용사',w:clamp(a.w|0,1,999),id:String(a.id),x:+a.x||0,g:String(a.g||'').slice(0,80),t:+a.t||0}}LAND=o;landSeen=Date.now();landLost();await guardLoad()}
+async function landLoad(){if(!NET.link?.ok()||!FDB)throw 0;if(ACC)await rankFind();await fadeLook();const v=(await slow(FDB.ref('broomwar/land').get())).val()||{},o={};for(const p of PLACES){const a=v[p.id];if(a&&typeof a=='object')o[p.id]={n:BADNICK.test(a.n)?'용사':cleanNick(a.n)||'용사',w:clamp(a.w|0,1,999),id:String(a.id),x:+a.x||0,g:String(a.g||'').slice(0,80),t:+a.t||0}}LAND=o;landSeen=Date.now();landLost();
+ // 다른 기기에서 꽂은 내 깃발도 적어 둔다 (도전 알림을 받으려면 있어야 한다)
+ if(ACC&&rankMe&&accReady)for(const k in o)if(landMine(o[k])&&!S.ld[k])S.ld[k]=o[k].w;await guardLoad()}
 /* 방어 횟수: broomwar/guard/p번호 = {o 땅 주인, c 막아낸 횟수, b 도전했다 진 사람, x 그 사람의 고친 번호, t 때}
    진 사람의 게임이 하나 올려 준다. 주인은 다음에 들어왔을 때 내 레벨 경험치를 받는다 (하루 10번까지) */
 let GUARD={},guardNews=null;const DGMAX=10,guardOf=p=>{const o=LAND?.[p.id],g=GUARD[p.id];return o&&g&&g.o==o.id?g.c:0};
@@ -3240,7 +3242,7 @@ async function guardAdd(b){try{await rankFind();const me=rankMe;if(!me||!b.was||
 // 뺏긴 땅이 있으면 알려 준다
 function landLost(){if(!ACC||!rankMe)return;let who=[];for(const k in S.ld){const o=LAND[k];if(landMine(o))continue;delete S.ld[k];delete S.dg[k];if(o)who.push([PLACES.find(p=>p.id==k)?.n,o.n])}if(who.length){save();landNews=who;if(mode!='battle')landTell()}}
 let landNews=null;function landTell(){if(mode=='battle')return;const a=landNews;if(!a){if(guardNews){toast(guardNews,6000);guardNews=null}return}landNews=null;toast(a.length>1?`땅 ${a.length}곳을 뺏겼어요! 다시 찾으러 가요`:`${a[0][1]} 용사에게 ${a[0][0]} 땅을 뺏겼어요!`,6000)}
-setInterval(()=>{if(mode=='forge'&&!document.hidden){if(ACC&&accReady&&Object.keys(S.ld).length&&Date.now()-landSeen>9e4)landLoad().then(drawLand).catch(()=>{landSeen=Date.now()});landTell()}},4000);
+setInterval(()=>{if(mode=='forge'&&!document.hidden){if(ACC&&accReady&&(!LAND||Object.keys(S.ld).length)&&Date.now()-landSeen>9e4)landLoad().then(drawLand).catch(()=>{landSeen=Date.now()});landTell()}},4000);
 async function landPut(b){const{p,n,was}=b,me=rankMe;if(!me)throw 0;const x=Math.max(Date.now(),(was?.x||0)+1);await slow(FDB.ref('broomwar').update({['rankkeys/'+me.id]:{k:me.key,x},['land/'+p.id]:{n:rankName(),w:Math.min(999,n),id:me.id,x,g:landLook(),t:firebase.database.ServerValue.TIMESTAMP}}))}
 async function landWin(b){const set=t=>{landTxt=t;if(mode=='king'&&B.land==b)$('ks').textContent=t};set('깃발을 꽂는 중…');try{await rankFind();await landPut(b);const mine=landMine(b.was);S.ld[b.p.id]=b.n;let g=0;if(!mine){bump('land');S.dg[b.p.id]=GUARD[b.p.id]?.o==rankMe.id?GUARD[b.p.id].c:0;g=Math.round(reward(fairWar(b.n))*(b.was?.4:.2)/10)*10;S.gold+=g}save();set(mine?`${b.p.n}의 깃발을 ${b.n}번째 전쟁으로 다시 세웠구나! 이제 더 뺏기 어렵겠다.`:(b.was?`${b.was.n}의 깃발을 뽑고 ${b.p.n}의 새 주인이 됐구나!`:`그대가 ${b.p.n}의 첫 주인이다!`)+` 땅 상금 ${fmt(g)}도 받아라.`);LAND&&(LAND[b.p.id]={n:rankName(),w:b.n,id:rankMe.id,x:0,g:landLook(),t:Date.now()})}
  catch(e){set(/PERMISSION/i.test(e?.code||e?.message||'')?'그 사이 다른 용사가 더 높은 깃발을 꽂았구나. 다시 도전해 보아라!':'인터넷이 끊겨서 깃발을 꽂지 못했구나. 상금은 그대로 받아라.')}landLoad().then(drawLand).catch(()=>{})}
@@ -3402,8 +3404,6 @@ function socStart(){document.head.append(Object.assign(document.createElement('s
 const LDWAIT=180e3,LDSEE=6e3;let LDU=null,ldCall=null,ldRef=null,ldSeen=0,ldQuiet=0,ldOff=0;const ldSkip=new Map;
 async function ldWrite(o){const m=rankMe;if(!m)throw 0;for(let i=0;;i++)try{const x=Date.now();await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x},...o(x)}));return}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,120))}}
 const ldTell=c=>{const q=LDU;return ldWrite(x=>({['call/'+q.oid]:{p:q.p.id,n:mild(rankName()),b:rankMe.id,c,x,t:firebase.database.ServerValue.TIMESTAMP}}))};
-// 레벨별 땅이 생기기 전에 센 용사가 낮은 땅에 꽂은 깃발은 진짜 대결 없이 깃발 용사와만 싸운다 (싸움 도중 오른 레벨은 봐준다)
-const ldBig=(p,o)=>{const m=landLv(p).m,h=landSee(o.g).hl;return m<LVMAX&&(!h||h>m+3)};
 /* 도전하는 쪽 */
 async function ldAsk(p,n){const was=LAND[p.id],q=LDU={host:1,p,n,was,oid:was.id,t0:performance.now(),st:'ask'};$('land').hidden=true;ldDraw();
  try{await rankFind();const c=pick(6,ABC);if(!await NET.link.enter(c)||LDU!=q)throw 0;q.code=c;NET.md='duel';q.do=[DO.f,DO.b];DO.f=0;DO.b=3;NET.pt=me();NET.note='';tell({pt:NET.pt,w:sel,md:mdOut(),s:null});await ldTell(c);
@@ -3415,30 +3415,34 @@ function ldPlain(t){const q=LDU;if(!q||q.st=='go')return;ldClose();if(mode!='for
 function landGo(p,n){S.lok=1;PL=p;S.map='real';save();$('land').hidden=true;drawForge();go(n)}
 function ldDraw(){const q=LDU,on=!!q?.host&&q.st!='go'&&mode=='forge';$('ldu').hidden=!on;if(!on)return;const s=Math.max(0,Math.ceil((LDWAIT-performance.now()+(q.t1||q.t0))/1000));$('lduh').textContent=q.p.n;$('ldut').textContent=q.st=='ask'?'땅 주인이 있는지 살펴보는 중…':q.st=='come'?`${mild(q.was.n)} 용사가 오고 있어요!`:`${mild(q.was.n)} 용사가 접속해 있어요! 직접 나오길 기다려요.`;$('lduc').textContent=q.st=='wait'?`${s/60|0}:${String(s%60).padStart(2,'0')}`:'';$('ldup').hidden=q.st=='ask'}
 /* 지키는 쪽 */
-const ldFree=()=>['forge','battle','king'].includes(mode)&&!document.hidden;
+const ldFree=()=>['forge','shop','battle','king'].includes(mode)&&!document.hidden;
 function ldListen(){const id=ACC&&accReady&&rankMe&&Object.keys(S.ld).length&&NET.link?.ok()?rankMe.id:'';if(ldRef&&ldRef.key!==id){ldRef.off();ldRef=null;ldCall=null}if(!id||ldRef||ldOff&&performance.now()-ldOff<6e5)return;const r=ldRef=FDB.ref('broomwar/call/'+id);r.on('value',s=>{const v=obj(s.val());ldCall=cleanCode(v.c)===v.c&&v.c.length==6&&S.ld[v.p]&&PLACES.some(p=>p.id==v.p)?{...v,n:mild(v.n)}:null;ldTick()},()=>{ldRef=null;ldOff=performance.now()})}
 const ldSay=v=>{const t=ldCall.t;return ldWrite(x=>({['callok/'+rankMe.id]:{v,x,t}})).catch(()=>{})};
 function ldTick(){const q=LDU,now=performance.now();if(q?.host&&q.st!='go'){if(mates(NET.pt).length>1&&NET.pt)ldFight();else if(q.st=='ask'?now-(q.t1||q.t0+9e3)>LDSEE:q.st=='come'?now-q.t2>25e3:now-q.t1>LDWAIT)ldPlain(q.st=='ask'?'땅 주인이 쉬고 있어요. 바로 싸워요!':'주인이 오지 않았어요. 바로 싸워요!')}ldDraw();
- ldListen();const c=ldCall,live=c&&srvNow()-c.t<LDWAIT&&ldSeen!=-c.t;if(live&&ldSeen!=c.t&&ldFree()){ldSeen=c.t;if(NET.pt||LDU||now<ldQuiet){ldSeen=-c.t;ldSay(3)}else{ldSay(1);sfx.horn();if(mode!='forge')toast(`${c.n} 용사가 내 땅에 도전했어요! 이 싸움이 끝나면 막으러 갈 수 있어요`,5000)}}
- const on=live&&ldSeen==c.t&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU;$('ldi').hidden=!on;if(on){$('ldit').textContent=`${c.n} 용사가 ${PLACES.find(p=>p.id==c.p).n} 땅을 노려요!`;const s=Math.max(0,Math.ceil((LDWAIT-srvNow()+c.t)/1000));$('ldig').textContent=LAND?.[c.p]?ldGearTxt(LAND[c.p].g):'';$('ldic').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`}}
-function ldGuard(){const c=ldCall;if(!c)return;audio();ldSeen=-c.t;ldSay(2);$('ldi').hidden=$('land').hidden=true;LDU={host:0,st:'go',n0:c.n,p:PLACES.find(p=>p.id==c.p),t0:performance.now()};goRoom(c.c)}
+ ldListen();const c=ldCall,live=c&&srvNow()-c.t<LDWAIT&&ldSeen!=-c.t;if(live&&ldSeen!=c.t&&ldFree()){ldSeen=c.t;if(NET.pt||LDU||now<ldQuiet){ldSeen=-c.t;ldSay(3);if(now>=ldQuiet)toast(`${c.n} 용사가 내 땅에 도전했어요! 깃발 용사가 대신 막아요`,5000)}else{ldSay(1);sfx.horn();if(mode=='battle'||mode=='king')toast(`${c.n} 용사가 내 땅에 도전했어요! 이 싸움이 끝나면 막으러 갈 수 있어요`,5000)}}
+ // 강화하거나 상점에 있을 때도 바로 뜬다
+ const on=live&&ldSeen==c.t&&(mode=='forge'||mode=='shop')&&!NET.pt&&!LDU;$('ldi').hidden=!on;if(on){$('ldit').textContent=`${c.n} 용사가 ${PLACES.find(p=>p.id==c.p).n} 땅을 노려요!`;const s=Math.max(0,Math.ceil((LDWAIT-srvNow()+c.t)/1000));$('ldig').textContent=LAND?.[c.p]?ldGearTxt(LAND[c.p].g):'';$('ldic').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`}}
+function ldGuard(){const c=ldCall;if(!c)return;audio();
+ // 망치질이 끝나면 간다
+ if(busy>0){ldSay(2);$('ldi1').textContent='강화가 끝나면 가요…';setTimeout(ldGuard,200);return}$('ldi1').textContent='직접 막기';if(DSE)dzEnd();if(mode=='shop')forge();ldSeen=-c.t;ldSay(2);$('ldi').hidden=$('land').hidden=true;LDU={host:0,st:'go',n0:c.n,p:PLACES.find(p=>p.id==c.p),t0:performance.now()};goRoom(c.c)}
 function ldLeave(){ldSeen=-ldCall.t;ldQuiet=performance.now()+6e5;ldSay(3);$('ldi').hidden=true}
 /* 지킬 때는 깃발을 꽂을 때의 레벨과 무기, 갑옷으로만 싸운다. 그동안 저장에는 진짜 것이 적히게 한다(toJSON) */
 const ldKeep=['eq','lv','ov','p','pw','pity','items','arm','arms','aeq','xp','sp'];let ldReal=null;
 const ldGear=g=>{const k=landSee(g),id=item(k.eq)?.id||'broom',lv=clamp(k.lv|0,0,MAX),al=clamp(k.al|0,0,AMAX),a=ASET.find(a=>a.id==k.aeq)?.id||'base';return{id,lv,a,al,ov:lv==MAX?Math.max(0,k.ov|0):0,ao:al==AMAX?Math.max(0,k.ao|0):0,p:PK.includes(k.p)?k.p:lv==MAX?'vib':'',hl:k.hl,sp:k.sp}};
 const ldGearTxt=g=>{const k=ldGear(g);return`${k.id=='broom'?'빗자루':item(k.id).n} +${k.lv+k.ov}${k.hl?` · Lv.${k.hl}`:''}`};
-function ldWear(g){if(ldReal)return;const k=ldGear(g),w={lv:k.lv,ov:k.ov,pity:0,p:k.p,pw:k.p?[k.p]:[]},a={lv:k.al,pity:0,ov:k.ao},f=fresh();ldReal=Object.fromEntries(ldKeep.map(i=>[i,S[i]]));const real=ldReal;
+function ldWear(g,top=LVMAX){if(ldReal)return;const k=ldGear(g);
+ // 낮은 땅에서는 그 땅의 레벨까지만 쓴다. 레벨을 적기 전에 꽂은 깃발은 지금 레벨로 싸운다
+ if(!k.hl){k.hl=heroLv();k.sp=[S.sp.p,S.sp.h,S.sp.s]}if(k.hl>top){k.sp=k.sp.map(v=>Math.floor(v*top/k.hl));k.hl=top}const w={lv:k.lv,ov:k.ov,pity:0,p:k.p,pw:k.p?[k.p]:[]},a={lv:k.al,pity:0,ov:k.ao},f=fresh();ldReal=Object.fromEntries(ldKeep.map(i=>[i,S[i]]));const real=ldReal;
  Object.assign(S,{eq:k.id,lv:f.lv,ov:0,p:'',pw:[],pity:0,items:k.id=='broom'?{}:{[k.id]:w},arm:k.a=='base'?a:f.arm,arms:k.a=='base'?{}:{[k.a]:a},aeq:k.a});if(k.id=='broom')Object.assign(S,w);
- // 레벨을 적기 전에 꽂은 깃발은 지금 레벨로 싸운다
- if(k.hl){S.xp=xpAt(k.hl);S.sp={p:k.sp[0]||0,h:k.sp[1]||0,s:Math.min(HSTAT.s.top,k.sp[2]||0),l:0}}Object.defineProperty(S,'toJSON',{configurable:true,value(){return{...this,...real}}})}
+ {S.xp=xpAt(k.hl);S.sp={p:k.sp[0]||0,h:k.sp[1]||0,s:Math.min(HSTAT.s.top,k.sp[2]||0),l:0}}Object.defineProperty(S,'toJSON',{configurable:true,value(){return{...this,...real}}})}
 function ldStrip(){if(!ldReal)return;Object.assign(S,ldReal);delete S.toJSON;ldReal=null}
 /* 싸움 */
 function ldFight(){const q=LDU;q.st='go';q.ref?.off();$('ldu').hidden=true;S.lok=1;S.map='real';PL=q.p;audio();startTogether()}
 function landDuelStart(){document.head.append(Object.assign(document.createElement('style'),{textContent:"#ldu,#ldi{z-index:7;text-align:center}#lduc,#ldic{font:400 40px/1.1 'Bagel Fat One','Malgun Gothic',sans-serif;color:var(--gold)}#lduc:empty{display:none}#ldu p,#ldi p{font-size:17px;line-height:1.45}"}));
  $('land').insertAdjacentHTML('afterend','<section id="ldu" class="screen pop" role="dialog" aria-label="땅 주인 기다리기" hidden><div><h2 id="lduh"></h2><p id="ldut" role="status"></p><b id="lduc"></b><p id="ldup">강화한 무기 그대로 3판 2승! 주인은 깃발을 꽂을 때의 힘으로 싸워요.</p><button id="ldux" class="s">그만두기</button></div></section><section id="ldi" class="screen pop" role="dialog" aria-label="내 땅에 온 도전" hidden><div><h2>도전이다!</h2><p id="ldit"></p><b id="ldic"></b><p id="ldig"></p><p>깃발을 꽂을 때의 레벨과 무기로 싸워요. 3판 2승, 지면 땅을 뺏겨요.</p><button id="ldi1">직접 막기</button><button id="ldi2" class="s">깃발 용사에게 맡기기</button></div></section>');
  $('ldux').onclick=()=>{ldClose();landOpen()};$('ldi1').onclick=ldGuard;$('ldi2').onclick=ldLeave;
- const g0=$('ldgo').onclick;$('ldgo').onclick=()=>{const o=landP&&LAND?.[landP.id],t=o&&ldSkip.get(o.id),now=performance.now();if(!ACC||!o||landOver(landP)||landMine(o)||ldBig(landP,o)||landOld(o)||NET.pt||LDU||!NET.link?.ok()||ldOff&&now-ldOff<6e5||t&&now-t<6e5){g0();return}audio();ldAsk(landP,landN)};
- const sw=startWar;startWar=(n,m='',map='field')=>{if(LDU&&!LDU.host&&m=='duel'&&LAND?.[LDU.p.id])ldWear(LAND[LDU.p.id].g);else ldStrip();sw(n,m,map);if(LDU&&m=='duel'){B.ldu=LDU;if(LDU.host)B.land={p:LDU.p,n:LDU.n,was:LDU.was}}};
+ const g0=$('ldgo').onclick;$('ldgo').onclick=()=>{const o=landP&&LAND?.[landP.id],t=o&&ldSkip.get(o.id),now=performance.now();if(!ACC||!o||landOver(landP)||landMine(o)||landOld(o)||NET.pt||LDU||!NET.link?.ok()||ldOff&&now-ldOff<6e5||t&&now-t<6e5){g0();return}audio();ldAsk(landP,landN)};
+ const sw=startWar;startWar=(n,m='',map='field')=>{if(LDU&&!LDU.host&&m=='duel'&&LAND?.[LDU.p.id])ldWear(LAND[LDU.p.id].g,landLv(LDU.p).m);else ldStrip();sw(n,m,map);if(LDU&&m=='duel'){B.ldu=LDU;if(LDU.host)B.land={p:LDU.p,n:LDU.n,was:LDU.was}}};
  // 상대가 맵을 다 불러올 때까지 기다렸다가 첫 판을 시작한다
  const dh=duelHost;duelHost=dt=>{const q=B.ldu;if(q&&!q.met){if(Object.keys(NET.rem).length){q.met=1;if(B.t>1)newRound(1)}else if(B.t<40){B.go=1;say('땅 주인을 기다려요…',.5);return}}dh(dt)};
  const over=()=>Object.values(NET.sc||{}).some(v=>v>=needWin());
@@ -3451,13 +3455,15 @@ function landDuelStart(){document.head.append(Object.assign(document.createEleme
 /* ───────── 제작자가 꾸민 무기 모습 나누기 (웹사이트용) ─────────
    broomwar/looks/무기/단계 = 여섯 글자. 누구나 읽고, 제작자 계정만 고친다(서버 규칙이 지킨다) */
 const MAKER='c21bedefd5b849bbb992cfe3',LOOKKEY='broom-hero-looks';
+// 제작자에게 한 번만 주는 선물: 100강 기관총. mk 는 몇 번째 선물까지 받았는지
+function makerGift(){S.mk=1;const o=S.items.gun||{},pw=o.pw?.length?o.pw:['vib'];S.items.gun={lv:MAX,pity:0,ov:Math.max(o.ov||0,100-MAX),pw,p:o.p||pw[0]};S.eq='gun';save();FM='w';forge();toast('제작자 선물! 100강 기관총이에요',6000)}
 function looksStart(){const put=o=>{LOOKS=looksMix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
  // 지난번에 받은 모습으로 먼저 시작한다
  try{put(JSON.parse(localStorage.getItem(LOOKKEY)||'{}'))}catch{}
  dzCan=()=>!!ACC&&rankMe?.id==MAKER;
  dzSend=async d=>{const m=rankMe;if(m?.id!=MAKER)throw 0;await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x:Date.now()},...Object.fromEntries(Object.entries(d).map(([k,c])=>['looks/'+k,c||null]))}))};
  let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(looksFix(v)))}catch{}},()=>{})}
-  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
+  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c&&!accLate&&!(S.mk>=1)&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU&&!DSE)makerGift();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;

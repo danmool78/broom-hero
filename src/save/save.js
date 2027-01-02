@@ -1,5 +1,5 @@
 /* ───────── 저장 ───────── */
-const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
+const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:'',mk:0});
 let S=fresh(),sel=1;
 // 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
 let onSave=()=>{};const save=()=>{S.gold=S.gold>=0?Math.min(GOLDMAX,S.gold):0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
