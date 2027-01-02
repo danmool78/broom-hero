@@ -35,6 +35,7 @@
 - 제작자는 대장간의 `꾸미기`에서 무기와 갑옷마다, 강화 단계마다 모습을 조립할 수 있다. 무기는 여섯 글자, 갑옷은 열 글자(`ar`+갑옷 이름)다. 화면은 `src/ui/design.js`, 고를 수 있는 부품은 `src/data/design.js`, 모습은 `src/models/design.js`, 나누기는 `src/net/looks.js` 다. 모습은 `broomwar/looks` 에 있고, 제작자 번호는 `looks.js` 의 `MAKER` 와 규칙 파일 두 곳에 같게 적는다.
 - 무기 모양은 +3까지 `models/shop-weapons.js`, 그 위는 `models/forms.js` 가 만든다. 단계마다 윤곽이 달라야 하고, 다른 종류의 무기로 변하면 안 된다 (빗자루만 예외). 총은 `models/gun.js` 에서 총 → 연발총(+4) → 기관총(+8)으로 커지고, 쏘기는 `battle/gun.js` 에 있다.
 - 상점 갑옷 모양은 `models/armor-sets.js`(단계마다 조각과 상징), 조각은 `models/armor-kit.js`, 싸울 때의 능력은 `battle/armor-powers.js` 에 있다.
+- 웰시코기와 말의 모습은 `models/corgi-horse.js`, 말 타기와 빠르기는 `battle/ride.js` 에 있다. 공정한 대결에서는 말을 타지 않는다.
 - 행성과 아스가르드는 `maps/planets.js` 에 있다. 날아가는 차례는 `maps/space.js` 의 `PLS` 다.
 - 난이도 숫자는 `data/wars.js` 에 있다. `tough` 는 졸병이 얼마나 튼튼한지, `soft` 는 한 방이 얼마나 약해지는지다.
 
