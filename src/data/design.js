@@ -21,5 +21,5 @@ const DSTOP=60,looksFix=o=>{const r={};for(const id of[...Object.keys(DSP),...DS
 // 게임 파일에 넣어 둔 모습. 제작자가 복사해 준 글(무기/단계=여섯 글자)을 여기에 옮겨 적는다. 서버에 있는 모습이 먼저다
 const LOOK0={
 mjol:{28:'458026',34:'03b933',50:'452001',60:'458021'},
-arsteel:{50:'3340038a03'}};
+arsteel:{50:'6340038a34',51:'0710036944'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
