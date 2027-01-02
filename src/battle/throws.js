@@ -28,7 +28,7 @@ train:()=>[[[rock(.4),0x3a3440],[rock(.2),0xff7a1a,.2,.14,.14],[rock(.16),0xffc6
 rocket:()=>[MSL(-.55,1.1),0xffb06a,0,1],
 cat:()=>[[[ball(.3,12),0x6ab8f0,0,0,0,0,0,0,.62,1.5,.95],[ball(.24,10),0xe8f6ff,0,-.02,.1,0,0,0,.6,1.45,.85],[plate([[0,0],[.3,-.32],[0,-.2],[-.3,-.32]],.06),0x3a86d0,0,-.38,0,0,PI/2],...[-1,1].map(s=>[ball(.055,7),0x1b1020,s*.14,.26,.12]),[plate([[0,-.14],[.24,-.06],[0,.2]],.05),0x3a86d0,0,0,-.22,0,PI/2]],0xbfe6ff]};
 // 누가 던지는지에 따라 고른다
-function throwOf(u){if(u.kind=='mage')return'orb';if(u.lord)return THROWS[u.lord]?u.lord:'rock';if(!u.boss)return'rock';return B.th.k===3?'ice':{goblin:'rock',orc:'axe',skull:'skull',demon:'fire'}[B.th.head]||'rock'}
+function throwOf(u){if(u.kind=='mage')return'orb';if(u.lord)return THROWS[u.lord]?u.lord:'rock';if(!u.boss)return'rock';return B.th.k===3||B.th.ice?'ice':{goblin:'rock',orc:'axe',skull:'skull',demon:'fire'}[B.th.head]||'rock'}
 // 빨간 원 r 로 물건을 던진다. 몸에 닿을 만큼 가까운 원은 직접 내려치는 것이라 던지지 않는다
 function lob(u,r){const x=r.m.position.x,z=r.m.position.z,far=Math.hypot(x-u.x,z-u.z);if(far<u.r+1.9)return;
  const k=throwOf(u),q=THROWS[k]=Array.isArray(THROWS[k])?THROWS[k]:THROWS[k](),g=foeWeapons['throw-'+k]??=geo(q[0]),F=Math.min(r.t,clamp(.4+far*.035,.5,.85)),s0=clamp(r.s*.62,.9,2.2)*(u.boss?1:.8),H=1.4+far*.2;let m=null,a,px=0,py=0,pz=0;

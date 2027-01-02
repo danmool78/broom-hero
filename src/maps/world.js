@@ -16,8 +16,8 @@ const buried=(x,z)=>{if(L.real)return L.real.buried(x,z);if(L.rep){x=loc(x);z=lo
    빠르게 구르거나 멀리 날아가거나 기술로 순간이동해도 마찬가지다. 일부러 옮길 때는 warp 를 쓴다 */
 function keep(u){if(u.gx==null){bump2(u);u.gx=u.x;u.gz=u.z;return}const dx=u.x-u.gx,dz=u.z-u.gz,n=clamp(Math.ceil(Math.hypot(dx,dz)/.3),1,120);let x=u.gx,z=u.gz;const was=buried(x,z);for(let i=0;i<n;i++){u.x=x+dx/n;u.z=z+dz/n;bump2(u);if(!was&&buried(u.x,u.z)){u.x=x;u.z=z;if(n>1)break}x=u.x;z=u.z}u.gx=u.x;u.gz=u.z}
 const warp=u=>{u.gx=null};
-// 나무, 바위, 성벽은 통과하지 못하고 옆으로 비켜 간다
-function bump2(u){if(L.real){L.real.push(u);return}if(!u.boss&&!(u.y>1.2)){const tx=Math.round(u.x/TILE),tz=Math.round(u.z/TILE),lx=u.x-tx*TILE,lz=u.z-tz*TILE;for(const w of B.walls){if(w[3]&&!tx&&tz==1-w[3])continue;const dx=lx-w[0],dz=lz-w[1],R0=w[2]+u.r*.8;if(dx>R0||dx<-R0||dz>R0||dz<-R0)continue;const d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}}
+// 나무, 바위, 성벽, 로켓은 통과하지 못하고 옆으로 비켜 간다
+function bump2(u){if(L.real){L.real.push(u);return}if(B.rk&&!B.rk.away){const dx=u.x-B.rk.x,dz=u.z-B.rk.z,d=Math.hypot(dx,dz)||.01,R0=1.9+wide(u)*.8;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}if(!u.boss&&!(u.y>1.2)){const tx=Math.round(u.x/TILE),tz=Math.round(u.z/TILE),lx=u.x-tx*TILE,lz=u.z-tz*TILE;for(const w of B.walls){if(w[3]&&!tx&&tz==1-w[3])continue;const dx=lx-w[0],dz=lz-w[1],R0=w[2]+u.r*.8;if(dx>R0||dx<-R0||dz>R0||dz<-R0)continue;const d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}}
  if(L.rep){const ox=Math.round(u.x/TILE)*TILE,oz=Math.round(u.z/TILE)*TILE;block(u,ox,oz);return}if(u.z>-29||u.z<-84||Math.abs(u.x)>24)return;
  for(const[x,z,R1]of POSTS){const dx=u.x-x,dz=u.z-z,R0=R1+wide(u)*.7,d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.03;u.z+=dz/d*(R0-d)+dx/d*.03}}
  block(u,0,0)}

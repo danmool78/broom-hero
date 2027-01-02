@@ -303,7 +303,7 @@ const SHOP=[
 {id:'lute',n:'비파',price:1000,mul:.85,add:2,iv:1.3,arc:3.2,kb:0,slow:2.5,note:1,d:'음악이 사방으로 퍼지고, 들은 적은 춤추느라 느려진다.'},
 {id:'work',n:'폭죽',price:1400,mul:.8,iv:1.9,kb:1.2,shot:'ball',aim:1,n3:1,d:'폭죽 세 발이 넓게 퍼지며 터진다.'},
 {id:'club',n:'도깨비 방망이',price:2500,mul:1.3,add:.3,iv:1.15,arc:1.4,kb:1,luck:1,d:'뚝딱! 때릴 때마다 번개, 얼음, 폭발 중 하나가 나온다.'},
-{id:'mjol',n:'묠니르',price:3000,mul:.85,iv:1.4,kb:1,shot:'mjol',rg:9,zap:1,d:'던지면 적마다 번개를 내리치고 손으로 돌아온다. 북유럽 신화 천둥신의 망치.'}].sort((a,b)=>a.price-b.price);
+{id:'mjol',n:'묠니르',price:3000,mul:.85,iv:1.4,kb:1,shot:'mjol',rg:9,zap:1,d:'던지면 적마다 번개를 내리치고 손으로 돌아온다. 점프를 두 번 하면 다른 행성으로 날아간다. 북유럽 신화 천둥신의 망치.'}].sort((a,b)=>a.price-b.price);
 // 강화 단계(+0 ~ +10)마다 다른 이름
 const NAMES={
 dagger:['낡은 쌍단검','날 세운 쌍단검','톱니 쌍단검','사냥꾼의 쌍검','강철 쌍검','암살자의 쌍검','은빛 초승달 쌍검','불꽃 송곳니','닌자의 쿠나이','용의 송곳니','해와 달의 쌍검','울림석 쌍검'],
@@ -1096,20 +1096,20 @@ BUILD.moon=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  for(const[x,z,s]of[[-16,-18,1.2],[17,-20,1],[-17,4,.9],[18,3,1.3],[-14,22,1.1],[14,24,1],[20,-30,1.4],[-20,-38,1.2],[22,36,1.5],[4,32,1],[-44,-26,1.3],[43,-22,1.2],[-43,42,1.4],[42,42,1]])cry(x,z,s);for(let i=0;i<22;i++){const x=rnd(46,-46),z=rnd(46,-46);if(Math.hypot(x,z+5)>22&&Math.abs(x)>11)q.push([rock(rnd(.7,.25)),0x8e90a4,x,.1,z,x,z])}
  // 깃발과 달 자동차
  q.push([cyl(.05,.05,3.4,5),ME,5,1.7,-30],[box(1.8,1.1,.05),0xff94b8,5.95,2.8,-30]);X.spin.push({g:geo([[box(2.4,.4,1.6),ME,0,.9,0],[box(.7,.7,1.1),BL,-.5,1.4,0],[cyl(.04,.04,1.6,5),IRON,.9,1.8,.5],[cone(.45,.3,12),GOLDC,.9,2.6,.5,PI],...[-.9,0,.9].flatMap(x=>[-.9,.9].map(z=>[cyl(.42,.42,.35,10),0x4a4c60,x,.42,z,PI/2]))]),f:(m,t)=>{const a=t*.16;m.position.set(Math.sin(a)*24,0,Math.cos(a)*24);m.rotation.y=a}})};
-function town(n,map){const M=MAPS[map],th=M.th,sc=new T.Scene,dim=map=='city'||map=='moon';sc.background=new T.Color(th.sky);sc.fog=new T.Fog(th.sky,map=='moon'?50:38,98);const sun=lights(sc,dim?0xd8d4ff:0xffffff,th.ground,dim?1.55:1.5,dim?2.1:2.4);
+function town(n,map){const M=MAPS[map],th=M.th,sc=new T.Scene,dim=map=='city'||map=='moon'||!!M.stars;sc.background=new T.Color(th.sky);sc.fog=new T.Fog(th.sky,map=='moon'?50:38,98);const sun=lights(sc,dim?0xd8d4ff:0xffffff,th.ground,dim?1.55:1.5,dim?2.1:2.4);
  let sd=map.length*7919+map.charCodeAt(0);const rnd=(a=1,b=0)=>{sd=sd*16807%2147483647;return b+(a-b)*sd/2147483647},q=[],F=[],RO=[],GL=[],W=[],C=[],rooms=[],tiles=[],X={cars:[],pads:[],guns:[],cages:[],spin:[]},
   solid=(x0,x1,z0,z1,h,c)=>{W.push([x0,x1,z0,z1,h]);if(h)q.push([box(x1-x0,h,z1-z0),c,(x0+x1)/2,h/2,(z0+z1)/2])},post=(x,z,r)=>C.push([x,z,r,0]),
   room=(x0,x1,z0,z1,h,c,s,name)=>{const t=.4,m=(x0+x1)/2,zb=s>0?z0:z1-t,zf=s>0?z1-t:z0;solid(x0,x0+t,z0,z1,h,c);solid(x1-t,x1,z0,z1,h,c);solid(x0+t,x1-t,zb,zb+t,h,c);solid(x0+t,m-1.8,zf,zf+t,h,c);solid(m+1.8,x1-t,zf,zf+t,h,c);q.push([box(3.6,h-3,t),c,m,(h+3)/2,zf+t/2],[box(4,.25,t+.2),0xffd86a,m,3,zf+t/2]);rooms.push([x0+t,x1-t,z0+t,z1-t,name])};
  BUILD[map]({q,F,RO,GL,rnd,solid,room,post,X});
  let g=new T.PlaneGeometry(TILE,TILE,32,32);g.rotateX(-PI/2);g=g.toNonIndexed();const p=g.attributes.position,A=new Float32Array(p.count*3);for(let i=0;i<p.count;i+=3){_c.set(th.ground).multiplyScalar(rnd(1.04,.94));for(let j=0;j<3;j++)_c.toArray(A,(i+j)*3)}g.setAttribute('color',new T.BufferAttribute(A,3));
- if(map!='city'&&map!='moon')for(let i=0;i<150;i++){const x=rnd(47,-47),z=rnd(47,-47);if(!W.some(w=>x>w[0]&&x<w[1]&&z>w[2]&&z<w[3]))F.push([cone(.05,rnd(.35,.18),3),new T.Color(th.ground).multiplyScalar(rnd(1.2,.75)),x,.1,z,rnd(.3,-.3),0,rnd(.3,-.3)])}
+ if(map!='city'&&map!='moon'&&!M.space)for(let i=0;i<150;i++){const x=rnd(47,-47),z=rnd(47,-47);if(!W.some(w=>x>w[0]&&x<w[1]&&z>w[2]&&z<w[3]))F.push([cone(.05,rnd(.35,.18),3),new T.Color(th.ground).multiplyScalar(rnd(1.2,.75)),x,.1,z,rnd(.3,-.3),0,rnd(.3,-.3)])}
  // 대포는 쏠 쪽으로 돌아가야 해서 따로 만든다
  const gun=X.guns.length&&geo([[cyl(.34,.44,2,12),0x2a2a38,0,.95,.3,PI/2-.25],[ring(.36,.1,12),GOLDC,0,1.17,1.2,-.25],[ball(.44,10),0x2a2a38,0,.72,-.65],[box(.9,.4,1.5),0x8a5a30,0,.5,-.2],[cyl(.4,.4,.2,10),0x6b3d22,-.55,.4,0,0,0,PI/2],[cyl(.4,.4,.2,10),0x6b3d22,.55,.4,0,0,0,PI/2]]);X.guns.forEach((o,i)=>{o.cd=0;o.a=o[0]>0?-PI/2:PI/2;X.spin.push({g:gun,f:m=>{m.position.set(o[0],0,o[1]);m.rotation.y=o.a}})});
  for(const c of X.cars)X.spin.push({g:c.g,f:(m,t)=>{m.position.set(c.x=loc(c.o+c.v*t),0,c.z);m.rotation.y=c.v>0?0:PI}});
  const gs=[geo(q),geo(RO),geo(F,false),geo(GL,false)];for(let i=0;i<9;i++){const t=new T.Group,pm=mesh(gs[0],propMat),ro=mesh(gs[1],propMat),f=mesh(gs[2],mat,false),l=mesh(gs[3],glowSee),gm=mesh(g,mat,false);pm.castShadow=pm.receiveShadow=ro.castShadow=ro.receiveShadow=true;t.add(gm,pm,ro,f,l);t.sp=X.spin.map(s=>{const m=mesh(s.g,propMat);m.castShadow=m.receiveShadow=true;t.add(m);return m});t.position.set((i%3-1)*TILE,0,((i/3|0)-1)*TILE);tiles.push(t);sc.add(t)}
  // 먼 배경: 산, 도시의 높은 건물, 달나라에서는 지구와 별
  const back=new T.Group,H=[];for(let i=0;i<30;i++){const a=i*PI/15+rnd(.1,-.1),x=Math.sin(a)*84,z=Math.cos(a)*84,c=new T.Color(th.rock).lerp(new T.Color(th.sky),.6);map=='city'?H.push([box(rnd(12,7),rnd(62,26),8),c,x,8,z,0,a]):map!='moon'&&H.push([cone(rnd(20,11),rnd(26,14),6),c,x,3,z,0,rnd(3)])}
- if(map=='moon'){const s=[];for(let i=0;i<500;i++){const a=rnd(PI*2),y=rnd(1,-.15),r=Math.sqrt(Math.max(0,1-y*y));s.push(Math.sin(a)*r*110,y*110,Math.cos(a)*r*110)}const v=new T.BufferGeometry;v.setAttribute('position',new T.Float32BufferAttribute(s,3));back.add(new T.Points(v,new T.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false})));const e=makeEarth();e.position.set(-34,25,-92);back.add(e);back.earth=e}else back.add(mesh(geo(H,false),mat,false));heaven(back,th.sky,!dim);sc.add(back);
+ if(M.stars||map=='moon')back.add(starField(110));if(map=='moon'){const e=makeGlobe('earth');e.position.set(-34,25,-92);back.add(e);back.earth=e}else{back.add(mesh(geo(H,false),mat,false));M.far?.(back)}heaven(back,th.sky,!dim&&!M.space);sc.add(back);
  // 길 찾기: 집 모서리와 문 앞뒤를 거쳐 간다
  if(!LAY[map]){const nav=[],ok=(x,z)=>Math.abs(x)<47.5&&Math.abs(z)<47.5&&!W.some(w=>x>w[0]-.6&&x<w[1]+.6&&z>w[2]-.6&&z<w[3]+.6)&&!nav.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.2);for(const r of rooms){const m=(r[0]+r[1])/2;for(const z of[r[2]-1.8,r[2]+1.2,r[3]-1.2,r[3]+1.8])if(ok(m,z))nav.push([m,z])}for(const w of W)for(const[x,z]of[[w[0]-1,w[2]-1],[w[1]+1,w[2]-1],[w[0]-1,w[3]+1],[w[1]+1,w[3]+1]])if(ok(x,z))nav.push([x,z]);LAY[map]=layout(W,[],nav,true)}L=LAY[map];
  const roof={set visible(v){for(const t of tiles)t.children[2].visible=v}};return{sc,sun,th,tiles,walls:C,back,roof,rooms,X}}
@@ -1202,61 +1202,160 @@ const buried=(x,z)=>{if(L.real)return L.real.buried(x,z);if(L.rep){x=loc(x);z=lo
    빠르게 구르거나 멀리 날아가거나 기술로 순간이동해도 마찬가지다. 일부러 옮길 때는 warp 를 쓴다 */
 function keep(u){if(u.gx==null){bump2(u);u.gx=u.x;u.gz=u.z;return}const dx=u.x-u.gx,dz=u.z-u.gz,n=clamp(Math.ceil(Math.hypot(dx,dz)/.3),1,120);let x=u.gx,z=u.gz;const was=buried(x,z);for(let i=0;i<n;i++){u.x=x+dx/n;u.z=z+dz/n;bump2(u);if(!was&&buried(u.x,u.z)){u.x=x;u.z=z;if(n>1)break}x=u.x;z=u.z}u.gx=u.x;u.gz=u.z}
 const warp=u=>{u.gx=null};
-// 나무, 바위, 성벽은 통과하지 못하고 옆으로 비켜 간다
-function bump2(u){if(L.real){L.real.push(u);return}if(!u.boss&&!(u.y>1.2)){const tx=Math.round(u.x/TILE),tz=Math.round(u.z/TILE),lx=u.x-tx*TILE,lz=u.z-tz*TILE;for(const w of B.walls){if(w[3]&&!tx&&tz==1-w[3])continue;const dx=lx-w[0],dz=lz-w[1],R0=w[2]+u.r*.8;if(dx>R0||dx<-R0||dz>R0||dz<-R0)continue;const d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}}
+// 나무, 바위, 성벽, 로켓은 통과하지 못하고 옆으로 비켜 간다
+function bump2(u){if(L.real){L.real.push(u);return}if(B.rk&&!B.rk.away){const dx=u.x-B.rk.x,dz=u.z-B.rk.z,d=Math.hypot(dx,dz)||.01,R0=1.9+wide(u)*.8;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}if(!u.boss&&!(u.y>1.2)){const tx=Math.round(u.x/TILE),tz=Math.round(u.z/TILE),lx=u.x-tx*TILE,lz=u.z-tz*TILE;for(const w of B.walls){if(w[3]&&!tx&&tz==1-w[3])continue;const dx=lx-w[0],dz=lz-w[1],R0=w[2]+u.r*.8;if(dx>R0||dx<-R0||dz>R0||dz<-R0)continue;const d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.02;u.z+=dz/d*(R0-d)+dx/d*.02}}}
  if(L.rep){const ox=Math.round(u.x/TILE)*TILE,oz=Math.round(u.z/TILE)*TILE;block(u,ox,oz);return}if(u.z>-29||u.z<-84||Math.abs(u.x)>24)return;
  for(const[x,z,R1]of POSTS){const dx=u.x-x,dz=u.z-z,R0=R1+wide(u)*.7,d=Math.hypot(dx,dz)||.01;if(d<R0){u.x+=dx/d*(R0-d)-dz/d*.03;u.z+=dz/d*(R0-d)+dx/d*.03}}
  block(u,0,0)}
 function block(u,ox,oz){const k=wide(u)*.9;for(const[x0,x1,z0,z1]of L.walls){const a=u.x-ox-x0+k,b=x1+k-u.x+ox,c=u.z-oz-z0+k,d=z1+k-u.z+oz,m=Math.min(a,b,c,d);if(m<=0)continue;if(m==a)u.x-=a;else if(m==b)u.x+=b;else if(m==c)u.z-=c;else u.z+=d}}
-/* ───────── 달에서 지구로 ─────────
-   달나라에서 시작한 곳부터 SKYD 만큼 가면 빛나는 선이 있다. 그 너머에서 점프하면 우주를 날아 지구에 떨어진다.
+/* ───────── 다른 행성 ─────────
+   묠니르를 들고 공중에서 한 번 더 점프하면 간다 (space.js). 맵 고르기에는 안 나온다
+   stars: 별이 보이는 밤하늘, grav: 떨어지는 빠르기(보통 24), far: 먼 하늘에 그릴 것, to: "화성으로" */
+const planet=(id,o)=>Object.defineProperty(MAPS,id,{value:{space:1,...o}});
+const farMat=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+const farBall=(id,s,x,y,z)=>{const g=makeGlobe(id);g.scale.setScalar(s);g.position.set(x,y,z);return g};
+const crater=(F,x,z,r,a,b,c)=>F.push([ring(r,.35,20),a,x,0,z,PI/2,0,0,1,1,1.2],[cyl(r,r,.06,20),b,x,0,z],[cyl(r*.6,r*.6,.08,18),c,x+r*.1,0,z]);
+
+planet('mars',{n:'화성',to:'화성으로',grav:14,th:{k:'ms',sky:0xefb080,ground:0xcf7040,path:0xa85430,tree:0x9a4a2c,rock:0xa8502e,skin:0xff9a5a,cloth:0x4a3a7a,head:'orc'},far:b=>b.add(farBall('moon',.28,40,46,-88),farBall('moon',.16,-52,38,-84),farBall('earth',.12,-16,52,-90))});
+BUILD.mars=({q,F,GL,RO,rnd,solid,room,post,X})=>{const W1=0xf2ece4,BL=0x3f8fd0,OR=0xe8743a;
+ for(const[x,z,r]of[[-9,-13,2.4],[8,-4,1.6],[-6,13,1.7],[11,16,2.6],[-22,-26,4],[24,22,3.6],[-38,26,4.6],[38,-38,4],[2,38,3]])crater(F,x,z,r,0xe08a58,0x9a4526,0x84381e);
+ // 층층이 쌓인 바위 언덕
+ const mesa=(x,z,s)=>{post(x,z,2.5*s);for(let i=0;i<5;i++)q.push([cyl((2.3-i*.22)*s,(2.6-i*.22)*s,1.15*s,9),[0xa8502e,0xc4683a,0x93432a,0xd98250,0xa8502e][i],x+(i%2?.12:-.1)*s,(.55+i*1.1)*s,z,0,i*.5])};
+ for(const[x,z,s]of[[-19,-17,1],[20,-15,1.3],[-24,8,1.4],[30,6,1.1],[-14,28,1],[18,32,1.5],[-36,-34,1.7],[40,-20,1.5],[-42,0,1.3],[42,40,1.4],[-32,42,1.1],[14,-34,.8]])mesa(x,z,s);
+ // 돌다리
+ for(const t of[-1,1]){post(t*3.6,26,1.3);q.push([rock(1.9),0xb4582f,t*3.6,1.1,26,1,t,0,1,1.5,1],[rock(1.6),0xc4683a,t*2.8,3.6,26,t,1,0])}q.push([rock(2.2),0xa8502e,0,4.9,26,.4,.2,0,1.5,.6,.9]);
+ room(-9,9,-46,-34,3.8,W1,1,'화성 기지');RO.push([box(18.6,.4,12.6),0xdcd4c8,0,4,-40],[new T.SphereGeometry(4,18,7,0,PI*2,0,PI/2),0xa8f0c8,0,4.1,-40],[box(18.8,.5,.3),OR,0,3.6,-33.8]);F.push([box(17.4,.1,11.4),0xe0d6ca,0,.02,-40],[box(3,.12,11.4),OR,0,.02,-40]);
+ for(const t of[-1,1])for(let i=0;i<3;i++){const z=-37-i*3;post(t*6.6,z,.9);q.push([box(3,.6,1.4),0x6b3d22,t*6.6,.3,z]);for(let j=-1;j<2;j++)q.push([ball(.34,8),[0x5ac06a,0x7ad85a,0xff6b5a][(i+j+4)%3],t*6.6+j*.9,.85,z],[cone(.16,.5,5),0x3f9a4d,t*6.6+j*.9,1.3,z])}
+ // 태양 전지판, 안테나
+ for(const[x,z]of[[-27,-6],[-27,-10],[28,-8],[28,-4]]){post(x,z,.7);q.push([cyl(.08,.1,1.6,6),IRON,x,.8,z],[box(3.2,.12,2),0x23408a,x,1.8,z,.5]);GL.push([box(2.9,.13,.06),0x8ad0ff,x,1.82,z,.5])}
+ post(31,-30,1.4);q.push([cyl(.5,1.2,4,10),W1,31,2,-30],[new T.SphereGeometry(2.4,16,7,0,PI*2,0,PI/2.6),W1,31,5.4,-30,2.3,0,0],[cone(.14,2,6),OR,31,6,-29]);GL.push([ball(.25,8),0xff4a4a,31,6.6,-28.3]);
+ for(let i=0;i<34;i++){const x=rnd(46,-46),z=rnd(46,-46);if(Math.hypot(x,z+5)>17&&!(Math.abs(x)<11&&z<-32))q.push([rock(rnd(.8,.25)),i%2?0xa8502e:0xc4683a,x,.1,z,x,z])}
+ // 모래 회오리와 탐사차
+ const dust=geo([0,1,2,3,4,5].map(i=>[ring(.5+i*.34,.13+i*.02,14),[0xf0b080,0xe09a68][i%2],Math.sin(i)*.15,.4+i*.75,Math.cos(i)*.15,PI/2,.12*(i%2?1:-1)]),false);for(let i=0;i<3;i++)X.spin.push({g:dust,f:(m,t)=>{const a=t*(.1+i*.03)+i*2.1,r=20+i*8;m.position.set(Math.sin(a)*r,0,Math.cos(a*1.3)*r);m.rotation.y=t*7}});
+ X.spin.push({g:geo([[box(2.4,.35,1.5),W1,0,.95,0],[box(1.9,.1,1.9),0x23408a,-.2,1.35,0],[cyl(.06,.06,1.3,6),IRON,.95,1.7,0],[box(.5,.3,.34),W1,.98,2.4,0],[ball(.1,6),0x2a2a38,1.24,2.4,0],...[-.9,0,.9].flatMap(x=>[-.9,.9].map(z=>[cyl(.4,.4,.35,10),0x3a3440,x,.4,z,PI/2]))]),f:(m,t)=>{const a=t*.14+1;m.position.set(Math.sin(a)*15,0,Math.cos(a)*15);m.rotation.y=a}})};
+
+planet('saturn',{n:'토성',to:'토성으로',stars:1,grav:12,th:{k:'st',sky:0x2c1f52,ground:0xe6cc90,path:0xc9a564,tree:0xffd86a,rock:0xb8935a,skin:0xffe28a,cloth:0x6a3fa0,head:'skull'},
+ far:b=>{const q=[];for(let i=0;i<5;i++)q.push([new T.RingGeometry(74+i*7.5,80+i*7.5,120,1),[0xf2dca8,0xcfae78,0xffeec4,0xb8945e,0xe2c48a][i],0,0,0]);const m=new T.Mesh(geo(q,false),new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide,transparent:true,opacity:.8,depthWrite:false}));m.rotation.set(-1.18,.24,0);m.position.y=-8;b.add(m,farBall('moon',.34,46,44,-82),farBall('neptune',.14,-50,50,-76))}});
+BUILD.saturn=({q,F,GL,RO,rnd,solid,room,post,X})=>{const GD=0xffc62e,IV=0xfff0cc;
+ // 줄무늬 땅
+ for(let i=-5;i<6;i++)F.push([box(95.6,.05,1.6+(i&1)),[0xf4dfae,0xd4b06e][i&1],0,0,i*8.6+2]);
+ const cry=(x,z,s)=>{post(x,z,.9*s);for(let i=0;i<5;i++){const a=i*1.3,l=(1.7+i%3*.8)*s;GL.push([cone(.32*s,l,5),[0xffe28a,0xffb44a,0xfff6d0][i%3],x+Math.sin(a)*.5*s,l*.4,z+Math.cos(a)*.5*s,Math.cos(a)*.35,0,-Math.sin(a)*.35])}},
+  pil=(x,z,h)=>{post(x,z,.8);q.push([box(1.7,.4,1.7),GD,x,.2,z],[cyl(.5,.58,h,10),IV,x,h/2,z],[box(1.6,.4,1.6),GD,x,h,z]);GL.push([ball(.38,10),0xffe98a,x,h+.6,z]);q.push([ring(.75,.08,20),0xd9a860,x,h+.6,z,1.25])};
+ for(const s of[-1,1])for(const z of[-27,-18,12,21])pil(s*9,z,4.2);for(const[x,z,h]of[[-24,-8,3],[-26,-13,4.6],[24,10,3.4],[28,7,4.8]])pil(x,z,h);
+ for(const[x,z,s]of[[-16,-22,1.2],[17,-10,1],[-18,6,1.1],[18,20,1.4],[-26,30,1.5],[30,-32,1.6],[-38,-36,1.3],[40,18,1.4],[2,34,1.2],[-42,12,1.2]])cry(x,z,s);
+ room(-9,9,-46,-34,4.4,IV,1,'토성 신전');RO.push([box(19,.5,13),GD,0,4.6,-40],[new T.SphereGeometry(4.4,20,8,0,PI*2,0,PI/2),0xe2b868,0,4.8,-40],[ring(6.2,.5,40),0xf6dca0,0,6.2,-40,1.45]);F.push([box(17.4,.1,11.4),0xf6e6c0,0,.04,-40],[box(3,.12,11.4),0x8a4fc0,0,.04,-40]);
+ for(const t of[-1,1])for(const z of[-37,-43]){post(t*5.6,z,.7);q.push([cyl(.45,.55,4,10),IV,t*5.6,2,z],[cyl(.7,.6,.3,10),GD,t*5.6,.15,z])}post(0,-44,1.4);q.push([box(3,.7,1.6),GD,0,.35,-44]);GL.push([ball(.8,14),0xffd070,0,2,-44],[ring(1.3,.13,28),0xfff0c0,0,2,-44,1.3]);
+ // 하늘에 떠다니는 고리 조각과 섬
+ const chunk=geo([[rock(1.2),0xb8935a,0,0,0,1,2,0,1.3,.8,1],[rock(.7),0xe2c48a,1.1,.5,.3,2,1],[rock(.5),0xfff0cc,-1,.4,-.4]]);for(let i=0;i<7;i++)X.spin.push({g:chunk,f:(m,t)=>{const a=t*.07+i*PI*2/7,r=21+i%3*5;m.position.set(Math.sin(a)*r,7+i%3*1.6+Math.sin(t*.8+i)*.6,Math.cos(a)*r);m.rotation.set(t*.3+i,t*.2,0)}});
+ const isle=geo([[cyl(2.6,2.2,.8,10),0xe6cc90,0,0,0],[cone(2.2,2.8,9),0xb8935a,0,-1.8,0,PI],[cyl(.3,.36,1.6,8),IV,0,1.2,0],[ball(.7,10),GD,0,2.3,0],[ring(1.2,.1,24),0xfff0c0,0,2.3,0,1.3]]);for(const[x,z]of[[-30,-24],[33,28],[-14,42]])X.spin.push({g:isle,f:(m,t)=>{m.position.set(x,7+Math.sin(t*.6+x)*.8,z);m.rotation.y=t*.15}})};
+
+planet('neptune',{n:'해왕성',to:'해왕성으로',stars:1,grav:15,th:{k:'np',ice:1,sky:0x143a80,ground:0xb4e2f4,path:0x8ac4e4,tree:0x7ae0ff,rock:0x6aa8d8,skin:0x7ad0ff,cloth:0x24408a,head:'orc'},
+ far:b=>{b.add(farBall('moon',.5,44,42,-80));const g=new T.PlaneGeometry(150,26,40,1),p=g.attributes.position,C=new Float32Array(p.count*4);for(let i=0;i<p.count;i++){const x=p.getX(i),up=p.getY(i)>0;p.setZ(i,-88+Math.sin(x*.09)*9);p.setY(i,(up?56:30)+Math.sin(x*.07+1)*6);_c.set(up?0x8a6aff:0x6affc0);C.set([_c.r,_c.g,_c.b,up?0:.55*Math.max(0,1-Math.abs(x)/78)],i*4)}g.setAttribute('color',new T.BufferAttribute(C,4));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,fog:false,side:T.DoubleSide,depthWrite:false}));m.position.x=-14;b.add(m)}});
+BUILD.neptune=({q,F,GL,RO,rnd,solid,room,post,X})=>{const IC=0xdff5ff,B1=0x8fd0f0;
+ const spire=(x,z,s)=>{post(x,z,1.3*s);for(let i=0;i<6;i++){const a=i*1.1,l=(i?2.2+i%3*1:5.4)*s,d=i?.85*s:0;q.push([cone((i?.5:.95)*s,l,6),[0xdff5ff,0x9ad8f6,0x6ab8ea][i%3],x+Math.sin(a)*d,l*.45,z+Math.cos(a)*d,Math.cos(a)*(i?.28:0),0,-Math.sin(a)*(i?.28:0)])}GL.push([cone(.22*s,1.4*s,5),0xaaffff,x+.9*s,.6*s,z+.7*s,.3,0,-.4])};
+ for(const[x,z,s]of[[-17,-18,1.1],[18,-20,1.3],[-20,5,1.2],[21,4,1],[-15,24,1.1],[16,27,1.3],[-33,-28,1.7],[36,-34,1.6],[-40,14,1.5],[41,16,1.3],[-30,40,1.2],[34,41,1.5],[3,39,1]])spire(x,z,s);
+ // 얼음 호수
+ for(const[x,z,r]of[[-9,-9,3],[10,10,2.6],[-26,-10,4],[28,24,4.4],[-6,31,2.6]])F.push([cyl(r+.3,r+.3,.05,22),0xf2fcff,x,0,z],[cyl(r,r,.07,22),0x5ab4e8,x,0,z],[box(r*1.1,.08,.1),0xc8f0ff,x,0,z,0,.6],[box(r*.8,.08,.1),0xc8f0ff,x+.4,0,z+.5,0,-.5]);
+ // 얼음집
+ for(const[x,z]of[[-31,0],[32,-6],[-34,-6]]){post(x,z,2.7);q.push([new T.SphereGeometry(2.6,14,7,0,PI*2,0,PI/2),IC,x,0,z],[cyl(1,1,1.8,12),B1,x,.5,z+2.3,PI/2],[cyl(.7,.7,1.84,12),0x1c3a6a,x,.5,z+2.32,PI/2])}
+ // 물을 뿜는 구멍: 밟으면 높이 솟는다
+ X.pads.push([-10,-20],[10,-16],[-12,14],[13,-2],[24,-12],[-24,20]);for(const[x,z]of X.pads){F.push([cyl(1.5,1.6,.3,18),IC,x,0,z],[cyl(1.15,1.15,.34,18),0x2a7ad0,x,0,z],[cyl(.6,.6,.36,14),0xaaffff,x,0,z]);X.spin.push({g:jetG??=geo([[cyl(.2,.5,2.2,10),0xbff4ff,0,1.1,0],[ball(.5,8),0xffffff,0,2.3,0],[ball(.32,8),0xdff8ff,.45,2,.1],[ball(.3,8),0xdff8ff,-.4,1.9,.2]],false),f:(m,t)=>{const k=Math.max(.02,Math.sin(t*1.7+x));m.position.set(x,0,z);m.scale.set(.6+k*.5,k,.6+k*.5)}})}
+ room(-9,9,-46,-34,4,0xa8dcf4,1,'얼음 동굴');RO.push([box(18.6,.4,12.6),IC,0,4.2,-40]);for(let i=0;i<14;i++)RO.push([cone(.7+i%3*.3,1.6+i%4*.7,6),i%2?IC:B1,-8.4+i*1.3,5,-40+(i%3-1)*3.6]);F.push([box(17.4,.1,11.4),0xc8ecfa,0,.02,-40],[box(3,.12,11.4),0x4a9ae0,0,.02,-40]);for(const t of[-1,1]){post(t*6.4,-43,1);GL.push([cone(.6,3,6),0x8affff,t*6.4,1.4,-43],[cone(.35,1.9,6),0xc0a0ff,t*5.6,.9,-42.5,.2,0,t*.3]);post(t*6.6,-37,.9);q.push([rock(1.1),0x6ab8ea,t*6.6,.5,-37])}
+ for(let i=0;i<24;i++){const x=rnd(46,-46),z=rnd(46,-46);if(Math.hypot(x,z+5)>17&&!(Math.abs(x)<11&&z<-32))q.push([rock(rnd(.7,.25)),i%2?0xdff5ff:0x8fc8ea,x,.1,z,x,z])}};
+let jetG=null;
+
+planet('venus',{n:'금성',to:'금성으로',grav:21,th:{k:'vn',sky:0xe8933a,ground:0x8a5238,path:0x6a3a2a,tree:0xff7a2a,rock:0x6a3a2c,skin:0xff6a3a,cloth:0x3a1a2a,head:'demon'},far:b=>b.add(farBall('earth',.13,34,50,-88))});
+BUILD.venus=({q,F,GL,RO,rnd,solid,room,post,X})=>{const DK=0x4a2a26,BR=0x6e3e30;
+ // 용암 웅덩이와 갈라진 땅
+ for(const[x,z,r]of[[-10,-11,2.2],[11,-5,1.9],[-8,15,2.3],[12,19,2.6],[-28,-16,4],[30,-20,3.4],[-34,20,4.2],[34,34,4.4],[2,36,2.8]]){F.push([ring(r,.4,18),DK,x,.02,z,PI/2]);GL.push([cyl(r,r,.06,20),0xff6a1a,x,.01,z],[cyl(r*.6,r*.55,.08,16),0xffb52e,x+.2,.01,z],[cyl(r*.25,r*.25,.1,10),0xffef9a,x-.2,.01,z+.2])}
+ for(let i=0;i<16;i++){const x=rnd(44,-44),z=rnd(44,-44);if(Math.hypot(x,z+4)>9&&!(Math.abs(x)<12&&z<-31)){const a=rnd(PI);for(let j=0;j<4;j++)GL.push([box(1.7,.05,.14),0xff8a2a,x+Math.sin(a)*j*1.4,.01,z+Math.cos(a)*j*1.4,0,a+PI/2+(j%2?.5:-.5)])}}
+ const volc=(x,z,s)=>{post(x,z,3.2*s);q.push([cyl(1.1*s,3.4*s,4.6*s,11),BR,x,2.3*s,z],[cyl(1.15*s,1.5*s,.6*s,11),DK,x,4.5*s,z]);GL.push([cyl(.9*s,.9*s,.1,11),0xffb52e,x,4.82*s,z]);for(let i=0;i<4;i++){const a=i*1.57+x;GL.push([cyl(.13*s,.3*s,3.9*s,6),i%2?0xff6a1a:0xff9a2a,x+Math.sin(a)*1.98*s,2.75*s,z+Math.cos(a)*1.98*s,-Math.cos(a)*.47,0,Math.sin(a)*.47])}
+  for(let k=0;k<3;k++)X.spin.push({g:puffG??=geo([[ball(1,9),0x6a4a46],[ball(.7,8),0x7e5a52,.8,.2,.2],[ball(.6,8),0x5a3e3c,-.7,.1,-.2]],false),f:(m,t)=>{const u=(t*.16+k/3+x*.1)%1,v=u<0?u+1:u;m.position.set(x+v*2.4,4.8*s+v*7,z);m.scale.setScalar(s*(.35+v*1.3)*Math.min(1,(1-v)*4))}})};
+ for(const[x,z,s]of[[-20,-24,1.1],[22,-26,1.2],[-23,6,1],[25,8,1.3],[-38,-36,1.5],[40,-4,1.2],[-16,34,1.2],[20,40,1]])volc(x,z,s);
+ const spike=(x,z,s)=>{post(x,z,.9*s);for(let i=0;i<4;i++)q.push([cone(.55*s,(3.4-i*.6)*s,5),i%2?BR:DK,x+Math.sin(i*1.7)*.6*s,(1.5-i*.25)*s,z+Math.cos(i*1.7)*.6*s,Math.cos(i*1.7)*.2,0,-Math.sin(i*1.7)*.2])};for(const[x,z,s]of[[-17,-5,1],[17,-13,1.2],[17,2,.9],[-15,23,1.1],[16,28,1.2],[-30,34,1.3],[36,20,1.1],[-42,4,1.2],[8,42,1]])spike(x,z,s);
+ room(-9,9,-46,-34,4,BR,1,'용암 대장간');RO.push([box(18.8,.5,12.8),DK,0,4.2,-40],[cyl(1,1.3,3,10),BR,5.6,5.6,-43]);RO.push([cyl(.8,.8,.1,10),0xffb52e,5.6,7.12,-43]);F.push([box(17.4,.1,11.4),0x5a3830,0,.02,-40],[box(3,.12,11.4),0xa83a2a,0,.02,-40]);post(5.6,-43,1.7);q.push([box(3,2.6,2.6),DK,5.6,1.3,-43.4]);GL.push([box(1.7,1.2,.1),0xff8a2a,5.6,1,-42.05]);post(-5.6,-42,1.1);q.push([cyl(.7,.9,.8,10),0x6b3d22,-5.6,.4,-42],[box(1.9,.5,.8),IRON,-5.6,1.05,-42],[cone(.35,1,6),IRON,-6.9,1.1,-42,0,0,PI/2]);
+ for(let i=0;i<24;i++){const x=rnd(46,-46),z=rnd(46,-46);if(Math.hypot(x,z+5)>17&&!(Math.abs(x)<11&&z<-32))q.push([rock(rnd(.8,.3)),i%2?DK:BR,x,.1,z,x,z])}};
+let puffG=null;
+/* ───────── 우주 여행 ─────────
+   달 → 지구: 달나라에서 시작한 곳부터 SKYD 만큼 가면 빛나는 선이 있고, 그 너머에서 점프한다
+   지구 → 달: 지구에 서 있는 로켓 옆에서 점프한다
+   묠니르: 공중에서 한 번 더 점프하면 다른 행성으로 간다
    악당과 병사, 잡은 수, 체력은 그대로 따라온다. 같이 싸울 때는 방장이 정하고 모두 함께 간다 */
-const SKYD=100,FLY=2.5,DROP=1.5;
-Object.defineProperty(MAPS,'earth',{value:{n:'지구',th:THEMES[0],make:()=>field(1)}}); // 맵 고르기에는 안 나온다
-// 상금과 임무에서는 달에서 이긴 것으로 친다
-const warMap=()=>B.map=='earth'?'moon':B.map;
-const moonWay=()=>Math.hypot(P.x,P.z-5),canTrip=()=>B.map=='moon'&&B.mode!='duel'&&!B.end&&!B.trip;
+const SKYD=100,FLY=2.5,DROP=1.5,RK0=[6,-3],RKR=3.4;
+MAPS.moon.to='달로';MAPS.moon.grav=10;
+Object.defineProperty(MAPS,'earth',{value:{n:'지구',to:'지구로',th:THEMES[0],make:()=>field(1)}}); // 맵 고르기에는 안 나온다
+const PLS=['mars','saturn','neptune','venus','earth'],canLand=id=>id=='moon'||PLS.includes(id);
+// 상금과 임무에서는 처음에 고른 맵에서 이긴 것으로 친다
+const warMap=()=>B.home||B.map;
+const moonWay=()=>Math.hypot(P.x,P.z-5),canTrip=()=>B.mode!='duel'&&!B.end&&!B.trip&&!L.real&&!B.land;
+const hasMjol=()=>S.eq.split('+').includes('mjol'),canMjol=()=>hasMjol()&&canTrip()&&B.t>(B.tc||0);
+const rkWay=()=>B.rk&&!B.rk.away?Math.max(0,Math.hypot(P.x-B.rk.x,P.z-B.rk.z)-RKR):1e9;
+const nextStar=()=>{const i=PLS.indexOf(B.map);return PLS[i<0?Math.random()*4|0:(i+1)%PLS.length]};
 $('mini').insertAdjacentHTML('afterend','<b id="far" hidden></b>');
 // 새 전쟁이 시작될 때마다
-function spaceReset(){NET.ask=0;$('hud').classList.remove('fly');$('white').style.opacity=0;B.near=0;if(B.map!='moon'||B.mode=='duel')return;
+function spaceReset(){NET.ask=0;NET.asks={};$('hud').classList.remove('fly');$('white').style.opacity=0;B.home=Object.keys(MAPS).includes(B.map)||B.map=='real'?B.map:B.map=='earth'?'moon':'field';if(B.mode!='duel')spaceSet()}
+// 달의 빛나는 선, 지구의 로켓
+function spaceSet(){B.near=0;if(B.map=='earth'){B.rk={m:rocketMesh(),x:RK0[0],z:RK0[1]};B.rk.m.position.set(B.rk.x,0,B.rk.z);B.sc.add(B.rk.m)}if(B.map!='moon')return;
  const q=[[new T.RingGeometry(SKYD,SKYD+.7,180).rotateX(-PI/2),0x8affff,0,.07,0],[new T.RingGeometry(SKYD+1.3,SKYD+1.6,180).rotateX(-PI/2),0x3fa8ff,0,.07,0]];
  for(let i=0;i<72;i++){const a=i*PI/36,x=Math.sin(a)*(SKYD+.4),z=Math.cos(a)*(SKYD+.4);q.push([cyl(.16,.24,1.5,8),0xe6eaf4,x,.75,z],[ball(.34,10),i%2?0x8affff:0xffe98a,x,1.75,z]);
   for(let j=0;j<2;j++)q.push([plate([[0,1],[.9,0],[.9,-.5],[0,.5],[-.9,-.5],[-.9,0]],.05),0x8affff,Math.sin(a+PI/72)*(SKYD+3+j*1.6),.1,Math.cos(a+PI/72)*(SKYD+3+j*1.6),PI/2,0,-a-PI/72])}
  B.gate=mesh(geo(q,false),glowMat,false);B.gate.position.z=5;B.sc.add(B.gate)}
-function spaceHud(){const on=B.map=='moon'&&B.mode!='duel'&&!B.end,d=on?Math.max(0,Math.ceil(SKYD-moonWay())):-1;if(d==B.farD)return;B.farD=d;const e=$('far'),b=$('bJ');e.hidden=!on;e.textContent=d?'지구까지 '+d+'m':'점프! 지구로!';e.classList.toggle('on',!d);b.classList.toggle('sky',!d);b.children[1].textContent=d?'점프':'지구로!';
- if(d>0&&d<=50&&B.near<1){B.near=1;say('지구까지 50m!',1.4)}if(!d&&B.near<2){B.near=2;say('점프하면 지구로!',2.4);sfx.up()}}
-// 점프를 눌렀을 때. 날아가기 시작하면 참
-function skyJump(){if(!canTrip()||moonWay()<SKYD)return false;if(NET.role=='guest'){NET.ask=1;return false}tripGo();return true}
-function tripGo(who=''){skillsOff();endOff();clearIn();for(const s of[...B.shots,...B.mine])B.sc.remove(s.m);B.shots=[];B.mine=[];for(const r of B.rings){r.fn=null;r.t=0}if(B.gift)B.gift.t=0;
+let rocketG=null,flameG=null;
+function rocketMesh(){rocketG??=geo([[cyl(1.9,2.1,.3,16),0x6a6c80,0,.15,0],[cyl(1.05,1.3,5,16),0xffffff,0,3.9,0],[cone(1.05,2.1,16),0xe0403a,0,7.45,0],[cyl(1.32,.95,.8,14),IRON,0,1.1,0],[cyl(1.14,1.18,.45,16),0xe0403a,0,5.1,0],[cyl(1.24,1.28,.3,16),0xffc62e,0,2.4,0],[ring(.5,.1,18),GOLDC,0,4.2,1.1],[ball(.45,12),0x8ae0ff,0,4.2,1.02,0,0,0,1,1,.4],[ball(.14,8),0xffe14a,0,8.55,0],...[0,1,2,3].map(i=>[plate([[0,0],[1.35,-1.5],[1.35,-2.5],[0,-1.7]],.16),0xe0403a,Math.cos(i*PI/2+.78)*1.05,2.9,-Math.sin(i*PI/2+.78)*1.05,0,i*PI/2+.78])]);
+ flameG??=geo([[cone(.8,2.8,10),0xff7a1a,0,-1,0,PI],[cone(.5,1.9,10),0xffd24a,0,-.6,0,PI],[cone(.25,1.1,8),0xffffff,0,-.3,0,PI]],false);const g=new T.Group,m=mesh(rocketG),f=mesh(flameG,glowMat,false);m.castShadow=true;f.visible=false;f.position.y=.7;g.add(m,f);g.fl=f;return g}
+// 달에 내려 준 로켓은 다시 날아간다. 서 있는 로켓은 가끔 김을 뿜는다
+function spaceTick(dt){const r=B.rk;if(!r)return;if(r.away){r.away+=dt;const k=Math.max(0,r.away-1);r.m.fl.visible=true;r.m.fl.scale.y=.8+Math.random()*.5;r.m.position.y=k*k*9;if(k<1.5)B.bits.add(r.x+rnd(.8,-.8),.3+r.m.position.y,r.z+rnd(.8,-.8),rnd(3,-3),rnd(1),rnd(3,-3),0xffffff,.6,1.5,0);if(k>2.4){B.sc.remove(r.m);B.rk=null}}else if(Math.random()<dt*5)B.bits.add(r.x+rnd(1.6,-1.6),.3,r.z+rnd(1.6,-1.6),rnd(.6,-.6),1.3,rnd(.6,-.6),0xffffff,.8,1.2,0)}
+function spaceHud(){const mj=canMjol(),moon=B.map=='moon'&&canTrip(),d=moon?Math.ceil(Math.max(0,SKYD-moonWay())):B.rk&&!B.rk.away&&canTrip()?Math.ceil(rkWay()):-1,up=mj&&P.y>.2&&!P.slam,go=up?'우주로!':d==0&&P.y<=0?(moon?'지구로!':'달로!'):'점프',
+  t=d==0?(moon?'점프! 지구로!':'점프! 달로!'):mj&&(d<0||d>=SKYD)?'점프 두 번! 행성':d>0?(moon?'지구까지 ':'로켓까지 ')+d+'m':'',key=go+t;if(key!=B.hkey){B.hkey=key;const e=$('far'),b=$('bJ');e.hidden=!t;e.textContent=t;e.classList.toggle('on',!d||t.includes('두 번'));b.classList.toggle('sky',go!='점프');b.children[1].textContent=go}
+ if(moon&&d>0&&d<=50&&B.near<1){B.near=1;say('지구까지 50m!',1.4)}if(!d&&B.near<2){B.near=2;say(moon?'점프하면 지구로!':'점프하면 달로!',2.4);sfx.up()}if(mj&&!B.mjt&&B.t>5){B.mjt=1;say('점프 두 번! 다른 행성으로!',2.6)}}
+// 점프를 눌렀을 때. 날아가기 시작하면 참. 손님은 방장에게 부탁한다: 1 지구로, 2 다른 행성으로, 3 달로
+const askTrip=k=>{if(NET.role=='guest'){NET.an=(NET.an||0)+1;NET.ask=NET.an*10+k;return false}return tripFor(k)};
+function tripFor(k,who){if(!canTrip())return false;const to=k==1?B.map=='moon'&&'earth':k==3?B.map=='earth'&&'moon':k==2&&B.t>(B.tc||0)&&nextStar();if(!to)return false;tripGo(to,who);return true}
+const skyJump=()=>canTrip()&&(B.map=='moon'&&moonWay()>=SKYD?askTrip(1):rkWay()<=0&&askTrip(3)),starJump=()=>canMjol()&&askTrip(2);
+// 친구의 부탁은 한 번씩만 들어준다
+function heardAsk(p,e){if(!Number.isInteger(e)||NET.asks[p.peer]===e)return;NET.asks[p.peer]=e;tripFor(e%10,nameOf(p))}
+function tripGo(to,who=''){skillsOff();endOff();clearIn();for(const s of[...B.shots,...B.mine,...B.balls])B.sc.remove(s.m);B.shots=[];B.mine=[];B.balls=[];for(const r of B.rings){r.fn=null;r.t=0}if(B.gift)B.gift.t=0;if(B.rk?.away){B.sc.remove(B.rk.m);B.rk=null}
  if(P.dead){P.dead=undefined;P.hp=P.max*.6}Object.assign(P,{atk:-1,roll:0,spin:0,vy:0,slam:0,air:0,top:0,kx:0,kz:0,inv:9});P.f.g.rotation.x=P.f.s.rotation.x=0;P.f.b.rotation.set(0,0,0);B.freeze=0;B.stop=0;
- B.trip={t:0,y:P.y};P.face=Math.atan2(-34,-92);$('hud').classList.add('fly');say(who?'다 같이 지구로!':'지구로 출발!',1.8);B.bits.burst(P.x,.3,P.z,B.th.path,30,9,1.6);wave(5,0x8affff,.6);tone(180,2.2,'sawtooth',.07,1500);noise(2.2,500,.22,3200)}
-// 바탕만 지구로 갈아 끼우고, 움직이는 것은 모두 옮긴다
-function toEarth(){const old=B.sc,fix=new Set(B.fix);if(B.gate){old.remove(B.gate);B.gate.geometry.dispose();B.gate=null}const mv=old.children.filter(o=>!fix.has(o));TILE=MAPS.earth.tile||96;const F=MAPS.earth.make();
- for(const o of fix)o.traverse(m=>{if(m.isLight)m.dispose?.();m.geometry?.dispose()});Object.assign(B,{X:undefined,rooms:undefined,in:undefined,see:undefined},F,{map:'earth',fix:[...F.sc.children]});for(const o of mv)B.sc.add(o);MINI.b=null;
- const i=NET.role?Math.max(0,mates(NET.pt).map(p=>p.peer).sort().indexOf(me())):0;P.x=[0,-3,3,-6][i%4];P.z=5;P.face=PI;warp(P);$('wn').textContent=B.n+'. 지구';
+ const rk=B.map=='earth'&&to=='moon'&&!!B.rk,mj=!rk&&hasMjol();if(rk){P.x=B.rk.x;P.z=B.rk.z;P.y=0;warp(P);P.f.g.visible=false}
+ // 가려는 별과, 올라갈수록 까매지는 우주
+ let e=B.back.earth;if(!e||to!='earth'){if(e)e.visible=false;e=makeGlobe(to);B.back.add(e)}const back=[...B.back.children],sh=new T.Mesh(new T.SphereGeometry(126,24,14),new T.MeshBasicMaterial({color:0x0a0d24,side:T.BackSide,transparent:true,opacity:0,fog:false,depthWrite:false})),st=starField(122);st.material.opacity=0;sh.renderOrder=-8;B.back.add(sh,st);
+ B.trip={t:0,y:P.y,to,rk,mj,e,sh,st,low:back.filter(o=>o!=e&&o.renderOrder!=-9),sky:B.sc.fog.color.clone()};P.face=Math.atan2(-34,-92);$('hud').classList.add('fly');
+ say((who?'다 같이 ':'')+MAPS[to].to+(who?'!':' 출발!'),1.8);B.bits.burst(P.x,.3,P.z,B.th.path,30,9,1.6);wave(5,mj?0xffe98a:0x8affff,.6);if(mj)for(const[x,z]of[[0,0],[2,1],[-2,1]])bolt(P.x+x,P.z+z);tone(180,2.2,'sawtooth',.07,1500);noise(2.2,500,.22,3200)}
+// 바탕만 갈아 끼우고, 움직이는 것은 모두 옮긴다
+function toMap(to){const old=B.sc,fix=new Set(B.fix),from=B.map;if(B.gate){old.remove(B.gate);B.gate.geometry.dispose();B.gate=null}if(B.rk&&!B.trip.rk){old.remove(B.rk.m);B.rk=null}if(B.folk){for(const f of B.folk)old.remove(f.f.g,f.c,f.m);B.folk=null}const mv=old.children.filter(o=>!fix.has(o));TILE=MAPS[to].tile||96;const F=MAPS[to].make?MAPS[to].make():town(B.n,to);
+ for(const o of fix)o.traverse(m=>{if(m.isLight)m.dispose?.();m.geometry?.dispose()});Object.assign(B,{X:undefined,rooms:undefined,in:undefined,see:undefined,ate:undefined},F,{map:to,fix:[...F.sc.children]});for(const o of mv)B.sc.add(o);MINI.b=null;NET.ask=0;const keepRk=B.rk;spaceSet();if(keepRk)B.rk=keepRk;
+ const i=NET.role?Math.max(0,mates(NET.pt).map(p=>p.peer).sort().indexOf(me())):0;P.x=[0,-3,3,-6][i%4];P.z=5;P.face=PI;warp(P);$('wn').textContent=B.n+'. '+MAPS[to].n;
  for(const u of B.units){if(u==P)continue;if(u.rem){u.x=u.tx=0;u.z=u.tz=5}else for(let j=0;j<14;j++){const a=rnd(PI*2),d=u.team?rnd(21,14):rnd(7,3.5);u.x=Math.sin(a)*d;u.z=5+Math.cos(a)*d;if(clear(u.x,u.z))break}u.px=u.x;u.pz=u.z;u.tgt=null;u.way=null;u.atk=-1;u.kx=u.kz=0;warp(u);u.f.g.position.x=u.x;u.f.g.position.z=u.z}if(B.pet){const q=petSpot(P);B.pet.position.set(q.x,0,q.z)}}
-function tripUp(dt){const q=B.trip,f=P.f;q.t+=dt;const a=q.t/FLY,b=(q.t-FLY)/DROP;if(a>=1&&!q.on){q.on=1;toEarth();noise(1.5,2600,.25,300);say('지구다!',1.3)}
- P.y=a<1?q.y+36*a*a:38*Math.max(0,1-b*b);$('white').style.opacity=a<1?clamp((a-.82)/.18,0,1):clamp(1-b*2.2,0,1);f.g.position.set(P.x,P.y,P.z);f.g.rotation.y=P.face;
- // 주먹을 뻗고 날아가고, 빙글빙글 돌며 떨어진다
- f.aR.rotation.x=-2.9;f.w.rotation.x=.4;f.aL.rotation.x=a<1?.35:-2.6;f.lL.rotation.x=.25+Math.sin(q.t*16)*.15;f.lR.rotation.x=.25-Math.sin(q.t*16)*.15;f.s.rotation.x=a<1?.3*Math.min(1,a*3):PI*4*Math.min(1,b);
- for(let i=0;i<3;i++)B.bits.add(P.x+rnd(.5,-.5),P.y+(a<1?rnd(.3,-.4):rnd(2.4,1)),P.z+rnd(.5,-.5),rnd(.6,-.6),a<1?-4:5,rnd(.6,-.6),a<1?[0x8affff,0xffffff,0xffe98a][i]:[0xff7a1a,0xffc62e,0xffffff][i],.6,1.4,0);B.bits.up(dt);
- if(b<1)return;B.trip=null;f.s.rotation.x=0;f.g.position.y=P.y=P.vy=0;P.atk=-1;P.inv=2;P.jcd=.4;clearIn();$('hud').classList.remove('fly');$('white').style.opacity=0;B.shake=.6;sfx.boom();say('지구 도착!',2);wave(9,0xffc62e,.7);slash(fullG,P.x,P.z,0,5,0xffffff,.2,.5,.95).grow=5;B.bits.burst(P.x,.3,P.z,B.th.path,44,10,1.9);B.bits.burst(P.x,.5,P.z,0xff8a2a,26,8,1.5)}
-// 달에서 날아오르는 동안의 카메라: 등 뒤에서 커지는 지구를 본다. 떨어질 때는 늘 보던 시점
-function tripCam(dt){const q=B.trip,a=q.t/FLY;if(a>=1){battleCam1(dt,!q.cut);q.cut=1;return}const v=S.cam;S.cam=0;battleCam1(0,true);S.cam=v;const k=a*a*(3-2*a),e=B.back.earth,hx=Math.sin(P.face),hz=Math.cos(P.face),in1=Math.min(1,a*4);
- e.scale.setScalar(1+4.2*a*a*a);e.rotation.y=a*.5;e.position.set(-34,lerp(25,P.y+6,k),-92);_v.copy(cam.position);const d=tall?8.5:7;cam.position.set(lerp(_v.x,P.x-hx*d,in1),lerp(_v.y,P.y+1.2,in1),lerp(_v.z,P.z-hz*d,in1));cam.lookAt(P.x+hx*30*in1,lerp(P.y+1,P.y+4.5,in1),P.z+hz*30*in1);roam()}
+function tripUp(dt){const q=B.trip,f=P.f;q.t+=dt;const a=q.t/FLY,b=(q.t-FLY)/DROP;if(a>=1&&!q.on){q.on=1;toMap(q.to);noise(1.5,2600,.25,300);say(MAPS[q.to].n+'!',1.3)}
+ P.y=a<1?q.y+36*a*a:38*(q.rk?Math.max(0,1-b)**2:Math.max(0,1-b*b));$('white').style.opacity=a<1?clamp((a-.82)/.18,0,1):clamp(1-b*2.2,0,1);f.g.position.set(P.x,P.y,P.z);f.g.rotation.y=P.face;if(q.rk){f.g.visible=false;const m=B.rk.m;m.position.set(P.x,P.y,P.z);m.fl.visible=true;m.fl.scale.y=.9+Math.random()*.5;B.rk.x=P.x;B.rk.z=P.z}
+ // 주먹(묠니르는 망치)을 뻗고 날아가고, 빙글빙글 돌며 떨어진다
+ f.aR.rotation.x=-2.9;f.w.rotation.x=q.mj?3:.4;f.aL.rotation.x=a<1?.35:-2.6;f.lL.rotation.x=.25+Math.sin(q.t*16)*.15;f.lR.rotation.x=.25-Math.sin(q.t*16)*.15;f.s.rotation.x=a<1?.3*Math.min(1,a*3):PI*4*Math.min(1,b);
+ if(q.mj&&a<.9&&(q.z=(q.z||0)-dt)<=0){q.z=.16;B.bits.burst(P.x+rnd(.4,-.4),P.y+2.6,P.z,0xbfe8ff,5,6,1)}
+ for(let i=0;i<3;i++)B.bits.add(P.x+rnd(.5,-.5),P.y+(a<1||q.rk?rnd(.3,-.4):rnd(2.4,1)),P.z+rnd(.5,-.5),rnd(.6,-.6),a<1||q.rk?-4:5,rnd(.6,-.6),q.rk?[0xffffff,0xffc62e,0xff7a1a][i]:a<1?[q.mj?0x6fb8ff:0x8affff,0xffffff,0xffe98a][i]:[0xff7a1a,0xffc62e,0xffffff][i],.6,1.4,0);B.bits.up(dt);
+ if(b<1)return;B.trip=null;B.tc=B.t+4;f.s.rotation.x=0;f.g.visible=true;f.g.position.y=P.y=P.vy=0;P.atk=-1;P.inv=2;P.jcd=.4;clearIn();$('hud').classList.remove('fly');$('white').style.opacity=0;B.shake=q.rk?.2:.6;sfx.boom();say(MAPS[q.to].n+' 도착!',2);if(q.rk){P.z+=2.6;warp(P);f.g.position.z=P.z;B.rk.away=.01}
+ wave(9,0xffc62e,.7);slash(fullG,P.x,P.z,0,5,0xffffff,.2,.5,.95).grow=5;B.bits.burst(P.x,.3,P.z,B.th.path,44,10,1.9);if(q.mj)bolt(P.x,P.z);else B.bits.burst(P.x,.5,P.z,0xff8a2a,26,8,1.5)}
+// 날아오르는 동안의 카메라: 등 뒤에서 커지는 별을 본다. 떨어질 때는 늘 보던 시점
+function tripCam(dt){const q=B.trip,a=q.t/FLY;if(a>=1){battleCam1(dt,!q.cut);q.cut=1;if(q.rk)P.f.g.visible=false;return}const v=S.cam;S.cam=0;battleCam1(0,true);S.cam=v;const k=a*a*(3-2*a),e=q.e,hx=Math.sin(P.face),hz=Math.cos(P.face),in1=Math.min(1,a*4);
+ e.scale.setScalar(1+4.2*a*a*a);e.rotation.y=a*.5;e.position.set(-34,lerp(25,P.y+6,k),-92);const dark=clamp(a*2.2-.2,0,1);q.sh.material.opacity=q.st.material.opacity=dark;B.sc.fog.color.copy(q.sky).lerp(_c.set(0x0a0d24),dark);B.sc.background.copy(B.sc.fog.color);if(B.map!='moon')for(const o of q.low)o.position.y=(o.y0??=o.position.y)-90*a*a;
+ _v.copy(cam.position);const d=(tall?8.5:7)*(q.rk?1.7:1),u=q.rk?4:0;cam.position.set(lerp(_v.x,P.x-hx*d,in1),lerp(_v.y,P.y+1.2+u,in1),lerp(_v.z,P.z-hz*d,in1));cam.lookAt(P.x+hx*30*in1,lerp(P.y+1,P.y+4.5+u,in1),P.z+hz*30*in1);if(q.rk)P.f.g.visible=false;roam()}
 const battleCam1=battleCam;battleCam=(dt,snap)=>{if(B.trip&&!snap)tripCam(dt);else battleCam1(dt,snap)};
-
-/* 지구: 작은 세모로 나눈 공에 바다, 땅, 모래, 산, 얼음을 칠하고 구름과 푸른 빛을 두른다 */
-let earthG=null;
-function makeEarth(){const sun=new T.Vector3(.45,.55,.7).normalize(),wv=(x,y,z)=>Math.sin(x*2.1+1.3+Math.sin(y*2.7)*.8)*Math.cos(y*2.3-.4)+Math.sin(z*2.6+x*1.7+.7)*.8+Math.sin(x*5.3+y*4.1)*Math.cos(z*4.7+1)*.38,
-  paint=(g,f)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,C=new Float32Array(p.count*3),c=new T.Vector3;for(let i=0;i<p.count;i+=3){c.set(0,0,0);for(let j=0;j<3;j++)c.add(_v.fromBufferAttribute(p,i+j));c.normalize();_c.set(f(c)).multiplyScalar(.62+.46*Math.max(0,c.dot(sun)));for(let j=0;j<3;j++)_c.toArray(C,(i+j)*3)}g.setAttribute('color',new T.BufferAttribute(C,3));return g};
- if(!earthG){const ball0=new T.IcosahedronGeometry(13,16),p=ball0.attributes.position;
-  for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i).normalize();const h=wv(_v.x,_v.y,_v.z),k=13+Math.max(0,Math.min(.55,(h-.35)*.5));p.setXYZ(i,_v.x*k,_v.y*k,_v.z*k)}
-  const land=paint(ball0,c=>{const h=wv(c.x,c.y,c.z),a=Math.abs(c.y)+h*.04;return a>.9?0xffffff:h>1.25?0xa98a5c:h>.85?0x3fa04e:h>.42?0x66c35a:h>.33?0xf2dc9a:h>.1?0x46b4ee:0x2a86dc});
-  const q=[];for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,a=i*2.399+.6,r=Math.sqrt(1-y*y);if(Math.abs(y)>.86)continue;const n=3+i%3;for(let j=0;j<n;j++){const b=a+(j-n/2)*.13,x=Math.sin(b)*r*14.1,z=Math.cos(b)*r*14.1,s=(1.25-Math.abs(j-n/2+.5)*.32);q.push([new T.IcosahedronGeometry(s,1),0xffffff,x,y*14.1+Math.sin(j*2+i)*.35,z])}}
-  earthG={land,cloud:paint(geo(q,false),()=>0xffffff)}}
- const m=new T.MeshBasicMaterial({vertexColors:true,fog:false}),g=new T.Group,halo=new T.Mesh(new T.SphereGeometry(15.2,40,24),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,vertexShader:'varying vec3 n;varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n;varying vec3 v;void main(){float k=clamp(dot(n,v),0.,1.);gl_FragColor=vec4(.45,.8,1.,pow(k,1.6)*1.5);}'}));
- g.add(halo,new T.Mesh(earthG.land.clone(),m),new T.Mesh(earthG.cloud.clone(),m));return g}
+function starField(r,n=500){const s=[];for(let i=0;i<n;i++){const a=rnd(PI*2),y=rnd(1,-.15),k=Math.sqrt(Math.max(0,1-y*y));s.push(Math.sin(a)*k*r,y*r,Math.cos(a)*k*r)}const v=new T.BufferGeometry;v.setAttribute('position',new T.Float32BufferAttribute(s,3));return new T.Points(v,new T.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true}))}
+/* 별 모양: 작은 세모로 나눈 공에 바다와 땅, 줄무늬, 구덩이를 칠하고 구름이나 고리, 은은한 빛을 두른다 */
+const globeG={},GLOW={earth:[.45,.8,1],mars:[1,.6,.4],saturn:[1,.85,.5],neptune:[.4,.6,1],venus:[1,.7,.3]};
+function makeGlobe(id){const sun=new T.Vector3(.45,.55,.7).normalize(),wv=(x,y,z)=>Math.sin(x*2.1+1.3+Math.sin(y*2.7)*.8)*Math.cos(y*2.3-.4)+Math.sin(z*2.6+x*1.7+.7)*.8+Math.sin(x*5.3+y*4.1)*Math.cos(z*4.7+1)*.38,
+  paint=(g,f)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,C=new Float32Array(p.count*3),c=new T.Vector3;for(let i=0;i<p.count;i+=3){c.set(0,0,0);for(let j=0;j<3;j++)c.add(_v.fromBufferAttribute(p,i+j));c.normalize();_c.set(f(c)).multiplyScalar(.62+.46*Math.max(0,c.dot(sun)));for(let j=0;j<3;j++)_c.toArray(C,(i+j)*3)}g.setAttribute('color',new T.BufferAttribute(C,3));return g},
+  band=(c,a,n,w)=>a[Math.abs(Math.floor((c.y+Math.sin(c.x*5+c.z*3)*w+1.2)*n))%a.length],pit=c=>{let m=9;for(let i=0;i<22;i++){const y=1-2*(i+.5)/22,a=i*2.399,r=Math.sqrt(1-y*y);m=Math.min(m,Math.hypot(c.x-Math.sin(a)*r,c.y-y,c.z-Math.cos(a)*r)/(.13+i%4*.045))}return m},
+  LOOK={earth:c=>{const h=wv(c.x,c.y,c.z),a=Math.abs(c.y)+h*.04;return a>.9?0xffffff:h>1.25?0xa98a5c:h>.85?0x3fa04e:h>.42?0x66c35a:h>.33?0xf2dc9a:h>.1?0x46b4ee:0x2a86dc},
+   moon:c=>{const m=pit(c);return m<.72?0x8a8ca2:m<1?0xd8dae6:wv(c.x,c.y,c.z)>.6?0xa2a4b8:0xbcbece},
+   mars:c=>{const h=wv(c.x,c.y,c.z),m=pit(c);return Math.abs(c.y)+h*.04>.9?0xfff2e6:m<.6?0x8e3d22:h>.9?0x9a4526:h>.4?0xb8552e:h>-.3?0xd4723e:0xe89258},
+   saturn:c=>band(c,[0xf2dca8,0xe0bc7c,0xffeec4,0xcfa464,0xf0d296,0xd9b06e],9,.02),
+   neptune:c=>{const q=Math.hypot(c.x+.2,(c.y+.25)*1.8,c.z-.95);return q<.3?0x1c3a9a:band(c,[0x3a78e8,0x4f92f4,0x2f62d4,0x6ab0ff,0x3a78e8],7,.05)},
+   venus:c=>band(c,[0xf2b04a,0xe0903a,0xffd07a,0xd87a30,0xf6c060],8,.13)};
+ const G=globeG[id]??=(()=>{const g=new T.IcosahedronGeometry(13,16);if(id=='earth'){const p=g.attributes.position;for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i).normalize();const k=13+Math.max(0,Math.min(.55,(wv(_v.x,_v.y,_v.z)-.35)*.5));p.setXYZ(i,_v.x*k,_v.y*k,_v.z*k)}}
+  const out=[paint(g,LOOK[id])];if(id=='earth'){const q=[];for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,a=i*2.399+.6,r=Math.sqrt(1-y*y);if(Math.abs(y)>.86)continue;const n=3+i%3;for(let j=0;j<n;j++){const b=a+(j-n/2)*.13;q.push([new T.IcosahedronGeometry(1.25-Math.abs(j-n/2+.5)*.32,1),0xffffff,Math.sin(b)*r*14.1,y*14.1+Math.sin(j*2+i)*.35,Math.cos(b)*r*14.1])}}out.push(paint(geo(q,false),()=>0xffffff))}
+  if(id=='saturn')out.push(geo([0,1,2,3,4].map(i=>[new T.RingGeometry(16.4+i*2.1,18.2+i*2.1,80),[0xf2dca8,0xcfae78,0xffeec4,0xb8945e,0xe2c48a][i],0,0,0,-1.25,.22]),false));return out})(),g=new T.Group;
+ G.forEach((v,i)=>g.add(new T.Mesh(v.clone(),id=='saturn'&&i?ringMat:farMat)));const w=GLOW[id];if(w)g.add(new T.Mesh(new T.SphereGeometry(15.2,40,24),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,vertexShader:'varying vec3 n;varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 n;varying vec3 v;void main(){float k=clamp(dot(n,v),0.,1.);gl_FragColor=vec4(${w.map(x=>x.toFixed(2))},pow(k,1.6)*1.5);}`})));return g}
+const ringMat=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
 // 살아 있는 영웅 하나
 const aHero=()=>{const H=B.units.filter(u=>(u.hero||u.rem)&&!u.dead);return H[Math.random()*H.length|0]||P};
 // 새로 나오는 자리: 성 가까이에서는 성 앞, 멀리 나가면 영웅 둘레
@@ -1317,7 +1416,7 @@ train:()=>[[[rock(.4),0x3a3440],[rock(.2),0xff7a1a,.2,.14,.14],[rock(.16),0xffc6
 rocket:()=>[MSL(-.55,1.1),0xffb06a,0,1],
 cat:()=>[[[ball(.3,12),0x6ab8f0,0,0,0,0,0,0,.62,1.5,.95],[ball(.24,10),0xe8f6ff,0,-.02,.1,0,0,0,.6,1.45,.85],[plate([[0,0],[.3,-.32],[0,-.2],[-.3,-.32]],.06),0x3a86d0,0,-.38,0,0,PI/2],...[-1,1].map(s=>[ball(.055,7),0x1b1020,s*.14,.26,.12]),[plate([[0,-.14],[.24,-.06],[0,.2]],.05),0x3a86d0,0,0,-.22,0,PI/2]],0xbfe6ff]};
 // 누가 던지는지에 따라 고른다
-function throwOf(u){if(u.kind=='mage')return'orb';if(u.lord)return THROWS[u.lord]?u.lord:'rock';if(!u.boss)return'rock';return B.th.k===3?'ice':{goblin:'rock',orc:'axe',skull:'skull',demon:'fire'}[B.th.head]||'rock'}
+function throwOf(u){if(u.kind=='mage')return'orb';if(u.lord)return THROWS[u.lord]?u.lord:'rock';if(!u.boss)return'rock';return B.th.k===3||B.th.ice?'ice':{goblin:'rock',orc:'axe',skull:'skull',demon:'fire'}[B.th.head]||'rock'}
 // 빨간 원 r 로 물건을 던진다. 몸에 닿을 만큼 가까운 원은 직접 내려치는 것이라 던지지 않는다
 function lob(u,r){const x=r.m.position.x,z=r.m.position.z,far=Math.hypot(x-u.x,z-u.z);if(far<u.r+1.9)return;
  const k=throwOf(u),q=THROWS[k]=Array.isArray(THROWS[k])?THROWS[k]:THROWS[k](),g=foeWeapons['throw-'+k]??=geo(q[0]),F=Math.min(r.t,clamp(.4+far*.035,.5,.85)),s0=clamp(r.s*.62,.9,2.2)*(u.boss?1:.8),H=1.4+far*.2;let m=null,a,px=0,py=0,pz=0;
@@ -1533,10 +1632,10 @@ club:{n:'금 나와라 뚝딱',b:'금 나와라<br>뚝딱!',cd:16,f(){for(let i=
 mjol:{n:'천둥 심판',b:'천둥<br>심판',cd:15,f(){let k=0;every(1.8,.6,()=>{foesIn(P.x,P.z,13).forEach((u,i)=>{if(i<24)bolt(u.x,u.z);u.rem?sHit(u,1.6):hurt(u,u.max*3,0,0,'#fff3a0',true)});bolt(P.x+rnd(4,-4),P.z-rnd(6,2),0xffe98a);B.shake=.35;sfx.zap();sfx.boom()})}}};
 const i3=()=>[0xffffff,cw().c,0xffe14a][Math.random()*3|0];
 function useSkill(){const k=skillOf(S.eq);P.gcd=k.cd*(cw().cdm||1);NET.sk++;bump('skill');sfx.skill();if(S.eq!='glass')say(k.n+'!',1.1);k.f()}
-function jump(dt){P.jcd-=dt;const own=IN.j&&!IN.aj;IN.aj=false;if(own&&P.y<=0&&P.jcd<=0&&P.roll<=0&&skyJump())return;if(IN.j&&P.y<=0&&P.jcd<=0&&P.roll<=0){P.vy=wears('rabbit')?11.4+aLv()*.1:9.6;P.y=.01;P.slam=P.air=0;sfx.jump();B.bits.burst(P.x,.2,P.z,B.th.path,8,3)}IN.j=false;if(P.y<=0)return;
+function jump(dt){P.jcd-=dt;const own=IN.j&&!IN.aj;IN.aj=false;if(own&&P.y<=0&&P.jcd<=0&&P.roll<=0&&skyJump())return;if(own&&P.y>.2&&!P.slam&&starJump())return;if(IN.j&&P.y<=0&&P.jcd<=0&&P.roll<=0){P.vy=wears('rabbit')?11.4+aLv()*.1:9.6;P.y=.01;P.slam=P.air=0;sfx.jump();B.bits.burst(P.x,.2,P.z,B.th.path,8,3)}IN.j=false;if(P.y<=0)return;
  // 공중에서 두 번 때린 다음은 내려찍기
  if(IN.a&&!P.slam&&(P.air>=2||P.air&&P.vy<-3)&&P.atk<0&&P.y>.5&&P.spin<=0&&!(P.off>0)){P.slam=1;P.vy=-20;P.atk=-1;P.f.b.rotation.y=0;sfx.swing()}
- P.vy-=(B.map=='moon'&&!P.slam?10:24)*dt;P.y+=P.vy*dt;P.top=Math.max(P.top||0,P.y);if(P.y>0)return;const top=P.top;P.top=0;P.y=0;P.vy=0;P.air=0;P.jcd=P.slam?1:.25;if(!P.slam)sfx.land();P.f.b.rotation.x=0;B.bits.burst(P.x,.2,P.z,B.th.path,10,4);
+ P.vy-=(!P.slam&&MAPS[B.map]?.grav||24)*dt;P.y+=P.vy*dt;P.top=Math.max(P.top||0,P.y);if(P.y>0)return;const top=P.top;P.top=0;P.y=0;P.vy=0;P.air=0;P.jcd=P.slam?1:.25;if(!P.slam)sfx.land();P.f.b.rotation.x=0;B.bits.burst(P.x,.2,P.z,B.th.path,10,4);
  if(P.slam){P.slam=0;const w=cw(),hi=1+Math.max(0,Math.min(12,top)-2.6)*.13,dg=(wears('dragon')?1.5+aLv()*.05:1)*hi,R0=2.7*(P.big>0?1.5:1)*(wears('dragon')?1.3:1)*Math.sqrt(hi);if(hi>1.6)say('하늘 찍기!',.9);slash(fullG,P.x,P.z,0,R0,w.c,.3,.35,.9).grow=R0;B.bits.burst(P.x,.3,P.z,B.th.rock,20,8,1.4);B.shake=.3;sfx.boom();for(const u of foesIn(P.x,P.z,R0)){const dx=u.x-P.x,dz=u.z-P.z,l=Math.hypot(dx,dz)||1;hurt(u,w.atk*1.1*dg*(P.big>0?2:1),dx/l*9,dz/l*9,'#ffe08a',true)}}}
 function hero(dt){P.man-=dt;P.gcd-=dt*(wears('robe')?1.5:1);P.inv-=dt;if(IN.g&&P.gcd<=0&&P.roll<=0&&!P.slam){if(P.y>0)P.vy=Math.max(P.vy,6);useSkill()};IN.g=false;if(P.off>0)IN.a=IN.s=IN.r=IN.j=false;const face0=P.face;heroMove(dt);if(B.trip)return;P.f.aR.rotation.z=0;offSkill(dt,face0)}
 function heroMove(dt){jump(dt);if(B.trip)return;const w=cw(),f=P.f;{const q=wears('robe')?1.5+aLv()*.06:1;P.rcd-=dt*q;P.scd-=dt*q}if(P.chg&&S.cam<4&&Math.random()<dt*P.chg*9)B.bits.add(P.x+rnd(.6,-.6),rnd(1.6,.2),P.z+rnd(.6,-.6),0,2,0,w.c,.5,.6+P.chg*.15,0);let sp=P.spd*w.run*(B.mode=='duel'?1:1+hst('s'))*(baseLv()>=8?1.1:wears('rabbit')?1.08+aLv()*.01:1)*(P.ghost>0?1.35:1)*(P.zoom>0?1.6:1),mx=IN.x,mz=IN.z;if(P.off>0)sp*=.4;
@@ -1585,7 +1684,7 @@ function battle(dt){B.t+=dt;netTick(dt);if(B.trip){tripUp(dt);return}if(B.stop>0
  B.units=A.filter(u=>{if(u.dead!==undefined&&u.dead<=0&&!u.hero&&!u.rem){B.sc.remove(u.f.g);return false}return true});
  if(B.freeze>0)B.freeze-=dt;
  B.shots=B.shots.filter(s=>{if(s.tm==0&&B.freeze>0)return true;s.t-=dt;s.m.position.x+=s.vx*dt;s.m.position.z+=s.vz*dt;const h=near(s.m.position.x,s.m.position.z,s.tm,.15);if(h&&!(h.y>1)){if(h.hero&&cw().back&&!(h.roll>0)){s.tm=1;s.vx*=-1.6;s.vz*=-1.6;s.d=cw().atk*1.5;s.t=1.2;s.m.rotation.y+=PI;sfx.hit()}else if(!(h.hero&&h.roll>0)){hurt(h,s.d,s.vx*.2,s.vz*.2,null);s.t=0}}if(s.t<=0){B.sc.remove(s.m);s.m.geometry.dispose();return false}return true});
- skills(dt);mine(dt);powers(dt);petUp(dt);townTick(dt);{const o=aLv()==AMAX?ovA(armId()):0;if(o&&!P.dead&&!B.end&&B.mode!='duel'&&P.hp<P.max)P.hp=Math.min(P.max,P.hp+P.max*evoHeal(o)*dt)}armorPower(dt);if(baseLv()>=AMAX&&!P.dead&&!B.end&&(B.lz=(B.lz??1)-dt)<=0){const t=near(P.x,P.z,1,9);B.lz=t?1.1:.2;if(t){const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz);for(const[w,c]of[[2.2,0x6affd8],[1,0xffffff]]){const k=slash(laserG,P.x+dx/2,P.z+dz/2,0,1,c,1.15,.2,.95);k.m.rotation.y=Math.atan2(dx,dz);k.m.scale.set(w,w,l)}hurt(t,cw().atk*.9,dx/l*5,dz/l*5,'#bff6ff');B.bits.burst(t.x,1.1,t.z,0x9ff2ff,8,5);tone(1500,.16,'sawtooth',.04,500)}}
+ skills(dt);mine(dt);powers(dt);petUp(dt);townTick(dt);spaceTick(dt);{const o=aLv()==AMAX?ovA(armId()):0;if(o&&!P.dead&&!B.end&&B.mode!='duel'&&P.hp<P.max)P.hp=Math.min(P.max,P.hp+P.max*evoHeal(o)*dt)}armorPower(dt);if(baseLv()>=AMAX&&!P.dead&&!B.end&&(B.lz=(B.lz??1)-dt)<=0){const t=near(P.x,P.z,1,9);B.lz=t?1.1:.2;if(t){const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz);for(const[w,c]of[[2.2,0x6affd8],[1,0xffffff]]){const k=slash(laserG,P.x+dx/2,P.z+dz/2,0,1,c,1.15,.2,.95);k.m.rotation.y=Math.atan2(dx,dz);k.m.scale.set(w,w,l)}hurt(t,cw().atk*.9,dx/l*5,dz/l*5,'#bff6ff');B.bits.burst(t.x,1.1,t.z,0x9ff2ff,8,5);tone(1500,.16,'sawtooth',.04,500)}}
  B.slashes=B.slashes.filter(s=>{s.t-=dt;s.m.material.opacity=s.o*Math.max(0,s.t/s.T);if(s.spin)s.m.rotation.y+=s.spin*dt;if(s.grow)s.m.scale.setScalar(Math.max(.1,s.grow*(1-s.t/s.T)));if(s.v){s.m.position.x+=Math.sin(s.face)*s.v*dt;s.m.position.z+=Math.cos(s.face)*s.v*dt;for(const u of[...B.units])if(u.team&&!u.dead&&!s.hit.includes(u)&&Math.hypot(u.x-s.m.position.x,u.z-s.m.position.z)<1.7+u.r){s.hit.push(u);hurt(u,cw().atk*.5,0,0,'#ffb3c8')}}if(s.t<=0){B.sc.remove(s.m);s.m.material.dispose();return false}return true});
  B.rings=B.rings.filter(r=>{r.t-=dt;r.mv?.(r.t);r.m.scale.setScalar(r.s*clamp(1.1-r.t,.3,1));r.m.material.opacity=.35+.25*Math.sin(r.t*30);if(r.t<=0){B.sc.remove(r.m);r.m.material.dispose();if(r.fn&&!B.end)r.fn();return false}return true});
  for(const u of B.units)if(!u.pup&&!u.rem&&!u.dead&&(u.x!=u.gx||u.z!=u.gz)){keep(u);u.f.g.position.x=u.x;u.f.g.position.z=u.z}
@@ -1920,8 +2019,8 @@ function startTogether(){NET.role='host';NET.sid=1+Math.random()*1e9|0;NET.df=DO
 function enterWar(s){NET.role='guest';NET.sid=s.i;NET.df=s.f===1;NET.sc={};NET.rd=1;NET.db=s.b===3?3:1;tell({w:null});go(Math.round(fin(s.n,1,999,1)),['raid','duel'].includes(s.m)?s.m:'',typeof s.mp=='string'&&Object.hasOwn(MAPS,s.mp)?s.mp:'field');netReset()}
 function netReset(){Object.assign(NET,{acc:0,got:{},rem:{},dm:0,atk:0,sk:0,out:{},fz:0,ch:[],rings:{},q:-1,qt:performance.now()});B.ids=0;B.freeze=0;P.id=0;duelReset();NET.win='';NET.seen=false;tell({look:myLook(),pv:null,o:null,ch:null,fz:null,u:null,r:null,dm:null});netSend()}
 // 보내기
-function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq,x:+P.x.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),y:+P.y.toFixed(1),p:+(P.hp/P.max).toFixed(3),a:NET.atk,g:NET.sk,l:(P.roll>0?1:0)|(P.spin>0?2:0)|(P.big>0?4:0),d:P.dead?1:0,...(B.mode=='duel'&&{r:NET.rd}),...(NET.ask&&B.map=='moon'&&{e:1})}};
- if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.trip?'earth':B.map,...(B.place&&{pl:B.place}),tm:Math.round(B.t+(NET.rd>1?99:0)),wn:NET.win,...(B.mode=='duel'&&{f:NET.df?1:0,b:NET.db,rd:NET.rd,sc:NET.sc,rw:NET.rw,q:B.rest>0?1:0})};
+function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq,x:+P.x.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),y:+P.y.toFixed(1),p:+(P.hp/P.max).toFixed(3),a:NET.atk,g:NET.sk,l:(P.roll>0?1:0)|(P.spin>0?2:0)|(P.big>0?4:0),d:P.dead?1:0,...(B.mode=='duel'&&{r:NET.rd}),...(NET.ask&&{e:NET.ask})}};
+ if(NET.role=='host'){d.s={i:NET.sid,n:B.n,e:B.end?(B.won?1:2):0,k:B.kills,t:B.total,c:B.spawned,m:B.mode,mp:B.trip?B.trip.to:B.map,...(B.place&&{pl:B.place}),tm:Math.round(B.t+(NET.rd>1?99:0)),wn:NET.win,...(B.mode=='duel'&&{f:NET.df?1:0,b:NET.db,rd:NET.rd,sc:NET.sc,rw:NET.rw,q:B.rest>0?1:0})};
   d.u=B.units.filter(u=>!u.hero&&!u.rem&&!u.dead).slice(0,84).map(u=>{u.id??=++B.ids;return[u.id,Math.max(0,KC.indexOf(u.boss?'boss':u.kind||'ally')),u.x*10,u.z*10,Math.max(1,u.hp/u.max*1000),u.max,u.face*10,(u.elite?1:0)|(u.mini=='slime'?2:0)|(u.team?0:4)|(u.atk>=0?8:0)|(u.rage?16:0)|(u.slow>0?32:0)|(u.mini?64:0)].map((v,i)=>i==5?+v.toPrecision(3):Math.round(v)).join()});
   d.r=B.rings.slice(0,22).map(r=>{r.id??=++B.ids;return[r.id,r.m.position.x*10,r.m.position.z*10,r.s*10,r.t*100].map(Math.round).join()});
   d.dm={};for(const k in NET.rem)d.dm[k]=Math.round(NET.rem[k].dm*10)/10}
@@ -1931,7 +2030,7 @@ function netSend(){if(!NET.link)return;NET.seq++;const d={h:{i:NET.sid,q:NET.seq
 function netTick(dt){if(!NET.role)return;const now=performance.now();
  if(B.mode=='duel'){if(!B.go&&B.t>3&&!B.end&&!(B.rest>0)){B.go=1;say('시작!',1);sfx.horn()}if(P.dead&&!B.end&&!(B.rest>0)){$('msg').style.opacity=1;$('msg').textContent='쓰러졌어요'}}
  else if(P.dead&&!B.end){P.down-=dt;$('msg').style.opacity=1;$('msg').textContent='다시 일어나기까지 '+Math.max(1,Math.ceil(P.down))+'초';if(P.down<=0){P.dead=undefined;P.hp=P.max*.6;P.inv=2;P.atk=-1;P.roll=P.spin=0;P.f.g.rotation.x=P.f.s.rotation.x=0;P.f.b.rotation.set(0,0,0);$('msg').style.opacity=0;wave(4,0x5affa0,.5);B.bits.burst(P.x,1,P.z,0x5affa0,24,6,1.3);sfx.up()}}
- for(const p of peers()){if(p.peer==me()||p.presence.pt!==NET.pt)continue;const h=obj(p.presence.h);if(h.i!==NET.sid)continue;if(h.e===1&&NET.role=='host'&&canTrip())tripGo(nameOf(p));let u=NET.rem[p.peer];
+ for(const p of peers()){if(p.peer==me()||p.presence.pt!==NET.pt)continue;const h=obj(p.presence.h);if(h.i!==NET.sid)continue;if(h.e&&NET.role=='host')heardAsk(p,h.e);let u=NET.rem[p.peer];
   if(!u){if(Object.keys(NET.rem).length>=TEAM-1)continue;const k=lookOf(p.presence.look);u=NET.rem[p.peer]=unit({team:B.mode=='duel'?1:0,rem:p.peer,lvl:k.lv,pv:0,rig:k.rig,wp:k.wp,w:k.w,max:100,x:fin(h.x,-FARX,FARX),z:fin(h.z,-FARX,FARX),y:0,dm:0,sa:h.a,sg:h.g,o:{},tag:tagFor((ACH.find(a=>a.id===obj(p.presence.look).ti)?.n.concat(' · ')||'')+lvTag(p)+nameOf(p))});NET.seen=true;if(k.pet){u.pet=k.pet;u.pet.position.set(u.x,0,u.z);B.sc.add(u.pet)}u.q=-1;u.qt=now}
   if(u.q!==h.q){u.q=h.q;u.qt=now;u.tx=fin(h.x,-FARX,FARX);u.tz=fin(h.z,-FARX,FARX);u.face=fin(h.f,-99,99);u.ty=fin(h.y,0,14);const old=B.mode=='duel'&&h.r!==NET.rd;u.rr=old?0:NET.rd;u.hp=old?100:fin(h.p,0,1,1)*100;u.l=fin(h.l,0,7)|0;
    if(h.d&&!u.dead&&!old){u.dead=.9;B.bits.burst(u.x,1,u.z,0x2f6fd0,14,5)}else if(!h.d&&u.dead){u.dead=undefined;u.f.g.rotation.x=0;wave2(u,3,0x5affa0)}
@@ -1948,7 +2047,7 @@ const wave2=(u,R0,c)=>{slash(fullG,u.x,u.z,0,R0,c,.5,.45,.9).grow=R0};
 function guestHits(u,d){const o=obj(d.o);NET.quiet=true;for(const id in o){const v=list(o[id]).map(x=>fin(x,-1e99,1e99)),t=B.units.find(t=>t.id==id);if(!t||t.dead||!t.team)continue;const w=u.o[id]||[0,0,0,0],dx=clamp((v[1]||0)-w[1],-9,9),dz=clamp((v[2]||0)-w[2],-9,9);u.o[id]=[v[0]||0,v[1]||0,v[2]||0,v[3]||0];t.x+=dx;t.z+=dz;if(v[3]>w[3])t.slow=2;if(v[0]>w[0])hurt(t,v[0]-w[0],0,0,null);if(B.end)break}NET.quiet=false;
  const fz=fin(d.fz,0,1e6);if(fz>(u.fz||0))B.freeze=2.5;u.fz=fz;for(const id of list(d.ch).slice(-12)){const t=B.units.find(t=>t.id===id);if(t&&t.team&&!t.boss&&!t.dead)turn(t,enemyDmg(B.n)*2)}}
 // 손님: 방장이 보낸 악당과 병사를 그대로 따라 그린다
-function fromHost(d,s){if(s.mp==='earth'&&canTrip())tripGo();B.kills=fin(s.k,0,9999);B.total=Math.max(1,fin(s.t,1,9999,1));B.spawned=fin(s.c,0,9999);const on=new Set;if(B.mode=='duel')duelGuest(s);
+function fromHost(d,s){if(s.mp!==B.map&&canLand(s.mp)&&canTrip())tripGo(s.mp);B.kills=fin(s.k,0,9999);B.total=Math.max(1,fin(s.t,1,9999,1));B.spawned=fin(s.c,0,9999);const on=new Set;if(B.mode=='duel')duelGuest(s);
  if(!B.end)for(const r of list(d.u).slice(0,90)){const v=String(r).split(',').map(Number);if(v.length!=8||v.some(x=>!Number.isFinite(x)))continue;const[id,kc,x,z,hp,max,fa,fl]=v,k=KC[kc];if(!k)continue;on.add(id);let u=B.units.find(u=>u.id===id);if(u?.dead)continue;
   if(!u){const X=clamp(x/10,-FARX,FARX),Z=clamp(z/10,-FARX,FARX);if(k=='boss'){spawnBoss();u=B.boss;u.x=X;u.z=Z}else u=k=='ally'?ally(X,Z):foe(Z,k,fl&2?'slime':'call',X,!!(fl&1));Object.assign(u,{id,mini:fl&2?'slime':fl&64?'call':undefined,pup:1,out:null,px:X,pz:Z,atk:-1})}
   u.tx=clamp(x/10,-FARX,FARX);u.tz=clamp(z/10,-FARX,FARX);u.max=Math.max(1,max);u.hp=clamp(hp,1,1000)/1000*u.max;u.face=fa/10;u.team=fl&4?0:1;u.rage=fl&16;if(fl&32)u.slow=Math.max(u.slow||0,.3);if(fl&8){if(!u.sw){u.sw=1;u.atk=0;u.hitd=false}}else u.sw=0}
