@@ -40,6 +40,7 @@
  "battle/damage.js",
  "battle/powers.js",
  "battle/weapons.js",
+ "battle/hammer.js",
  "ui/controls.js",
  "battle/autopilot.js",
  "battle/glasses-skill.js",
