@@ -6,5 +6,5 @@ function autopilot(){const e=near(P.x,P.z,1);if(!e)return;const d=Math.hypot(e.x
  const wy=guide(P,e);if(!n&&!hit&&(wy||d>4.5)){x=(wy?wy[0]:e.x)-P.x;z=(wy?wy[1]:e.z)-P.z}
  const l=Math.hypot(x,z);if(l>.1){const v=n?.6:.9;IN.x=x/l*v;IN.z=z/l*v}
  // 사람처럼 가끔 늦게 피한다
- const c=foesIn(P.x,P.z,1.6).length;IN.a=d<beamL()-1;if(P.gcd<=0&&(foesIn(P.x,P.z,9).length>4||o&&!o.dead&&d<10)&&Math.random()<.02)IN.g=true;if((hit||c>2)&&Math.random()<.02)IN.r=true;if(c>2&&P.scd<=0&&Math.random()<.05)IN.s=true;if(c>2&&Math.random()<.01)IN.j=true}
+ const c=foesIn(P.x,P.z,1.6).length;IN.a=d<beamL()-1;if(P.gcd<=0&&(foesIn(P.x,P.z,9).length>4||o&&!o.dead&&d<10)&&Math.random()<.02)IN.g=true;if((hit||c>2)&&Math.random()<.02)IN.r=true;if(c>2&&P.scd<=0&&Math.random()<.05)IN.s=true;if(c>2&&Math.random()<.01&&!IN.j)IN.j=IN.aj=true}
 

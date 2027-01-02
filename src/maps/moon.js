@@ -1,5 +1,5 @@
 /* ── 달나라: 높은 점프 ── */
-MAPS.moon={n:'달나라',tip:'몸이 가벼워요. 높이 점프!',th:{k:'m',sky:0x0c0f26,ground:0xb4b6c6,path:0x9a9cb0,tree:0x8ae0ff,rock:0x8e90a4,skin:0x7df09a,cloth:0x4f5fd0,head:'orc'}};
+MAPS.moon={n:'달나라',tip:'100m 가면 지구로!',th:{k:'m',sky:0x0c0f26,ground:0xb4b6c6,path:0x9a9cb0,tree:0x8ae0ff,rock:0x8e90a4,skin:0x7df09a,cloth:0x4f5fd0,head:'orc'}};
 BUILD.moon=({q,F,RO,GL,rnd,solid,room,post,X})=>{
  const ME=0xe6eaf4,BL=0x3f8fd0,hole=(x,z,r)=>{F.push([ring(r,.35,20),0xc6c8d6,x,0,z,PI/2,0,0,1,1,1.2],[cyl(r,r,.06,20),0x8688a0,x,0,z],[cyl(r*.6,r*.6,.08,18),0x74768e,x+r*.1,0,z])};
  for(const[x,z,r]of[[-8,-12,2.6],[9,-2,1.8],[-6,11,1.5],[10,14,2.2],[3,-22,2],[-20,-26,4],[22,20,3.6],[-36,26,5],[36,-36,4.5],[-18,40,3],[8,40,2.4],[42,8,2.6],[-44,-40,2.6]])hole(x,z,r);

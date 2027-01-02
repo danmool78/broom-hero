@@ -1,4 +1,4 @@
-function battle(dt){B.t+=dt;netTick(dt);if(B.stop>0){B.stop-=dt;dt*=.1}if(B.end){B.end-=dt;if(B.end<=0){endWar();return}}
+function battle(dt){B.t+=dt;netTick(dt);if(B.trip){tripUp(dt);return}if(B.stop>0){B.stop-=dt;dt*=.1}if(B.end){B.end-=dt;if(B.end<=0){endWar();return}}
  input();if(B.end)IN.a=IN.s=IN.r=IN.j=IN.g=false;
  const foes=B.units.filter(u=>u.team&&!u.dead).length,al=B.units.filter(u=>!u.team&&!u.dead&&!u.hero&&!u.charm&&!u.clone&&!u.rem).length;
  if(!B.end&&NET.role!='guest'&&B.mode!='duel'){if(gdHold())B.sp=.3;B.sp-=dt;if(B.spawned<B.total&&foes<Math.min(45,8+Math.round(B.n*1.7))&&B.sp<=0){B.sp=Math.max(.1,.66-B.n*.04);const[x,z]=birth();foe(z,undefined,undefined,x)}if(B.intro>0&&(B.intro-=dt)<=0)say('새 악당: '+newKinds(B.n).map(k=>KIND[k].n).join(', ')+'!',2);if(!B.boss&&B.kills>=B.total){spawnBoss();const[x,z]=birth();if(z!=AZ0+1){B.boss.x=x;B.boss.z=z;warp(B.boss)}}if((B.fo=(B.fo||0)-dt)<=0){B.fo=.5;follow()}B.ra-=dt;if(B.ra<=0){B.ra=7;for(let i=al;i<Math.min(B.allies,al+3);i++)ally(...birth(1))}}

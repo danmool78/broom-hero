@@ -195,3 +195,9 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 @media(prefers-reduced-motion:reduce){#hlb.up{animation:none}}
 #hlz{display:flex;gap:8px}#hlz button{flex:1;padding-left:6px;padding-right:6px}#hll li{gap:9px;padding:9px 10px}#hll small{white-space:nowrap}#vib span{white-space:nowrap}@media(max-width:374px){#hll em{width:36px;height:36px}#hll small{font-size:13px}#hll button{padding:8px 11px}}
 @media(max-height:520px) and (min-width:600px){#hlv{padding-top:30px}#hlv>div{width:min(640px,100%);gap:8px;padding-bottom:12px}#hll{grid-template-columns:1fr 1fr}#hli{margin-top:2px}}
+
+/* 달에서 지구로 */
+#white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#hud.fly :is(#pads,#stick,#mini,#far,#bV,#bI,#way,#bossbox){visibility:hidden}
+#far{position:absolute;right:23px;top:232px;width:126px;box-sizing:border-box;text-align:center;font-size:14px;line-height:1.2;padding:3px 4px 4px;border-radius:11px;color:#fff;background:#1f63b8;border:2px solid var(--edge);pointer-events:none}#far[hidden]{display:none}#far.on{color:#33101c;background:linear-gradient(#fff0a0,#ffc62e)}#bJ.sky{box-shadow:0 0 0 4px #fff,0 0 24px 8px #8affff;animation:beat .6s infinite}
+@media(prefers-reduced-motion:reduce){#bJ.sky{animation:none}}
+@media(max-width:640px){#far{right:1px;top:308px}}@media(max-height:520px){#far{right:121px;top:139px}}

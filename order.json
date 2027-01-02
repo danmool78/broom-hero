@@ -33,7 +33,7 @@
  "maps/town.js",
  "maps/events.js",
  "maps/castle.js",
- "maps/world.js",
+ "maps/world.js", "maps/space.js",
  "battle/units.js", "battle/throws.js",
  "battle/damage.js",
  "battle/powers.js",
