@@ -87,7 +87,7 @@
             ".validate": "newData.isNumber()"
           },
           "g": {
-            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9+]{1,30}:[0-9]{1,2}:[0-9]{1,5}:[a-z]{0,10}:[a-z]{1,10}:[0-9]{1,2}:[0-9]{1,5}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9+]{1,30}:[0-9]{1,2}:[0-9]{1,5}:[a-z]{0,10}:[a-z]{1,10}:[0-9]{1,2}:[0-9]{1,5}(:[0-9]{1,3}){0,4}$/)"
           },
           "t": {
             ".validate": "newData.val() === now"
@@ -99,6 +99,53 @@
       },
       "landday": {
         ".read": true
+      },
+      "call": {
+        "$o": {
+          ".read": "$o.matches(/^[0-9a-f]{24}$/)",
+          ".write": "$o.matches(/^[0-9a-f]{24}$/) && newData.exists() && (!data.exists() || data.child('c').val() === '' || now - data.child('t').val() > 190000 || data.child('b').val() === newData.child('b').val())",
+          ".validate": "newData.hasChildren(['p','n','b','c','x','t']) && newData.child('b').val() !== $o && newData.parent().parent().child('rankkeys').child(newData.child('b').val()).child('x').val() === newData.child('x').val() && root.child('broomwar/rankkeys').child(newData.child('b').val()).child('x').val() !== newData.child('x').val() && (newData.child('c').val() === '' || root.child('broomwar/land').child(newData.child('p').val()).child('id').val() === $o)",
+          "p": {
+            ".validate": "newData.isString() && newData.val().matches(/^p[0-9]{1,2}$/)"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{24}$/)"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().matches(/^([A-Z2-9]{6})?$/)"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "callok": {
+        "$o": {
+          ".read": "$o.matches(/^[0-9a-f]{24}$/)",
+          ".write": "$o.matches(/^[0-9a-f]{24}$/) && newData.exists()",
+          ".validate": "newData.hasChildren(['v','x','t']) && newData.parent().parent().child('rankkeys').child($o).child('x').val() === newData.child('x').val() && root.child('broomwar/rankkeys').child($o).child('x').val() !== newData.child('x').val()",
+          "v": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       },
       "guard": {
         ".read": true,

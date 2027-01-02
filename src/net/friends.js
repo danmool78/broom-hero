@@ -35,7 +35,7 @@ function invite1(f){const o=SOC.pals.get(f.k);if(!o||!NET.pt)return;o.my.child('
 function invSeen(f,a){const i=obj(a?.i);if(typeof i.c!='string'||cleanCode(i.c).length!=6||!(srvNow()-i.t<12e4)||SOC.seenInv[f.k]==i.t)return;SOC.seenInv[f.k]=i.t;if(NET.pt&&NET.link.code()==i.c)return;SOC.inv={f,c:i.c,t:i.t};if(mode!='forge')toast(f.n+' 님이 불러요!')}
 function goRoom(c){if(mode!='forge'||busy>0)return;$('invp').hidden=true;SOC.inv=null;if(NET.pt)leaveRoom();party(true);enterCode(c)}
 /* 방 목록 */
-function lobTell(){if(shut())return;const L=NET.link,host=NET.pt&&NET.pt==me()&&SOC.pub,c=host?L.code():'',n=host?mates(NET.pt).length:0,msg=host?JSON.stringify([c,n,sel,mdOut(),NET.role?1:0,nick()]):'',now=performance.now();if(msg==SOC.lobMsg&&(!host||now-SOC.lobAt<25e3))return;
+function lobTell(){if(shut())return;const L=NET.link,host=NET.pt&&NET.pt==me()&&SOC.pub&&!LDU,c=host?L.code():'',n=host?mates(NET.pt).length:0,msg=host?JSON.stringify([c,n,sel,mdOut(),NET.role?1:0,nick()]):'',now=performance.now();if(msg==SOC.lobMsg&&(!host||now-SOC.lobAt<25e3))return;
  if(SOC.lobC&&SOC.lobC!=c){const r=sref('lobby/'+SOC.lobC);r.onDisconnect().cancel();r.remove().catch(()=>{});SOC.lobC=''}SOC.lobMsg=msg;SOC.lobAt=now;if(!host)return;const r=sref('lobby/'+c);if(SOC.lobC!=c)r.onDisconnect().remove().catch(()=>{});SOC.lobC=c;
  r.set({n:mild(nick()),c:n,w:clamp(sel,1,999),m:NET.md||'',p:!!NET.role,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>{SOC.lobF=0},()=>{SOC.lobMsg='';if((SOC.lobF=(SOC.lobF||0)+1)>5){SOC.lobF=0;SOC.off=performance.now()}})}
 function lobWatch(){const on=partyOpen()&&!NET.pt&&NET.link?.ok();if(on==!!SOC.lq||on&&shut())return;if(!on){SOC.lq.off();SOC.lq=null;SOC.lobby=[];return}

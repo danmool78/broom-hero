@@ -2273,11 +2273,11 @@ function netTick(dt){if(!NET.role)return;const now=performance.now();
  if(B.mode=='duel'){if(!B.go&&B.t>3&&!B.end&&!(B.rest>0)){B.go=1;say('시작!',1);sfx.horn()}if(P.dead&&!B.end&&!(B.rest>0)){$('msg').style.opacity=1;$('msg').textContent='쓰러졌어요'}}
  else if(P.dead&&!B.end){P.down-=dt;$('msg').style.opacity=1;$('msg').textContent='다시 일어나기까지 '+Math.max(1,Math.ceil(P.down))+'초';if(P.down<=0){P.dead=undefined;P.hp=P.max*.6;P.inv=2;P.atk=-1;P.roll=P.spin=0;P.f.g.rotation.x=P.f.s.rotation.x=0;P.f.b.rotation.set(0,0,0);$('msg').style.opacity=0;wave(4,0x5affa0,.5);B.bits.burst(P.x,1,P.z,0x5affa0,24,6,1.3);sfx.up()}}
  for(const p of peers()){if(p.peer==me()||p.presence.pt!==NET.pt)continue;const h=obj(p.presence.h);if(h.i!==NET.sid)continue;if(h.e&&NET.role=='host')heardAsk(p,h.e);let u=NET.rem[p.peer];
-  if(!u){if(Object.keys(NET.rem).length>=TEAM-1)continue;const k=lookOf(p.presence.look);u=NET.rem[p.peer]=unit({team:B.mode=='duel'?1:0,rem:p.peer,lvl:k.lv,pv:0,rig:k.rig,wp:k.wp,w:k.w,max:100,x:fin(h.x,-FARX,FARX),z:fin(h.z,-FARX,FARX),y:0,dm:0,sa:h.a,sg:h.g,o:{},tag:tagFor((ACH.find(a=>a.id===obj(p.presence.look).ti)?.n.concat(' · ')||'')+lvTag(p)+nameOf(p))});NET.seen=true;if(k.pet){u.pet=k.pet;u.pet.position.set(u.x,0,u.z);B.sc.add(u.pet)}u.q=-1;u.qt=now}
+  if(!u){if(Object.keys(NET.rem).length>=TEAM-1)continue;const k=lookOf(p.presence.look);u=NET.rem[p.peer]=unit({team:B.mode=='duel'?1:0,rem:p.peer,lvl:k.lv,hl:fin(obj(p.presence.look).hl,1,LVMAX,1),pv:0,rig:k.rig,wp:k.wp,w:k.w,max:100,x:fin(h.x,-FARX,FARX),z:fin(h.z,-FARX,FARX),y:0,dm:0,sa:h.a,sg:h.g,o:{},tag:tagFor((ACH.find(a=>a.id===obj(p.presence.look).ti)?.n.concat(' · ')||'')+lvTag(p)+nameOf(p))});NET.seen=true;if(k.pet){u.pet=k.pet;u.pet.position.set(u.x,0,u.z);B.sc.add(u.pet)}u.q=-1;u.qt=now}
   if(u.q!==h.q){u.q=h.q;u.qt=now;u.tx=fin(h.x,-FARX,FARX);u.tz=fin(h.z,-FARX,FARX);u.face=fin(h.f,-99,99);u.ty=fin(h.y,0,14);const old=B.mode=='duel'&&h.r!==NET.rd;u.rr=old?0:NET.rd;u.hp=old?100:fin(h.p,0,1,1)*100;u.l=fin(h.l,0,7)|0;
    if(h.d&&!u.dead&&!old){u.dead=.9;B.bits.burst(u.x,1,u.z,0x2f6fd0,14,5)}else if(!h.d&&u.dead){u.dead=undefined;u.f.g.rotation.x=0;wave2(u,3,0x5affa0)}
    if(h.a!==u.sa){u.sa=h.a;if(u.atk<0)u.atk=0}if(h.g!==u.sg){u.sg=h.g;wave2(u,5,u.w.c);B.bits.burst(u.x,1.2,u.z,u.w.c,30,9,1.5,.8)}
-   if(B.mode=='duel'){const v=fin(obj(p.presence.pv)[me()],0,1e6);if(v>u.pv&&!B.end&&!old)hurt(P,P.max*.065*Math.min(6,v-u.pv)*(B.fair?1:clamp(1+(u.lvl-E.lv-E.ov)*.02,.6,1.6)),0,0);u.pv=Math.max(u.pv,v)}
+   if(B.mode=='duel'){const v=fin(obj(p.presence.pv)[me()],0,1e6);if(v>u.pv&&!B.end&&!old)hurt(P,P.max*.065*Math.min(6,v-u.pv)*(B.fair?1:clamp(1+(u.lvl-E.lv-E.ov+(B.ldu?(u.hl-heroLv())*.5:0))*.02,.6,1.6)),0,0);u.pv=Math.max(u.pv,v)}
    else if(NET.role=='host'&&!B.end)guestHits(u,p.presence)}}
  for(const k in NET.rem){const u=NET.rem[k];if(now-u.qt>5000||!peers().some(p=>p.peer==k)){u.tag.remove();B.sc.remove(u.f.g);if(u.pet)B.sc.remove(u.pet);B.units=B.units.filter(v=>v!=u);delete NET.rem[k];if(!B.end)say('친구 한 명이 나갔어요',1.4)}}
  if(NET.role=='host'){if(B.mode=='duel')duelHost(dt)
@@ -2398,7 +2398,7 @@ let webBusy=false;const webNote=t=>{NET.note=t;drawParty()};
 const inviteUrl=()=>location.origin+location.pathname+'?room='+NET.link.code();
 async function sendInvite(){const url=inviteUrl(),b=$('wi2');try{if(navigator.share){await navigator.share({title:document.title,text:'같이 싸우자! 방 번호 '+NET.link.code(),url});return}await navigator.clipboard.writeText(url);b.textContent='복사했어요!'}catch(e){if(e?.name=='AbortError')return;b.textContent=url}setTimeout(()=>b.textContent='친구 초대하기',2500)}
 function webParty(){const L=NET.link,ok=!!L?.ok(),inn=!!NET.pt;$('wj').hidden=inn||!ok;$('wr2').hidden=!inn;$('mm').hidden=inn||!ok;$('mm').disabled=$('wg').disabled=webBusy;if(inn)$('wc').textContent=L.code()}
-function webStart(){accStart();installStart();rankStart();placeStart();lordStart();landStart();lmStart();socStart();resumeStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
+function webStart(){accStart();installStart();rankStart();placeStart();lordStart();landStart();lmStart();socStart();landDuelStart();resumeStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
  n.onchange=()=>{setNick(n.value);onSave();titleBtn()};c.oninput=()=>c.value=cleanCode(c.value);$('mm').onclick=makeRoom;$('wg').onclick=()=>{audio();enterCode(c.value)};c.onkeydown=e=>{if(e.key=='Enter')$('wg').click()};$('wi2').onclick=sendInvite;
  // 초대 링크로 오면 바로 친구 방으로 간다
  if(invite){const go0=$('start').onclick;$('start').textContent='친구 방에 들어가기';$('start').onclick=()=>{if(!invite){go0();return}audio();S.met=true;save();forge();party(true);const c=invite,t0=Date.now(),t=setInterval(()=>{if(NET.link?.ok()){clearInterval(t);invite='';history.replaceState(null,'',location.pathname);enterCode(c)}else if(Date.now()-t0>20000){clearInterval(t);invite='';webNote('연결이 안 돼요. 인터넷을 확인하고 방 번호 '+c+'를 적어 주세요.')}},200)}}}
@@ -2485,7 +2485,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='686c3796f1';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='88488f2c10';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3049,7 +3049,7 @@ const LANDT=7*864e5;let LAND=null,landMsg='',landP=null,landN=1,landTab='kr',lan
 // 새 규칙이 게시되어야(broomwar/landday 를 읽을 수 있어야) 약해진다. 그 전에는 서버가 낮은 깃발을 받아 주지 않는다
 let landFade=false;const landW=o=>landFade?Math.max(1,o.w-Math.max(0,Math.floor((Date.now()-o.t)/864e5))):o.w;async function fadeLook(){if(landFade)return;try{await slow(FDB.ref('broomwar/landday').get());landFade=true}catch{}}
 const landOld=o=>Date.now()-o.t>LANDT,landMine=o=>!!o&&!!ACC&&o.id==rankMe?.id,landMin=p=>{const o=LAND?.[p.id];return o&&!landOld(o)?landW(o)+1:1},landCount=()=>PLACES.filter(p=>landMine(LAND?.[p.id])).length;
-const josa=(w,a,b)=>(w.charCodeAt(w.length-1)-44032)%28?a:b,landLook=()=>[S.eq,E.lv,E.ov,E.p,S.aeq,aLv(),ovA(armId())].join(':'),landSee=g=>{const[eq,lv,ov,p,aeq,al,ao]=String(g||'').split(':');return{eq,lv:+lv||0,ov:+ov||0,p,aeq,al:+al||0,ao:+ao||0}};
+const josa=(w,a,b)=>(w.charCodeAt(w.length-1)-44032)%28?a:b,landLook=()=>[S.eq,E.lv,E.ov,E.p,S.aeq,aLv(),ovA(armId()),.../* 꽂을 때의 용사 레벨과 능력 점수 */(landFade?[heroLv(),S.sp.p,S.sp.h,S.sp.s]:[])].join(':'),landSee=g=>{const[eq,lv,ov,p,aeq,al,ao,hl,...sp]=String(g||'').split(':');return{eq,lv:+lv||0,ov:+ov||0,p,aeq,al:+al||0,ao:+ao||0,hl:clamp(hl|0,0,LVMAX),sp:sp.map(v=>clamp(v|0,0,LVMAX))}};
 async function landLoad(){if(!NET.link?.ok()||!FDB)throw 0;if(ACC)await rankFind();await fadeLook();const v=(await slow(FDB.ref('broomwar/land').get())).val()||{},o={};for(const p of PLACES){const a=v[p.id];if(a&&typeof a=='object')o[p.id]={n:BADNICK.test(a.n)?'용사':cleanNick(a.n)||'용사',w:clamp(a.w|0,1,999),id:String(a.id),x:+a.x||0,g:String(a.g||'').slice(0,80),t:+a.t||0}}LAND=o;landSeen=Date.now();landLost();await guardLoad()}
 /* 방어 횟수: broomwar/guard/p번호 = {o 땅 주인, c 막아낸 횟수, b 도전했다 진 사람, x 그 사람의 고친 번호, t 때}
    진 사람의 게임이 하나 올려 준다. 주인은 다음에 들어왔을 때 내 레벨 경험치를 받는다 (하루 10번까지) */
@@ -3086,8 +3086,8 @@ function drawLand(){const mn=landCount();$('lbn').textContent=LAND&&ACC&&mn?PLAC
  const a=PLACES.filter(p=>!!p.kr==(landTab=='kr'));if(!a.includes(landP)){landP=a[0];landN=0}landMap();
  $('ldl').replaceChildren(...a.map(p=>{const b=E0('button','s '+landSt(p),p.n);const gn=guardOf(p);const ow=LAND?.[p.id];if(ow)b.append(E0('small','',(landOld(ow)?'낡음':landW(ow)+'번째')+(gn?' · 방어 '+gn+'번':'')));b.setAttribute('aria-pressed',p==landP);b.onclick=()=>landPick(p);return b}));
  const p=landP,o=LAND?.[p.id],mine=landMine(o),min=landMin(p),top=Math.max(min,S.war),d=$('ldw'),go=$('ldgo');if(!landN)landN=o?min:Math.max(1,S.war-1);landN=clamp(landN,min,top);
- const k=landSee(o?.g),left=o?Math.ceil((LANDT-Date.now()+o.t)/864e5):0;const lk=lordAt(p);$('ldf').hidden=false;$('ldf').firstChild.src=o?rankFace(k.aeq+':'+k.al):lordFace(lk);$('ldn').textContent=p.n;d.textContent=!LAND?'':!o?'주인 없는 땅 · '+LORDS[lk].n+josa(LORDS[lk].n,'이','가')+' 지켜요':`${o.n}${mine?' (나)':''} · ${landW(o)}번째 전쟁 깃발${landW(o)<o.w?` (처음 ${o.w})`:''} · 방어 ${guardOf(p)}번 · ${left>0?left+'일 뒤에 낡아요':'낡아서 누구나 뽑을 수 있어요'}`;
- const ok=LAND&&ACC&&!NET.pt;$('ldk').hidden=!ok;$('ldv').textContent=landN+'번째 전쟁';$('lda').disabled=landN<=min;$('lde').disabled=landN>=top;go.disabled=!LAND||!!ACC&&!ok;go.textContent=!LAND?'기다려 주세요':!ACC?'로그인 / 가입':NET.pt?'친구 방에서 나오면 할 수 있어요':!o?'깃발 꽂으러 가기':mine?landW(o)<o.w?'깃발 다시 세우기':'깃발 더 높이기':'뺏으러 가기';$('ldp').textContent=ok?landN>S.war?'나보다 훨씬 강한 땅이에요. 그래도 도전!':mine?(landFade?'깃발은 하루에 1씩 약해져요. 다시 세우면 튼튼해져요. ':'')+`막아내면 경험치! (하루 ${DGMAX}번)`:`이기면 내 별명(${rankName()})과 무기, 갑옷 모습이 모두에게 보여요.`:''}
+ const k=landSee(o?.g),left=o?Math.ceil((LANDT-Date.now()+o.t)/864e5):0;const lk=lordAt(p);$('ldf').hidden=false;$('ldf').firstChild.src=o?rankFace(k.aeq+':'+k.al):lordFace(lk);$('ldn').textContent=p.n;d.textContent=!LAND?'':!o?'주인 없는 땅 · '+LORDS[lk].n+josa(LORDS[lk].n,'이','가')+' 지켜요':`${k.hl?`Lv.${k.hl} `:''}${o.n}${mine?' (나)':''} · ${landW(o)}번째 전쟁 깃발${landW(o)<o.w?` (처음 ${o.w})`:''} · 방어 ${guardOf(p)}번 · ${left>0?left+'일 뒤에 낡아요':'낡아서 누구나 뽑을 수 있어요'}`;
+ const ok=LAND&&ACC&&!NET.pt;$('ldk').hidden=!ok;$('ldv').textContent=landN+'번째 전쟁';$('lda').disabled=landN<=min;$('lde').disabled=landN>=top;go.disabled=!LAND||!!ACC&&!ok;go.textContent=!LAND?'기다려 주세요':!ACC?'로그인 / 가입':NET.pt?'친구 방에서 나오면 할 수 있어요':!o?'깃발 꽂으러 가기':mine?landW(o)<o.w?'깃발 다시 세우기':'깃발 더 높이기':'뺏으러 가기';$('ldp').textContent=ok?landN>S.war?'나보다 훨씬 강한 땅이에요. 그래도 도전!':mine?(landFade?'깃발은 하루에 1씩 약해져요. 다시 세우면 튼튼해져요. ':'')+'지킬 때는 꽂을 때의 레벨과 무기로 싸워요.':`이기면 내 별명(${rankName()})과 무기, 갑옷 모습이 모두에게 보여요.`:''}
 const landPick=p=>{landP=p;landN=0;drawLand();$('ldd').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})};
 async function landOpen(){if(busy>0)return;$('land').hidden=false;landMsg='';drawLand();$('ldx').focus({preventScroll:true});try{await landLoad()}catch(e){if(!LAND)landMsg=/PERMISSION/i.test(e?.code||e?.message||'')?'땅따먹기를 아직 준비하고 있어요. 조금만 기다려 주세요!':'깃발을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'}drawLand()}
 // 내 깃발을 모두 거둔다
@@ -3174,7 +3174,7 @@ function invite1(f){const o=SOC.pals.get(f.k);if(!o||!NET.pt)return;o.my.child('
 function invSeen(f,a){const i=obj(a?.i);if(typeof i.c!='string'||cleanCode(i.c).length!=6||!(srvNow()-i.t<12e4)||SOC.seenInv[f.k]==i.t)return;SOC.seenInv[f.k]=i.t;if(NET.pt&&NET.link.code()==i.c)return;SOC.inv={f,c:i.c,t:i.t};if(mode!='forge')toast(f.n+' 님이 불러요!')}
 function goRoom(c){if(mode!='forge'||busy>0)return;$('invp').hidden=true;SOC.inv=null;if(NET.pt)leaveRoom();party(true);enterCode(c)}
 /* 방 목록 */
-function lobTell(){if(shut())return;const L=NET.link,host=NET.pt&&NET.pt==me()&&SOC.pub,c=host?L.code():'',n=host?mates(NET.pt).length:0,msg=host?JSON.stringify([c,n,sel,mdOut(),NET.role?1:0,nick()]):'',now=performance.now();if(msg==SOC.lobMsg&&(!host||now-SOC.lobAt<25e3))return;
+function lobTell(){if(shut())return;const L=NET.link,host=NET.pt&&NET.pt==me()&&SOC.pub&&!LDU,c=host?L.code():'',n=host?mates(NET.pt).length:0,msg=host?JSON.stringify([c,n,sel,mdOut(),NET.role?1:0,nick()]):'',now=performance.now();if(msg==SOC.lobMsg&&(!host||now-SOC.lobAt<25e3))return;
  if(SOC.lobC&&SOC.lobC!=c){const r=sref('lobby/'+SOC.lobC);r.onDisconnect().cancel();r.remove().catch(()=>{});SOC.lobC=''}SOC.lobMsg=msg;SOC.lobAt=now;if(!host)return;const r=sref('lobby/'+c);if(SOC.lobC!=c)r.onDisconnect().remove().catch(()=>{});SOC.lobC=c;
  r.set({n:mild(nick()),c:n,w:clamp(sel,1,999),m:NET.md||'',p:!!NET.role,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>{SOC.lobF=0},()=>{SOC.lobMsg='';if((SOC.lobF=(SOC.lobF||0)+1)>5){SOC.lobF=0;SOC.off=performance.now()}})}
 function lobWatch(){const on=partyOpen()&&!NET.pt&&NET.link?.ok();if(on==!!SOC.lq||on&&shut())return;if(!on){SOC.lq.off();SOC.lq=null;SOC.lobby=[];return}
@@ -3216,6 +3216,58 @@ function socStart(){document.head.append(Object.assign(document.createElement('s
  const d0=drawParty;drawParty=()=>{d0();chatRead();meetPals();drawSoc();drawChat()};
  const w0=startWar;startWar=(...a)=>{w0(...a);if($('cq')){$('cq').hidden=true;chatHome()}};
  const ex=()=>{const L=NET.link;if(!L||L.soc)return;L.soc=1;const e=L.exit;L.exit=()=>{e();SOC.asked.clear();SOC.last={};queueMicrotask(()=>{if(FDB&&L.ok())lobTell()})};L.on(()=>{if(L.ok()!=SOC.on)socTick()});SOC.key&&socTell()};setInterval(()=>{ex();socTick()},1000)}
+/* ───────── 땅 주인과 진짜 대결 (웹사이트용) ─────────
+   남의 땅에 도전하면 주인에게 알린다. 주인이 게임을 켜 놓았으면 3분까지 기다렸다가 강화한 무기 그대로 3판 2승을 겨룬다.
+   주인이 없거나, 맡기거나, 3분 안에 안 나오면 늘 하던 대로 주인의 모습을 한 대장과 싸운다.
+   broomwar/call/주인번호 = {p 땅, n 도전자 별명, b 도전자 번호, c 방 번호(끝나면 빈칸), x, t}
+   broomwar/callok/주인번호 = {v 1 보았다 2 간다 3 맡긴다, x, t 어느 도전에 대한 답인지} */
+const LDWAIT=180e3,LDSEE=6e3;let LDU=null,ldCall=null,ldRef=null,ldSeen=0,ldQuiet=0,ldOff=0;const ldSkip=new Map;
+async function ldWrite(o){const m=rankMe;if(!m)throw 0;for(let i=0;;i++)try{const x=Date.now();await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x},...o(x)}));return}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,120))}}
+const ldTell=c=>{const q=LDU;return ldWrite(x=>({['call/'+q.oid]:{p:q.p.id,n:mild(rankName()),b:rankMe.id,c,x,t:firebase.database.ServerValue.TIMESTAMP}}))};
+/* 도전하는 쪽 */
+async function ldAsk(p,n){const was=LAND[p.id],q=LDU={host:1,p,n,was,oid:was.id,t0:performance.now(),st:'ask'};$('land').hidden=true;ldDraw();
+ try{await rankFind();const c=pick(6,ABC);if(!await NET.link.enter(c)||LDU!=q)throw 0;q.code=c;NET.md='duel';q.do=[DO.f,DO.b];DO.f=0;DO.b=3;NET.pt=me();NET.note='';tell({pt:NET.pt,w:sel,md:mdOut(),s:null});await ldTell(c);
+  if(LDU!=q)return;q.t1=performance.now();q.ref=FDB.ref('broomwar/callok/'+q.oid);let call=0;const cr=await slow(FDB.ref('broomwar/call/'+q.oid).get());call=cr.val()?.t;if(LDU!=q)return;
+  q.ref.on('value',s=>{const v=s.val();if(LDU!=q||v?.t!==call)return;if(v.v==3){ldPlain('주인이 깃발 용사에게 맡겼어요!');ldSkip.set(q.oid,performance.now())}else{if(v.v==2&&q.st!='come')q.t2=performance.now();q.st=v.v==2?'come':'wait';ldDraw()}},()=>ldPlain())}catch{if(LDU==q){ldOff=performance.now();ldPlain()}}}
+function ldClose(){const q=LDU;if(!q)return;q.ref?.off();if(q.do)[DO.f,DO.b]=q.do;if(q.host&&q.code)ldTell('').catch(()=>{});LDU=null;NET.md='';if(NET.pt)leaveRoom();$('ldu').hidden=true}
+// 기다리지 않고 늘 하던 싸움으로
+function ldPlain(t){const q=LDU;if(!q||q.st=='go')return;ldClose();if(mode!='forge')return;if(t)toast(t,3500);landGo(q.p,q.n)}
+function landGo(p,n){S.lok=1;PL=p;S.map='real';save();$('land').hidden=true;drawForge();go(n)}
+function ldDraw(){const q=LDU,on=!!q?.host&&q.st!='go'&&mode=='forge';$('ldu').hidden=!on;if(!on)return;const s=Math.max(0,Math.ceil((LDWAIT-performance.now()+(q.t1||q.t0))/1000));$('lduh').textContent=q.p.n;$('ldut').textContent=q.st=='ask'?'땅 주인이 있는지 살펴보는 중…':q.st=='come'?`${mild(q.was.n)} 용사가 오고 있어요!`:`${mild(q.was.n)} 용사가 접속해 있어요! 직접 나오길 기다려요.`;$('lduc').textContent=q.st=='wait'?`${s/60|0}:${String(s%60).padStart(2,'0')}`:'';$('ldup').hidden=q.st=='ask'}
+/* 지키는 쪽 */
+const ldFree=()=>['forge','battle','king'].includes(mode)&&!document.hidden;
+function ldListen(){const id=ACC&&accReady&&rankMe&&Object.keys(S.ld).length&&NET.link?.ok()?rankMe.id:'';if(ldRef&&ldRef.key!==id){ldRef.off();ldRef=null;ldCall=null}if(!id||ldRef||ldOff&&performance.now()-ldOff<6e5)return;const r=ldRef=FDB.ref('broomwar/call/'+id);r.on('value',s=>{const v=obj(s.val());ldCall=cleanCode(v.c)===v.c&&v.c.length==6&&S.ld[v.p]&&PLACES.some(p=>p.id==v.p)?{...v,n:mild(v.n)}:null;ldTick()},()=>{ldRef=null;ldOff=performance.now()})}
+const ldSay=v=>{const t=ldCall.t;return ldWrite(x=>({['callok/'+rankMe.id]:{v,x,t}})).catch(()=>{})};
+function ldTick(){const q=LDU,now=performance.now();if(q?.host&&q.st!='go'){if(mates(NET.pt).length>1&&NET.pt)ldFight();else if(q.st=='ask'?now-(q.t1||q.t0+9e3)>LDSEE:q.st=='come'?now-q.t2>25e3:now-q.t1>LDWAIT)ldPlain(q.st=='ask'?'땅 주인이 쉬고 있어요. 바로 싸워요!':'주인이 오지 않았어요. 바로 싸워요!')}ldDraw();
+ ldListen();const c=ldCall,live=c&&srvNow()-c.t<LDWAIT&&ldSeen!=-c.t;if(live&&ldSeen!=c.t&&ldFree()){ldSeen=c.t;if(NET.pt||LDU||now<ldQuiet){ldSeen=-c.t;ldSay(3)}else{ldSay(1);sfx.horn();if(mode!='forge')toast(`${c.n} 용사가 내 땅에 도전했어요! 이 싸움이 끝나면 막으러 갈 수 있어요`,5000)}}
+ const on=live&&ldSeen==c.t&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU;$('ldi').hidden=!on;if(on){$('ldit').textContent=`${c.n} 용사가 ${PLACES.find(p=>p.id==c.p).n} 땅을 노려요!`;const s=Math.max(0,Math.ceil((LDWAIT-srvNow()+c.t)/1000));$('ldig').textContent=LAND?.[c.p]?ldGearTxt(LAND[c.p].g):'';$('ldic').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`}}
+function ldGuard(){const c=ldCall;if(!c)return;audio();ldSeen=-c.t;ldSay(2);$('ldi').hidden=$('land').hidden=true;LDU={host:0,st:'go',n0:c.n,p:PLACES.find(p=>p.id==c.p),t0:performance.now()};goRoom(c.c)}
+function ldLeave(){ldSeen=-ldCall.t;ldQuiet=performance.now()+6e5;ldSay(3);$('ldi').hidden=true}
+/* 지킬 때는 깃발을 꽂을 때의 레벨과 무기, 갑옷으로만 싸운다. 그동안 저장에는 진짜 것이 적히게 한다(toJSON) */
+const ldKeep=['eq','lv','ov','p','pw','pity','items','arm','arms','aeq','xp','sp'];let ldReal=null;
+const ldGear=g=>{const k=landSee(g),id=item(k.eq)?.id||'broom',lv=clamp(k.lv|0,0,MAX),al=clamp(k.al|0,0,AMAX),a=ASET.find(a=>a.id==k.aeq)?.id||'base';return{id,lv,a,al,ov:lv==MAX?Math.max(0,k.ov|0):0,ao:al==AMAX?Math.max(0,k.ao|0):0,p:PK.includes(k.p)?k.p:lv==MAX?'vib':'',hl:k.hl,sp:k.sp}};
+const ldGearTxt=g=>{const k=ldGear(g);return`${k.id=='broom'?'빗자루':item(k.id).n} +${k.lv+k.ov}${k.hl?` · Lv.${k.hl}`:''}`};
+function ldWear(g){if(ldReal)return;const k=ldGear(g),w={lv:k.lv,ov:k.ov,pity:0,p:k.p,pw:k.p?[k.p]:[]},a={lv:k.al,pity:0,ov:k.ao},f=fresh();ldReal=Object.fromEntries(ldKeep.map(i=>[i,S[i]]));const real=ldReal;
+ Object.assign(S,{eq:k.id,lv:f.lv,ov:0,p:'',pw:[],pity:0,items:k.id=='broom'?{}:{[k.id]:w},arm:k.a=='base'?a:f.arm,arms:k.a=='base'?{}:{[k.a]:a},aeq:k.a});if(k.id=='broom')Object.assign(S,w);
+ // 레벨을 적기 전에 꽂은 깃발은 지금 레벨로 싸운다
+ if(k.hl){S.xp=xpAt(k.hl);S.sp={p:k.sp[0]||0,h:k.sp[1]||0,s:Math.min(HSTAT.s.top,k.sp[2]||0),l:0}}Object.defineProperty(S,'toJSON',{configurable:true,value(){return{...this,...real}}})}
+function ldStrip(){if(!ldReal)return;Object.assign(S,ldReal);delete S.toJSON;ldReal=null}
+/* 싸움 */
+function ldFight(){const q=LDU;q.st='go';q.ref?.off();$('ldu').hidden=true;S.lok=1;S.map='real';PL=q.p;audio();startTogether()}
+function landDuelStart(){document.head.append(Object.assign(document.createElement('style'),{textContent:"#ldu,#ldi{z-index:7;text-align:center}#lduc,#ldic{font:400 40px/1.1 'Bagel Fat One','Malgun Gothic',sans-serif;color:var(--gold)}#lduc:empty{display:none}#ldu p,#ldi p{font-size:17px;line-height:1.45}"}));
+ $('land').insertAdjacentHTML('afterend','<section id="ldu" class="screen pop" role="dialog" aria-label="땅 주인 기다리기" hidden><div><h2 id="lduh"></h2><p id="ldut" role="status"></p><b id="lduc"></b><p id="ldup">강화한 무기 그대로 3판 2승! 주인은 깃발을 꽂을 때의 힘으로 싸워요.</p><button id="ldux" class="s">그만두기</button></div></section><section id="ldi" class="screen pop" role="dialog" aria-label="내 땅에 온 도전" hidden><div><h2>도전이다!</h2><p id="ldit"></p><b id="ldic"></b><p id="ldig"></p><p>깃발을 꽂을 때의 레벨과 무기로 싸워요. 3판 2승, 지면 땅을 뺏겨요.</p><button id="ldi1">직접 막기</button><button id="ldi2" class="s">깃발 용사에게 맡기기</button></div></section>');
+ $('ldux').onclick=()=>{ldClose();landOpen()};$('ldi1').onclick=ldGuard;$('ldi2').onclick=ldLeave;
+ const g0=$('ldgo').onclick;$('ldgo').onclick=()=>{const o=landP&&LAND?.[landP.id],t=o&&ldSkip.get(o.id),now=performance.now();if(!ACC||!o||landMine(o)||landOld(o)||NET.pt||LDU||!NET.link?.ok()||ldOff&&now-ldOff<6e5||t&&now-t<6e5){g0();return}audio();ldAsk(landP,landN)};
+ const sw=startWar;startWar=(n,m='',map='field')=>{if(LDU&&!LDU.host&&m=='duel'&&LAND?.[LDU.p.id])ldWear(LAND[LDU.p.id].g);else ldStrip();sw(n,m,map);if(LDU&&m=='duel'){B.ldu=LDU;if(LDU.host)B.land={p:LDU.p,n:LDU.n,was:LDU.was}}};
+ // 상대가 맵을 다 불러올 때까지 기다렸다가 첫 판을 시작한다
+ const dh=duelHost;duelHost=dt=>{const q=B.ldu;if(q&&!q.met){if(Object.keys(NET.rem).length){q.met=1;if(B.t>1)newRound(1)}else if(B.t<40){B.go=1;say('땅 주인을 기다려요…',.5);return}}dh(dt)};
+ const over=()=>Object.values(NET.sc||{}).some(v=>v>=needWin());
+ const f0=finish;finish=w=>{const q=B.ldu;if(q&&!B.end){q.done=over();if(q.host&&!q.done){B.land=null;ldSkip.set(q.oid,performance.now());landTxt='땅 주인이 떠나 버렸구나. 다시 도전하면 바로 싸울 수 있다!'}else if(q.host&&!w)landTxt='땅 주인이 직접 지켜 냈구나. 힘을 길러 다시 오너라!'}f0(w)};
+ const k0=king;king=r=>{ldStrip();k0(r);const q=B?.ldu;if(!q||r.mode!='duel')return;$('kt').textContent=r.won&&q.done?q.host?'땅을 차지했다!':'땅을 지켰다!':q.done?q.host?'아쉽다!':'땅을 뺏겼다!':'대결이 끊겼다';$('ks').textContent=q.host?landTxt:!q.done?'도전한 용사가 떠나서 땅은 그대로다.':r.won?`${q.n0} 용사를 물리치고 ${q.p.n}의 깃발을 지켰구나!`:`${q.n0} 용사가 ${q.p.n}의 새 주인이 됐다. 다시 찾으러 가자!`};
+ const a0=againTick;againTick=()=>{if(B?.ldu&&mode=='king'){$('kag').hidden=true;$('kan').textContent='';return}a0()};
+ const fo=forge;forge=(...a)=>{ldStrip();const r=fo(...a);if(LDU?.st=='go'&&B?.ldu){ldClose();landLoad().then(drawLand).catch(()=>{})}return r};
+ const dp=drawParty;drawParty=()=>{dp();const q=LDU;if(q&&!q.host&&!NET.role&&!NET.pt&&!webBusy&&mode=='forge'&&performance.now()-q.t0>1500){LDU=null;if(partyOpen())party(false);toast('도전한 용사가 이미 떠났어요',3500)}};
+ setInterval(()=>{if(NET.link&&FDB){ldTick();if(LDU&&!LDU.host&&mode=='forge')drawParty()}},500)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;
