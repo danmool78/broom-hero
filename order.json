@@ -22,7 +22,7 @@
  "models/gun.js",
  "models/forms.js",  "models/design.js",
  "models/people.js",
- "models/armor.js", "models/armor-kit.js", "models/armor-sets.js", "models/corgi-horse.js",
+ "models/armor.js", "models/armor-kit.js", "models/armor-sets.js", "models/corgi-horse.js", "models/pet-look.js",
  "battle/evolution-powers.js",
  "models/walk.js",
  "core/screen.js",
