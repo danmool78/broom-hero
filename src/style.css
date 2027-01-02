@@ -210,3 +210,4 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 #dzg.c{display:flex;flex-direction:column;gap:6px}#dzg .cr{display:grid;grid-template-columns:38px repeat(6,1fr);gap:4px 6px;align-items:center}#dzg .cr:last-child{grid-template-columns:38px repeat(8,1fr)}#dzg .cr b{font-size:15px;grid-row:span 2}#dzg .cr button{min-height:0;height:31px;padding:0;border-radius:11px;border:3px solid #260612;box-shadow:none;background:var(--c)}#dzg .cr button[aria-pressed=true]{border-color:#ffd24a;box-shadow:0 0 0 2px #260612}
 #dz .dr{display:flex;gap:7px}#dz .dr button{flex:1;padding:6px 4px;min-height:44px}#dz .two{margin:0}
 #kg{display:inline-block;white-space:nowrap}#kg[hidden]{display:none}#pay>div{flex:1}
+#king p,#kd{word-break:keep-all;overflow-wrap:anywhere}#king p{text-wrap:balance}#pay #kd{font-size:15px;line-height:1.35;margin-bottom:4px}

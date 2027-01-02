@@ -226,6 +226,7 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 #dzg.c{display:flex;flex-direction:column;gap:6px}#dzg .cr{display:grid;grid-template-columns:38px repeat(6,1fr);gap:4px 6px;align-items:center}#dzg .cr:last-child{grid-template-columns:38px repeat(8,1fr)}#dzg .cr b{font-size:15px;grid-row:span 2}#dzg .cr button{min-height:0;height:31px;padding:0;border-radius:11px;border:3px solid #260612;box-shadow:none;background:var(--c)}#dzg .cr button[aria-pressed=true]{border-color:#ffd24a;box-shadow:0 0 0 2px #260612}
 #dz .dr{display:flex;gap:7px}#dz .dr button{flex:1;padding:6px 4px;min-height:44px}#dz .two{margin:0}
 #kg{display:inline-block;white-space:nowrap}#kg[hidden]{display:none}#pay>div{flex:1}
+#king p,#kd{word-break:keep-all;overflow-wrap:anywhere}#king p{text-wrap:balance}#pay #kd{font-size:15px;line-height:1.35;margin-bottom:4px}
 #party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}
 @font-face{font-family:"Jua";src:url(jua.woff2) format("woff2");font-weight:100 900;font-display:block}@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2) format("woff2");font-weight:100 900;font-display:block}
 </style></head><body>
@@ -2056,6 +2057,8 @@ function geoKing(){return rigs.king??=(()=>{const s=0xffc79a,r=0xa81c38,w=0xffff
  return{b:geo(b),hu:1,A:geo([[sleeve(.13,.135,.14),r],[cyl(.15,.155,.07,12),w,0,-.35,.06,-.4],[ball(.085,10),s,0,-.43,.1]]),L:geo([[box(.2,.1,.3),DARK,0,-.42,.1]])}})()}
 // 금화가 올라가는 동안 창이 흔들리지 않게, 마지막 금액이 들어갈 자리를 미리 잡아 둔다
 function kgFit(t){const e=$('kg'),box=e.parentElement;e.style.cssText='';e.textContent=t;if(!e.hidden)for(let z=42;z>20&&e.offsetWidth>box.clientWidth;z-=2)e.style.fontSize=z+'px';e.style.minWidth=e.offsetWidth+'px';e.textContent='0'}
+// 글자체가 늦게 도착하면 자리를 다시 잰다
+document.fonts?.addEventListener?.('loadingdone',()=>{if(mode=='king'&&KR.r)kgFit(fmt(KR.r.base+KR.r.bonus))});
 function king(r){mode='king';show('king');KR.t=0;KR.r=r;KR.slot.clear();const h=KR.h=figure(heroRig(),held());h.g.rotation.y=PI;h.g.scale.setScalar(1.15);h.aR.rotation.x=-.5;KR.slot.add(h.g);KR.coins.a.forEach(a=>a.t=0);
  const g=r.base+r.bonus;let t='왕',s;if(r.intro){t='왕의 부름';s='적군이 쳐들어왔는데 무기가 다 떨어졌다! 남은 건 그 빗자루뿐이구나. 이기고 돌아오면 금화를 내리마.'}
  else if(r.mode=='duel'){t=r.won?'대결에서 이겼다!':'멋진 대결이었다';s=r.won?'친구를 이기다니 대단하구나! 상금을 받아라.':'지는 것도 배우는 것이니라. 숨을 고르고 다시 붙어 보아라.'}
@@ -2573,7 +2576,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='5564f8618b';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='6373e0f3dc';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다

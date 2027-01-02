@@ -22,6 +22,8 @@ function geoKing(){return rigs.king??=(()=>{const s=0xffc79a,r=0xa81c38,w=0xffff
  return{b:geo(b),hu:1,A:geo([[sleeve(.13,.135,.14),r],[cyl(.15,.155,.07,12),w,0,-.35,.06,-.4],[ball(.085,10),s,0,-.43,.1]]),L:geo([[box(.2,.1,.3),DARK,0,-.42,.1]])}})()}
 // 금화가 올라가는 동안 창이 흔들리지 않게, 마지막 금액이 들어갈 자리를 미리 잡아 둔다
 function kgFit(t){const e=$('kg'),box=e.parentElement;e.style.cssText='';e.textContent=t;if(!e.hidden)for(let z=42;z>20&&e.offsetWidth>box.clientWidth;z-=2)e.style.fontSize=z+'px';e.style.minWidth=e.offsetWidth+'px';e.textContent='0'}
+// 글자체가 늦게 도착하면 자리를 다시 잰다
+document.fonts?.addEventListener?.('loadingdone',()=>{if(mode=='king'&&KR.r)kgFit(fmt(KR.r.base+KR.r.bonus))});
 function king(r){mode='king';show('king');KR.t=0;KR.r=r;KR.slot.clear();const h=KR.h=figure(heroRig(),held());h.g.rotation.y=PI;h.g.scale.setScalar(1.15);h.aR.rotation.x=-.5;KR.slot.add(h.g);KR.coins.a.forEach(a=>a.t=0);
  const g=r.base+r.bonus;let t='왕',s;if(r.intro){t='왕의 부름';s='적군이 쳐들어왔는데 무기가 다 떨어졌다! 남은 건 그 빗자루뿐이구나. 이기고 돌아오면 금화를 내리마.'}
  else if(r.mode=='duel'){t=r.won?'대결에서 이겼다!':'멋진 대결이었다';s=r.won?'친구를 이기다니 대단하구나! 상금을 받아라.':'지는 것도 배우는 것이니라. 숨을 고르고 다시 붙어 보아라.'}
