@@ -1,5 +1,5 @@
 /* ───────── 흐름 ───────── */
-let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(l==MAX?p+'^'+(id.startsWith('armor')?ovA(id.slice(6)||'base'):ovW(id)):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
+let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(id.startsWith('armor')?l==AMAX?'^'+ovA(id.slice(6)||'base'):'':l==MAX?p+'^'+ovW(id):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
 function show(id){if(id!='forge')dzEnd();for(const s of['title','hud','king','forge','shop'])$(s).hidden=s!=id;$('party').hidden=$('ach').hidden=$('day').hidden=true;$('pause').hidden=true;paused=false;clearIn()}
 const MODES={'':'전쟁',raid:'거대 대장',duel:'대결'};
 function go(n,m='',map=S.map){mode='battle';show('hud');$('bossbox').hidden=true;startWar(n,m,map);drawAI();drawView();$('bGn').innerHTML=skillOf(S.eq).b;$('wn').textContent=m=='duel'?'친구와 대결':map=='field'?warName(n):n+'. '+MAPS[map].n;NUM.forEach(k=>{k.t=0;k.e.style.opacity=0});say(m=='duel'?'준비…':m?'거대 대장이 온다!':map=='field'?warName(n):MAPS[map].n);if(MAPS[map].tip&&m!='duel'){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle')say(MAPS[map].tip,2)},1600)}if(B.cheer){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle'){say('왕의 격려! 힘이 솟는다!',2);wave(4,0xffd24a,.6);sfx.up()}},3400)}view();battleCam(0,true);$('c').focus({preventScroll:true});sfx.horn()}

@@ -2743,7 +2743,7 @@ for(const k of['fp','sp'])$(k).addEventListener('scroll',()=>$(k).classList.togg
 // 금화가 아주 많으면(불가사의, 무량대수) 글씨를 줄여서 위쪽 단추들이 한 줄에 들어가게 한다
 new MutationObserver(()=>{const e=$('gold');e.classList.toggle('xl',/[가-힣]{3}/.test(e.textContent))}).observe($('gold'),{childList:true,characterData:true,subtree:true});
 /* ───────── 흐름 ───────── */
-let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(l==MAX?p+'^'+(id.startsWith('armor')?ovA(id.slice(6)||'base'):ovW(id)):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
+let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(id.startsWith('armor')?l==AMAX?'^'+ovA(id.slice(6)||'base'):'':l==MAX?p+'^'+ovW(id):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
 function show(id){if(id!='forge')dzEnd();for(const s of['title','hud','king','forge','shop'])$(s).hidden=s!=id;$('party').hidden=$('ach').hidden=$('day').hidden=true;$('pause').hidden=true;paused=false;clearIn()}
 const MODES={'':'전쟁',raid:'거대 대장',duel:'대결'};
 function go(n,m='',map=S.map){mode='battle';show('hud');$('bossbox').hidden=true;startWar(n,m,map);drawAI();drawView();$('bGn').innerHTML=skillOf(S.eq).b;$('wn').textContent=m=='duel'?'친구와 대결':map=='field'?warName(n):n+'. '+MAPS[map].n;NUM.forEach(k=>{k.t=0;k.e.style.opacity=0});say(m=='duel'?'준비…':m?'거대 대장이 온다!':map=='field'?warName(n):MAPS[map].n);if(MAPS[map].tip&&m!='duel'){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle')say(MAPS[map].tip,2)},1600)}if(B.cheer){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle'){say('왕의 격려! 힘이 솟는다!',2);wave(4,0xffd24a,.6);sfx.up()}},3400)}view();battleCam(0,true);$('c').focus({preventScroll:true});sfx.horn()}
@@ -3042,7 +3042,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='d17fa1847f';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='cd64cdb224';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
