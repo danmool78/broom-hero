@@ -15,6 +15,7 @@
  "models/toon.js",
  "models/shapes.js",
  "models/broom.js",
+ "models/fine.js",
  "models/famous-weapons.js",
  "models/shop-weapons.js",
  "models/evolutions.js",

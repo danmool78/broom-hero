@@ -14,10 +14,11 @@ function evoHit(){const o=ovW(S.eq);if(!o||fair()||P.dead||B.end)return;if((P.ev
  else for(let i=0;i<5;i++)later(.01+i*.09,()=>{ar(P.x+sx*(1.6+i*1.7),P.z+sz*(1.6+i*1.7),1.7,w*.75);B.shake=Math.max(B.shake,.12)});
  tone(520,.18,'triangle',.08,1200)}
 // 변신 갑옷: 강화 10단계의 그 갑옷에 주제 색을 입히고 투구, 어깨, 날개, 가슴 장식을 새로 단다
-function evoArmor(id,o){const e=evoOf(o),q=id=='base'?{skin:SK,cloth:e.m,trim:e.k,arm:e.h,extra(b){b.push([cyl(.3,.36,.4,8),e.m,0,.88],[box(.4,.1,.1),e.k,0,.7,.33]);pads(b,e.k,.19)}}:{skin:SK,cloth:e.m,trim:e.k,arm:e.h,extra(b){ASET.find(a=>a.id==id).f(b,5+(o*3)%6,e.m,e.k)}};return{...rig('armor:'+id+'^'+o,q),ov:o}}
-function evoWear(f,o,set){const e=evoParts(o),add=(a,to,x,y,z,s,rx=0,ry=0,rz=0)=>{const g=two(a[0],a[1]);g.position.set(x,y,z);g.rotation.set(rx,ry,rz);g.scale.setScalar(s);to.add(g)},wing=[.95,.75,1.15,.6,.85][e.L];
- add(e.head,f.b,0,set?1.9:1.83,set?-.05:-.02,set?.24:.33);add(e.head,f.b,0,.92,.34,.15);for(const s of[-1,1]){add(e.orn,f.b,s*.16,.95,-.36,wing,-.25,s<0?PI:0,-.85);if(e.L%2)add(e.orn,f.b,s*.14,.8,-.36,wing*.7,-.25,s<0?PI:0,-1.7);add(e.orn,s<0?f.aL:f.aR,s*.08,.05,0,.36,0,s<0?PI:0,-.6);add(e.head,s<0?f.aL:f.aR,0,-.28,.06,.1)}}
-
+function evoArmor(id,o){const e=evoOf(o),set=id!='base',dk=_c.set(e.m).multiplyScalar(.5).getHex();shiny(e.m,e.k,e.g);return{...rig('armor:'+id+'^'+o,{skin:SK,cloth:set?e.m:dk,trim:dk,arm:dk,cape:e.h,extra(b){if(set)ASET.find(a=>a.id==id).f(b,4,e.m,e.k);else{helmG(b,e.m,e.k);chest(b,e.m,e.k)}pauld(b,e.m,e.k,.165);b.push([ring(.225,.024,20),e.k,0,1.085,.01,PI/2],[cyl(.065,.065,.03,18),e.k,0,.56,.335,PI/2])}}),ov:o}}
+// 투구에는 깃이나 옆 장식, 가슴에는 문장 하나, 팔에는 팔목 덮개. 날개는 날개가 있는 주제에만 작게 단다
+function evoWear(f,o,set){const e=evoParts(o),add=(a,to,x,y,z,s,rx=0,ry=0,rz=0)=>{const g=two(a[0],a[1]);g.position.set(x,y,z);g.rotation.set(rx,ry,rz);g.scale.setScalar(s);to.add(g)};
+ add(e.head,f.b,0,.9,.335,.1);if(!set){add(e.head,f.b,0,1.55,.365,.075);if(e.L%2)for(const s of[-1,1])add(e.orn,f.b,s*.37,1.56,-.02,.36,-.5,s<0?PI:0,-.3);else add(e.orn,f.b,0,1.83,.02,.42,0,PI/2,0)}
+ const wg=['phoenix','angel'].includes(e.id);for(const s of[-1,1]){if(wg)for(let i=0;i<2;i++)add(e.orn,f.b,s*.13,1-i*.07,-.36,.62-i*.14,-.25,s<0?PI:0,-(.55+i*.5));const A=s<0?f.aL:f.aR,c=mesh(evoKit['a'+o]??=geo([[cyl(.098,.084,.17,14),e.m,0,-.27,.035,-.3],[ring(.1,.013,16),e.k,0,-.19,.01,PI/2-.3],[ring(.088,.013,16),e.k,0,-.35,.06,PI/2-.3]]));c.rotation.z=s*ARMZ;A.add(c)}}
 const evoHeal=o=>Math.min(.015,.002+.0003*o);
 const armorRig=(l,id='base')=>id=='base'?rig('armor'+l,ARMOR[l].o):rig('armor:'+id+l,setLook(id,l)),ovRig=(id,l)=>{const o=l==AMAX?ovA(id):0,r=armorRig(l,id);return o?{...evoArmor(id,o),set:id!='base'}:r},heroRig=()=>ovRig(armId(),aLv());
 const armHp=(id=armId(),l=aLv())=>(1+(l+(id=='base'?0:1))*.04)*1.08**(l==AMAX?ovA(id):0),armDef=(id=armId(),l=aLv())=>(1-(l+(id=='base'?0:1))*.035)*(id=='turtle'?.88-l*.012:1)*Math.max(.5,.98**(l==AMAX?ovA(id):0));

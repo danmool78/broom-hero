@@ -8,7 +8,8 @@ THREE.ShaderChunk.lights_lambert_pars_fragment=THREE.ShaderChunk.lights_lambert_
 const HIDE=s=>{s.vertexShader='attribute float ol;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nif(ol>.5)gl_Position=vec4(0.,0.,-2.,1.);')};
 const INK=s=>{s.vertexShader='attribute float ol;varying float vOl;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  vOl=ol;if(ol>.5){mvPosition.xyz+=normalize(normalMatrix*objectNormal)*clamp(-mvPosition.z*${LINE},.006,.06);gl_Position=projectionMatrix*mvPosition;}`);
- s.fragmentShader='varying float vOl;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(vOl>.5)outgoingLight=vColor*${LINEC}+vec3(.018,.006,.02);else{float e=1.-saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*e*e*e*${RIM};}
+ s.fragmentShader='varying float vOl;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(vOl>.5)outgoingLight=vColor*${LINEC}+vec3(.018,.006,.02);else{float e=1.-saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*e*e*e*${RIM};
+  if(vOl>.1){/* 금속 윤기: 위는 밝은 하늘, 가운데는 어두운 띠, 그 사이에 가는 반짝임 */float h=reflect(-normalize(vViewPosition),normal).y;outgoingLight=outgoingLight*(.62+.55*smoothstep(-.25,.55,h))+(diffuseColor.rgb*.55+.2)*(smoothstep(.3,.42,h)-smoothstep(.5,.72,h))*.7;}}
  #include <opaque_fragment>`)};
 const ink=m=>{m.onBeforeCompile=INK;return m},noInk=m=>{m.onBeforeCompile=HIDE;return m};
 // 그림자를 만들 때는 껍질을 뺀다
