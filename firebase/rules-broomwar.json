@@ -102,7 +102,7 @@
         "$w": {
           "$s": {
             ".write": "newData.parent().parent().parent().child('rankkeys/c21bedefd5b849bbb992cfe3/x').val() !== root.child('broomwar/rankkeys/c21bedefd5b849bbb992cfe3/x').val()",
-            ".validate": "newData.isString() && newData.val().matches(/^[0-9ab]{6}$/) && $w.matches(/^[a-z]{1,10}$/) && $s.matches(/^[0-9]{1,2}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^([0-9ab]{6}|[0-9a-c]{10})$/) && $w.matches(/^[a-z]{1,10}$/) && $s.matches(/^[0-9]{1,2}$/)"
           }
         }
       },

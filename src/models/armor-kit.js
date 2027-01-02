@@ -71,5 +71,13 @@ const KIT={
   if(g>1){A.push([cyl(.106,.086,.2,16),c,0,-.265,.035,-.32],[ring(.106,.014,16),k,0,-.172,.005,PI/2-.32],[ring(.089,.014,16),k,0,-.355,.065,PI/2-.32]);G.push([cyl(.132,.122,.25,16),c,0,-.25],[ring(.133,.016,18),k,0,-.13,0,PI/2],[box(.215,.1,.2),c,0,-.435,.125],[box(.22,.03,.21),k,0,-.475,.125])}
   if(g>2){A.push([ball(.088,12),k,0,-.14,-.04,0,0,0,1,1,.8],[cyl(.128,.12,.06,16),c,0,-.035]);G.push([ball(.088,12),k,0,-.1,.09,0,0,0,1,1.1,.7])}return[A,G]}};
 /* 한 벌: 줄 글자는 차례로 투구, 가슴, 어깨, 허리, 망토, 팔다리, 윤기(m 온몸, k 테만, - 없음) */
-function wearSet(A,l,q){const[H,t,s,w,m,g,z]=A.r[l],[c,k,d=dim(c)]=q||A.p[l],X={c,k,d,g:A.g?.[l]||0xffe98a};if(z=='m'||q)shiny(c,k,d);else if(z=='k')shiny(k);const[arm,leg]=KIT.limbs(+g,c,k,d);
- return{head:+H==6||A.hid?.includes(l)?'helm':0,nose:+H==5,skin:A.sk||ASKIN,hand:+g>2?d:null,cloth:c,arm:A.ac?.[l]??c,trim:A.lc?.[l]??d,more:arm,leg,extra(b){KIT.head(b,+H,c,k,d,X.g);KIT.torso(b,+t,c,k,d);KIT.shoulder(b,+s,c,k,d);KIT.waist(b,+w,c,k,d);KIT.cloak(b,+m,A.cc?.[l]??d,k,dim(A.cc?.[l]??d,.7));A.f(b,l,X)}}}
+function wearSet(A,l,q,R0,sy=l){const[H,t,s,w,m,g,z]=R0||A.r[l],[c,k,d=dim(c)]=q||A.p[l],X={c,k,d,g:q?.[3]||A.g?.[l]||0xffe98a};if(z=='m'||q&&!R0)shiny(c,k,d);else if(z=='k')shiny(k);const[arm,leg]=KIT.limbs(+g,c,k,d);
+ return{head:+H==6||A.hid?.includes(sy)?'helm':0,nose:+H==5,skin:A.sk||ASKIN,hand:+g>2?d:null,cloth:c,arm:A.ac?.[l]??c,trim:A.lc?.[l]??d,more:arm,leg,extra(b){KIT.head(b,+H,c,k,d,X.g);KIT.torso(b,+t,c,k,d);KIT.shoulder(b,+s,c,k,d);KIT.waist(b,+w,c,k,d);const cc=A.cc?.[l]??d;KIT.cloak(b,[0,1,2,0,0,2,2][m],cc,k,dim(cc,.7));if(m>2)KIT.wings(b,m%2?'f':'b',c,k,.85);if(sy<11)A.f(b,sy,X)}}}
+/* 제작자가 꾸민 갑옷: 열 글자(data/design.js)대로 조각을 맞춘다 */
+const ARB={id:'base',n0:'낡은 앞치마',p:[[0x3f7fc9,0xfff1d6],[0x8a5a34,0x4a2c1a],[0x8996a1,0xcfd9e2],[0x6b4a34,0xc9ccd4],[0xb8c4d0,GOLDF,0xa82636],[0xc98f3e,GOLDL,0x9a1c28],[0xa81c28,GOLDF,0x23202a],[0x1f2030,0xa81c28],[0xf0cb6a,0xfffaf0,0x2f6f94],[0x34304a,0xa79cc0,0x4a2060],[0xe9edf2,GOLDF,0x1f6a70]],r:['8000000-','1100010-','3600010-','2150020-','3322220m','3323220m','4334020k','5700010-','3322320m','6322230m','6322030m'],f:()=>{}};
+const arSet=id=>id=='base'?ARB:ASET.find(a=>a.id==id),arVl=t=>t>AMAX?[10,8,9,7,6][(t-AMAX)%5]:t,arPal=(id,t)=>{if(t<=AMAX)return arSet(id).p[t];const e=evoOf(t-AMAX);return[e.m,id=='steel'?SILV:e.k]};
+const arBase=(id,t)=>{const r=arSet(id).r[arVl(t)];return r.slice(0,6)+(id=='base'?'b':arVl(t).toString(36))+'ccc'};
+function arLook(id,t,code){const n=[...code].map(x=>parseInt(x,36)),A=arSet(id),l=arVl(t),p=arPal(id,t),c=n[7]>11?p[0]:DCM[n[7]][1],k=n[8]>11?p[1]:DCK[n[8]][1],g=n[9]>11?0:DCG[n[9]][1];return wearSet({...A,ac:n[7]>11?A.ac:0,lc:n[7]>11?A.lc:0,cc:n[7]>11&&t<=AMAX?A.cc:0},l,[c,k,n[7]>11&&p[2]||dim(c),g],n.slice(0,6).join('')+(l>3||t>AMAX?'m':'-'),n[6])}
+const arKeys=[],arRig=(id,t,code)=>{const k='armor:'+id+'~'+t+code,i=arKeys.indexOf(k);if(i>=0)arKeys.splice(i,1);arKeys.push(k);const r=rig(k,arLook(id,t,code));
+ // 꾸미는 동안 쌓인 안 쓰는 모양은 치운다
+ if(arKeys.length>40){const q=arKeys.shift(),o=rigs[q];delete rigs[q];if(o)[o.b,o.A,o.L].forEach(g=>g?.dispose())}return r};
