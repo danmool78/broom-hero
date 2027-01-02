@@ -16,6 +16,6 @@ function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mo
  let once=true;try{once=sessionStorage.getItem('newv')==newVer;if(!once)sessionStorage.setItem('newv',newVer)}catch{}
  if(!once&&!touched&&mode=='title')return getNew();$('newp').hidden=false}
 async function getNew(){$('new1').disabled=true;save();try{const r=await fetch(location.href.split('#')[0],{cache:'reload'});await r.text()}catch{}location.reload()}
-function newStart(){$('party').insertAdjacentHTML('afterend','<section id="newp" class="screen pop" style="z-index:9" hidden><div><h2>새 버전이 나왔어요!</h2><p>하던 게임은 그대로 이어져요.</p><button id="new1">지금 바꾸기</button><button id="new2" class="s">나중에</button></div></section>');
+function newStart(){$('party').insertAdjacentHTML('afterend','<section id="newp" class="screen pop" style="z-index:9" hidden><div><h2>새 버전!</h2><p>게임이 새로워졌어요. 하던 게임은 그대로 이어져요.</p><button id="new1">지금 바꾸기</button><button id="new2" class="s">나중에</button></div></section>');
  $('new1').onclick=getNew;$('new2').onclick=()=>{laterVer=newVer;$('newp').hidden=true};addEventListener('pointerdown',()=>{touched=true},{once:true,capture:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookVer()});addEventListener('pageshow',e=>{if(e.persisted)lookVer()});setInterval(()=>{if(performance.now()-verT>3e5)lookVer();else drawVer()},15000);lookVer()}
