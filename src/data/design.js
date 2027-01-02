@@ -13,5 +13,5 @@ const dsOk=(id,c)=>{const d=DSP[String(id).split('+')[0]];return!!d&&typeof c=='
 const DSTOP=60,looksFix=o=>{const r={};for(const id in DSP){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c));if(q.length)r[id]=Object.fromEntries(q)}return r};
 // 게임 파일에 넣어 둔 모습. 제작자가 복사해 준 글(무기/단계=여섯 글자)을 여기에 옮겨 적는다. 서버에 있는 모습이 먼저다
 const LOOK0={
-mjol:{50:'452001',60:'458021'}};
+mjol:{28:'458026',50:'452001',60:'458021'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};

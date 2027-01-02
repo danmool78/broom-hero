@@ -475,7 +475,7 @@ const dsOk=(id,c)=>{const d=DSP[String(id).split('+')[0]];return!!d&&typeof c=='
 const DSTOP=60,looksFix=o=>{const r={};for(const id in DSP){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c));if(q.length)r[id]=Object.fromEntries(q)}return r};
 // 게임 파일에 넣어 둔 모습. 제작자가 복사해 준 글(무기/단계=여섯 글자)을 여기에 옮겨 적는다. 서버에 있는 모습이 먼저다
 const LOOK0={
-mjol:{50:'452001',60:'458021'}};
+mjol:{28:'458026',50:'452001',60:'458021'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
 /* ───────── 저장 ───────── */
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
@@ -2116,10 +2116,11 @@ $('dza').onclick=()=>dzMove(-1,0);$('dzb').onclick=()=>dzMove(1,0);$('dzm').oncl
 $('dzt').onclick=e=>{const b=e.target.closest('button');if(b){audio();dzT=b.dataset.t;dzDraw()}};
 /* ───────── 무기 빛: 강화할수록 화려해진다 ─────────
    +1 가장자리 빛, +3 흐르는 무늬, +4 떠다니는 조각, +6 겹 자국, +9 세 겹 자국, 변신(+12)부터는 주제 모양 조각과 무늬.
+   제작자가 꾸민 무기는 고른 빛, 몸 색, 무늬를 따른다.
    휘두르는 무기 끝에는 늘 띠 모양 자국이 남고, 강화할수록 길고 진해진다. 내 무기와 대장간 진열에만 쓴다 */
 // 밝은 색은 밝은 땅에서도 보이게 진하게 바꾼다
 const deep=c=>{const h={};new T.Color(c).getHSL(h);if(h.s<.25&&h.l>.6)return 0x5a9cf0;return h.l>.58?new T.Color().setHSL(h.h,Math.max(.85,h.s),.5).getHex():c};
-const shineLv=()=>E.lv+E.ov,SHAPE={dragon:'fire',phoenix:'fire',lava:'fire',ice:'snow',sea:'bub',mech:'sq',flower:'leaf',skull:'fire',star:'star',bolt:'bolt',tiger:'claw',angel:'wing'},shineOf=()=>{const l=shineLv(),o=ovW(S.eq),e=o?evoOf(o):null,c=cw(S.eq,E.lv)?.c??0xffe98a;return{l,c,cd:deep(c),c2:e?e.m:0xffffff,k:e?SHAPE[e.id]:l>7?'star':'dot',pat:e?e.i%4:l%4,pw:Math.min(1,l/18)}};
+const shineLv=()=>E.lv+E.ov,SHAPE={dragon:'fire',phoenix:'fire',lava:'fire',ice:'snow',sea:'bub',mech:'sq',flower:'leaf',skull:'fire',star:'star',bolt:'bolt',tiger:'claw',angel:'wing'},shineOf=()=>{const l=shineLv(),o=ovW(S.eq),e=o?evoOf(o):null,c=cw(S.eq,E.lv)?.c??0xffe98a,id=DSE?.id??S.eq,q=dsOf(id,DSE?Math.min(DSE.t,MAX):E.lv);if(q){const[,,t,m,,g]=[...q].map(x=>parseInt(x,36)),L=DSE?DSE.t:l,G=DCG[g][1];return{l:L,c:G,cd:deep(G),c2:DCM[m][1],k:SHAPE[EVO[t].id],pat:t%4,pw:Math.min(1,L/18)}}return{l,c,cd:deep(c),c2:e?e.m:0xffffff,k:e?SHAPE[e.id]:l>7?'star':'dot',pat:e?e.i%4:l%4,pw:Math.min(1,l/18)}};
 /* 무기 겉에 한 겹 더 입히는 흐르는 빛 */
 const FLOWV='attribute float ol;varying vec3 vP,vN,vE;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;if(ol>.5)gl_Position=vec4(0.,0.,-2.,1.);}',FLOWF=`varying vec3 vP,vN,vE;uniform float t,rim,pat,kind;uniform vec3 c;
  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
@@ -2550,7 +2551,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='6b37811369';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='190a51b801';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다

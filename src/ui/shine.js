@@ -1,9 +1,10 @@
 /* ───────── 무기 빛: 강화할수록 화려해진다 ─────────
    +1 가장자리 빛, +3 흐르는 무늬, +4 떠다니는 조각, +6 겹 자국, +9 세 겹 자국, 변신(+12)부터는 주제 모양 조각과 무늬.
+   제작자가 꾸민 무기는 고른 빛, 몸 색, 무늬를 따른다.
    휘두르는 무기 끝에는 늘 띠 모양 자국이 남고, 강화할수록 길고 진해진다. 내 무기와 대장간 진열에만 쓴다 */
 // 밝은 색은 밝은 땅에서도 보이게 진하게 바꾼다
 const deep=c=>{const h={};new T.Color(c).getHSL(h);if(h.s<.25&&h.l>.6)return 0x5a9cf0;return h.l>.58?new T.Color().setHSL(h.h,Math.max(.85,h.s),.5).getHex():c};
-const shineLv=()=>E.lv+E.ov,SHAPE={dragon:'fire',phoenix:'fire',lava:'fire',ice:'snow',sea:'bub',mech:'sq',flower:'leaf',skull:'fire',star:'star',bolt:'bolt',tiger:'claw',angel:'wing'},shineOf=()=>{const l=shineLv(),o=ovW(S.eq),e=o?evoOf(o):null,c=cw(S.eq,E.lv)?.c??0xffe98a;return{l,c,cd:deep(c),c2:e?e.m:0xffffff,k:e?SHAPE[e.id]:l>7?'star':'dot',pat:e?e.i%4:l%4,pw:Math.min(1,l/18)}};
+const shineLv=()=>E.lv+E.ov,SHAPE={dragon:'fire',phoenix:'fire',lava:'fire',ice:'snow',sea:'bub',mech:'sq',flower:'leaf',skull:'fire',star:'star',bolt:'bolt',tiger:'claw',angel:'wing'},shineOf=()=>{const l=shineLv(),o=ovW(S.eq),e=o?evoOf(o):null,c=cw(S.eq,E.lv)?.c??0xffe98a,id=DSE?.id??S.eq,q=dsOf(id,DSE?Math.min(DSE.t,MAX):E.lv);if(q){const[,,t,m,,g]=[...q].map(x=>parseInt(x,36)),L=DSE?DSE.t:l,G=DCG[g][1];return{l:L,c:G,cd:deep(G),c2:DCM[m][1],k:SHAPE[EVO[t].id],pat:t%4,pw:Math.min(1,L/18)}}return{l,c,cd:deep(c),c2:e?e.m:0xffffff,k:e?SHAPE[e.id]:l>7?'star':'dot',pat:e?e.i%4:l%4,pw:Math.min(1,l/18)}};
 /* 무기 겉에 한 겹 더 입히는 흐르는 빛 */
 const FLOWV='attribute float ol;varying vec3 vP,vN,vE;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;if(ol>.5)gl_Position=vec4(0.,0.,-2.,1.);}',FLOWF=`varying vec3 vP,vN,vE;uniform float t,rim,pat,kind;uniform vec3 c;
  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
