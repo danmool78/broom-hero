@@ -2130,7 +2130,7 @@ function foe(z=AZ0+1,kind,mini,x=rnd(11,-11),el){const n=B.n,th=B.th,nk=newKinds
 function spell(x,z,R0,t,dmg,tm,c=0xff5a1a){const m=new T.Mesh(fullG,new T.MeshBasicMaterial({color:0xff2038,transparent:true,opacity:.5,depthWrite:false}));m.position.set(x,.08,z);B.sc.add(m);B.rings.push({m,t,s:R0,fn(){for(const v of[...B.units])if(v.team==tm&&!v.dead&&Math.hypot(v.x-x,v.z-z)<R0+v.r*.5){const l=Math.hypot(v.x-x,v.z-z)||1;hurt(v,dmg,(v.x-x)/l*8,(v.z-z)/l*8)}B.bits.burst(x,.3,z,c,20,8,1.5);slash(fullG,x,z,0,R0,c,.2,.3,.8);B.shake=Math.max(B.shake,.15);noise(.25,200,.4)}})}
 // 왕의 체력은 보통 병사의 몇 배인가
 const kingHp=n=>n<3?8:bigWar(n)?n<10?14:18:n<10?10:13;
-function spawnBoss(){const n=B.n,own=B.champ?.own?[1,1]:[2,.8],/* 왕은 땅 주인보다 [체력, 때리는 힘] */th=B.th,big=B.mode=='raid';B.boss=unit({team:1,boss:1,rig:B.champ?.rig||rig('b'+th.k,{skin:th.skin,cloth:0x2c0816,head:th.head,hat:'crown',cape:0xc3263f,trim:GOLDC}),wp:B.champ?.wp||foeWeapon('axe'),z:AZ0+2,max:enemyHp(n)*B.mul*(big?50:kingHp(n)*own[0]),dmg:enemyDmg(n)*(big?1.45:n>2&&n<10?2*own[1]:(bigWar(n)?3.1:2.8)*(n<3?1:own[1])),spd:big?1.5:B.champ?.own?4.3:3.3,rng:3.4,kind:'boss',sc:big?5.5:2.3*(B.champ?.sc||1),lord:B.champ?.lord,act:B.champ?.act||(big||n<2?null:kingAct),own:B.champ?.own,nm:B.champ?.t,r:big?2.4:1.1,raid:big});B.boss.wind=0;sfx.roar();
+function spawnBoss(){const n=B.n,own=B.champ?.own?[1,1]:[2.5,.62],/* 왕은 땅 주인보다 [체력, 때리는 힘] */th=B.th,big=B.mode=='raid';B.boss=unit({team:1,boss:1,rig:B.champ?.rig||rig('b'+th.k,{skin:th.skin,cloth:0x2c0816,head:th.head,hat:'crown',cape:0xc3263f,trim:GOLDC}),wp:B.champ?.wp||foeWeapon('axe'),z:AZ0+2,max:enemyHp(n)*B.mul*(big?50:kingHp(n)*own[0]),dmg:enemyDmg(n)*(big?1.45:n>2&&n<10?2*own[1]:(bigWar(n)?3.1:2.8)*(n<3?1:own[1])),spd:big?1.5:B.champ?.own?4.3:3.3,rng:3.4,kind:'boss',sc:big?5.5:2.3*(B.champ?.sc||1),lord:B.champ?.lord,act:B.champ?.act||(big||n<2?null:kingAct),own:B.champ?.own,nm:B.champ?.t,r:big?2.4:1.1,raid:big});B.boss.wind=0;sfx.roar();
  const bt=B.champ?.t||bossTitle();$('bn').textContent=bt;$('bossbox').hidden=false;say(bt+' 등장!');sfx.boom()}
 /* ───────── 대장이 던지는 것 ─────────
    멀리 있는 빨간 원에는 반드시 무언가 날아와 떨어진다. 빨간 원이 터지는 순간에 땅에 닿는다
@@ -3206,7 +3206,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='836f0dca6c';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='dd699771b9';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
