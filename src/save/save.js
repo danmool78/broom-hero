@@ -2,7 +2,7 @@
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
 let S=fresh(),sel=1;
 // 웹사이트에서는 계정이 onSave 로 서버에도 보낸다 (net/account.js)
-let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
+let onSave=()=>{};const save=()=>{S.gold=S.gold>=0?Math.min(GOLDMAX,S.gold):0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
 const load=d=>{try{const o=d||JSON.parse(localStorage.getItem(KEY));if(o){for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k];
  if(!MAPS[S.map]||!Object.hasOwn(MAPS,S.map))S.map='field';S.mw=Object.fromEntries(Object.keys(MAPS).filter(k=>o.mw?.[k]).map(k=>[k,1]));
  // 안내가 생기기 전부터 하던 사람에게는 안내하지 않는다
@@ -20,5 +20,5 @@ const load=d=>{try{const o=d||JSON.parse(localStorage.getItem(KEY));if(o){for(co
  S.fl=(Array.isArray(S.fl)?S.fl:[]).filter(f=>f&&typeof f.n=='string'&&typeof f.k=='string'&&(f.k=='me'||Math.abs(f.la)<=80&&Math.abs(f.ln)<=180)).slice(0,80).map(f=>f.k=='me'?{n:'우리 동네',k:'me'}:{n:f.n.slice(0,20),k:f.k,la:+f.la,ln:+f.ln});
  // 친구: k 둘만 아는 자리, s 내 쪽, n 별명. fk 는 내 열쇠
  S.fr=(Array.isArray(S.fr)?S.fr:[]).filter(f=>f&&/^[0-9a-f]{40}$/.test(f.k)&&(f.s=='a'||f.s=='b')).slice(0,30).map(f=>({k:f.k,s:f.s,n:String(f.n??'').slice(0,10),h:f.h?1:0}));if(S.fk.length>300)S.fk='';
- const ac={};for(const a of ACH)if(S.ach?.[a.id])ac[a.id]=1;S.ach=ac;if(!Object.hasOwn(ac,S.ttl))S.ttl='';if(S.eq!='broom'&&!Object.hasOwn(it,S.eq))S.eq='broom';S.war=Math.max(1,S.war|0);S.gd=clamp(S.gd|0,0,99);S.ls=clamp(S.ls|0,0,CHEER);S.gold=Number.isFinite(S.gold)?clamp(Math.floor(S.gold),0,1e15):0;S.pity=clamp(S.pity|0,0,99);S.xp=Number.isFinite(S.xp)?clamp(Math.floor(S.xp),0,1e12):0;S.sp=Object.fromEntries(Object.entries(HSTAT).map(([k,h])=>[k,clamp(S.sp?.[k]|0,0,h.top||LVMAX)]));if(spLeft()<0)S.sp=fresh().sp;S.lok=S.lok?1:0;S.cam=clamp(S.cam|0,0,4)};
+ const ac={};for(const a of ACH)if(S.ach?.[a.id])ac[a.id]=1;S.ach=ac;if(!Object.hasOwn(ac,S.ttl))S.ttl='';if(S.eq!='broom'&&!Object.hasOwn(it,S.eq))S.eq='broom';S.war=Math.max(1,S.war|0);S.gd=clamp(S.gd|0,0,99);S.ls=clamp(S.ls|0,0,CHEER);S.gold=Number.isFinite(S.gold)?clamp(Math.floor(S.gold),0,GOLDMAX):0;S.pity=clamp(S.pity|0,0,99);S.xp=Number.isFinite(S.xp)?clamp(Math.floor(S.xp),0,1e12):0;S.sp=Object.fromEntries(Object.entries(HSTAT).map(([k,h])=>[k,clamp(S.sp?.[k]|0,0,h.top||LVMAX)]));if(spLeft()<0)S.sp=fresh().sp;S.lok=S.lok?1:0;S.cam=clamp(S.cam|0,0,4)};
 

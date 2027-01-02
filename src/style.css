@@ -217,3 +217,4 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 .side::before{content:"";flex:none;position:sticky;top:calc(var(--pt)*-1);z-index:3;height:16px;margin:calc(var(--pt)*-1) calc(var(--px)*-1) calc(var(--pt) - var(--pg) - 16px);background:linear-gradient(rgba(28,3,14,.85),rgba(28,3,14,0));opacity:0;transition:opacity .15s;pointer-events:none}.side.sc::before{opacity:1}
 @media(max-width:640px),(max-aspect-ratio:1/1){.side{--pt:16px;--px:16px;--pg:10px;padding-bottom:14px;left:3px;right:auto;top:auto;bottom:0;width:calc(100% - 6px);border-bottom:0}#fp{--pt:14px;--pg:7px;padding-top:var(--pt)}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){.side{--pt:18px;--px:18px;--pg:9px}}
+@media(max-width:640px){#gold.xl{font-size:13px;padding-left:5px;padding-right:9px;white-space:nowrap}#gold.xl::before{margin-right:.2em}}

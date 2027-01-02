@@ -25,7 +25,7 @@ function kgFit(t){const e=$('kg'),box=e.parentElement;e.style.cssText='';e.textC
 // 글자체가 늦게 도착하면 자리를 다시 잰다
 document.fonts?.addEventListener?.('loadingdone',()=>{if(mode=='king'&&KR.r)kgFit(fmt(KR.r.base+KR.r.bonus))});
 // 상금 내역: 이름은 왼쪽, 금액은 오른쪽에 한 줄씩
-function payRows(){const e=$('kd'),a=e.textContent.split(' + ').map(s=>s.match(/^(.+) ([\d,.만억]+)$/));e.className='';if(!a.every(Boolean))return;e.className='rows';e.replaceChildren(...a.filter(m=>m[2]!='0').map(m=>{const d=document.createElement('div'),n=document.createElement('span'),v=document.createElement('b');n.textContent=m[1];v.textContent=m[2];d.append(n,v);return d}))}
+function payRows(){const e=$('kd'),a=e.textContent.split(' + ').map(s=>s.match(/^(.+) (\d\S*)$/));e.className='';if(!a.every(Boolean))return;e.className='rows';e.replaceChildren(...a.filter(m=>m[2]!='0').map(m=>{const d=document.createElement('div'),n=document.createElement('span'),v=document.createElement('b');n.textContent=m[1];v.textContent=m[2];d.append(n,v);return d}))}
 function king(r){mode='king';show('king');KR.t=0;KR.r=r;KR.slot.clear();const h=KR.h=figure(heroRig(),held());h.g.rotation.y=PI;h.g.scale.setScalar(1.15);h.aR.rotation.x=-.5;KR.slot.add(h.g);KR.coins.a.forEach(a=>a.t=0);
  const g=r.base+r.bonus;let t='왕',s;if(r.intro){t='왕의 부름';s='적군이 쳐들어왔는데 무기가 다 떨어졌다! 남은 건 그 빗자루뿐이구나. 이기고 돌아오면 금화를 내리마.'}
  else if(r.mode=='duel'){t=r.won?'대결에서 이겼다!':'멋진 대결이었다';s=r.won?'친구를 이기다니 대단하구나! 상금을 받아라.':'지는 것도 배우는 것이니라. 숨을 고르고 다시 붙어 보아라.'}

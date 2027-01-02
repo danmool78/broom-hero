@@ -28,3 +28,5 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();c
 function shopUp(dt){const h=SH;h.t+=dt;h.joy=Math.max(0,h.joy-dt);h.pop=Math.max(0,h.pop-dt);h.slot.rotation.y+=dt*.7;h.slot.rotation.z=/^(armor|pet:)/.test(h.id)?0:.25;h.slot.position.y=2.4+Math.sin(h.t*1.7)*.06;h.slot.scale.setScalar((SH.id=='spear'?.72:.95)+h.pop);h.m.b.position.y=h.joy?Math.abs(Math.sin(h.t*9))*.2:Math.sin(h.t*2)*.02;h.m.aR.rotation.x=h.joy?-2.8:-.9+Math.sin(h.t*2.2)*.15;h.m.aL.rotation.x=h.joy?-2.8:-.3;h.bits.up(dt);const pw=$('sp').getBoundingClientRect().width>W*.9;cam.position.set(.5,2.9,pw?8.2:7.6);cam.lookAt(0,pw?2.3:2.1,-.3)}
 // 옆 창을 내리면 위쪽에 그늘이 생긴다
 for(const k of['fp','sp'])$(k).addEventListener('scroll',()=>$(k).classList.toggle('sc',$(k).scrollTop>3),{passive:true});
+// 금화가 아주 많으면(불가사의, 무량대수) 글씨를 줄여서 위쪽 단추들이 한 줄에 들어가게 한다
+new MutationObserver(()=>{const e=$('gold');e.classList.toggle('xl',/[가-힣]{3}/.test(e.textContent))}).observe($('gold'),{childList:true,characterData:true,subtree:true});
