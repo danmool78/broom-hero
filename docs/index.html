@@ -228,6 +228,11 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 #kg{display:inline-block;white-space:nowrap}#kg[hidden]{display:none}#pay>div{flex:1}
 #king p,#kd{word-break:keep-all;overflow-wrap:anywhere}#king p{text-wrap:balance}#kx{align-self:center}#kd{font-size:15px;line-height:1.3;text-align:center;color:var(--pale)}#kd:empty{display:none}#kd.rows{text-align:left;margin-top:10px;padding:4px 14px;border-radius:14px;background:rgba(30,4,18,.5)}#kd.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0}#kd.rows div+div{border-top:1px solid rgba(255,255,255,.1)}#kd.rows span{min-width:0}#kd.rows b{flex:none;color:#ffe08a;font-weight:400}#pay{margin-top:12px}
 @media(max-height:480px){#king .panel{bottom:8px;padding-bottom:12px}#king p{margin:2px 0 6px}#kd.rows{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;margin-top:6px;font-size:14px}#kd.rows div{padding:2px 0}#kd.rows div:nth-child(2){border-top:0}#pay{margin-top:6px}}
+/* 옆 창: 금색 테두리는 가만히 있고 내용은 그 안에서만 움직인다 */
+.side{--pt:26px;--px:22px;--pg:14px;padding:var(--pt) var(--px) 20px;gap:var(--pg);right:3px;top:3px;bottom:3px;border:3px solid var(--rim);box-shadow:0 0 0 3px var(--edge),inset 0 0 0 3px rgba(38,6,18,.55);overscroll-behavior:contain}
+.side::before{content:"";flex:none;position:sticky;top:calc(var(--pt)*-1);z-index:3;height:16px;margin:calc(var(--pt)*-1) calc(var(--px)*-1) calc(var(--pt) - var(--pg) - 16px);background:linear-gradient(rgba(28,3,14,.85),rgba(28,3,14,0));opacity:0;transition:opacity .15s;pointer-events:none}.side.sc::before{opacity:1}
+@media(max-width:640px),(max-aspect-ratio:1/1){.side{--pt:16px;--px:16px;--pg:10px;padding-bottom:14px;left:3px;right:auto;top:auto;bottom:0;width:calc(100% - 6px);border-bottom:0}#fp{--pt:14px;--pg:7px;padding-top:var(--pt)}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.side{--pt:18px;--px:18px;--pg:9px}}
 #party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}
 @font-face{font-family:"Jua";src:url(jua.woff2) format("woff2");font-weight:100 900;font-display:block}@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2) format("woff2");font-weight:100 900;font-display:block}
 </style></head><body>
@@ -2278,7 +2283,8 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();c
  if(d.pbuy){const i=petOf(d.pbuy);if(!i||S.pets[i.id]||S.gold<i.price)return;S.gold-=i.price;S.pets[i.id]={lv:0,pity:0};S.pet=i.id;save();preview('pet:'+i.id);SH.joy=1.6;SH.bits.burst(.75,2.4,.3,0xffc62e,50,5,1.3,.9);sfx.buy()}
  if(d.buy){const i=SHOP.find(i=>i.id==d.buy);if(!i||S.items[i.id]||S.gold<i.price)return;S.gold-=i.price;S.items[i.id]={lv:0,pity:0};S.eq=i.id;save();preview(i.id);SH.joy=1.6;SH.bits.burst(.75,2.4,.3,0xffc62e,50,5,1.3,.9);sfx.buy()}drawShop();(d.see?$('see-'+d.see):$('shopgo'))?.focus({preventScroll:true})};
 function shopUp(dt){const h=SH;h.t+=dt;h.joy=Math.max(0,h.joy-dt);h.pop=Math.max(0,h.pop-dt);h.slot.rotation.y+=dt*.7;h.slot.rotation.z=/^(armor|pet:)/.test(h.id)?0:.25;h.slot.position.y=2.4+Math.sin(h.t*1.7)*.06;h.slot.scale.setScalar((SH.id=='spear'?.72:.95)+h.pop);h.m.b.position.y=h.joy?Math.abs(Math.sin(h.t*9))*.2:Math.sin(h.t*2)*.02;h.m.aR.rotation.x=h.joy?-2.8:-.9+Math.sin(h.t*2.2)*.15;h.m.aL.rotation.x=h.joy?-2.8:-.3;h.bits.up(dt);const pw=$('sp').getBoundingClientRect().width>W*.9;cam.position.set(.5,2.9,pw?8.2:7.6);cam.lookAt(0,pw?2.3:2.1,-.3)}
-
+// 옆 창을 내리면 위쪽에 그늘이 생긴다
+for(const k of['fp','sp'])$(k).addEventListener('scroll',()=>$(k).classList.toggle('sc',$(k).scrollTop>3),{passive:true});
 /* ───────── 흐름 ───────── */
 let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(l==MAX?p+'^'+(id.startsWith('armor')?ovA(id.slice(6)||'base'):ovW(id)):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
 function show(id){if(id!='forge')dzEnd();for(const s of['title','hud','king','forge','shop'])$(s).hidden=s!=id;$('party').hidden=$('ach').hidden=$('day').hidden=true;$('pause').hidden=true;paused=false;clearIn()}
@@ -2579,7 +2585,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='1a48a9e80f';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='2ece02ed30';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다

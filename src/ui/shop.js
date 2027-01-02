@@ -26,4 +26,5 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();c
  if(d.pbuy){const i=petOf(d.pbuy);if(!i||S.pets[i.id]||S.gold<i.price)return;S.gold-=i.price;S.pets[i.id]={lv:0,pity:0};S.pet=i.id;save();preview('pet:'+i.id);SH.joy=1.6;SH.bits.burst(.75,2.4,.3,0xffc62e,50,5,1.3,.9);sfx.buy()}
  if(d.buy){const i=SHOP.find(i=>i.id==d.buy);if(!i||S.items[i.id]||S.gold<i.price)return;S.gold-=i.price;S.items[i.id]={lv:0,pity:0};S.eq=i.id;save();preview(i.id);SH.joy=1.6;SH.bits.burst(.75,2.4,.3,0xffc62e,50,5,1.3,.9);sfx.buy()}drawShop();(d.see?$('see-'+d.see):$('shopgo'))?.focus({preventScroll:true})};
 function shopUp(dt){const h=SH;h.t+=dt;h.joy=Math.max(0,h.joy-dt);h.pop=Math.max(0,h.pop-dt);h.slot.rotation.y+=dt*.7;h.slot.rotation.z=/^(armor|pet:)/.test(h.id)?0:.25;h.slot.position.y=2.4+Math.sin(h.t*1.7)*.06;h.slot.scale.setScalar((SH.id=='spear'?.72:.95)+h.pop);h.m.b.position.y=h.joy?Math.abs(Math.sin(h.t*9))*.2:Math.sin(h.t*2)*.02;h.m.aR.rotation.x=h.joy?-2.8:-.9+Math.sin(h.t*2.2)*.15;h.m.aL.rotation.x=h.joy?-2.8:-.3;h.bits.up(dt);const pw=$('sp').getBoundingClientRect().width>W*.9;cam.position.set(.5,2.9,pw?8.2:7.6);cam.lookAt(0,pw?2.3:2.1,-.3)}
-
+// 옆 창을 내리면 위쪽에 그늘이 생긴다
+for(const k of['fp','sp'])$(k).addEventListener('scroll',()=>$(k).classList.toggle('sc',$(k).scrollTop>3),{passive:true});
