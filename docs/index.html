@@ -2663,7 +2663,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='3adc13f222';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='33bb29d493';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3459,15 +3459,15 @@ function landDuelStart(){document.head.append(Object.assign(document.createEleme
 /* ───────── 제작자가 꾸민 무기 모습 나누기 (웹사이트용) ─────────
    broomwar/looks/무기/단계 = 여섯 글자. 누구나 읽고, 제작자 계정만 고친다(서버 규칙이 지킨다) */
 const MAKER='c21bedefd5b849bbb992cfe3',LOOKKEY='broom-hero-looks';
-// 제작자에게 한 번만 주는 선물: 1000강 기관총 (첫 번째 선물은 100강이었다). mk 는 몇 번째 선물까지 받았는지
-function makerGift(){S.mk=2;const o=S.items.gun||{},pw=o.pw?.length?o.pw:['vib'];S.items.gun={lv:MAX,pity:0,ov:Math.max(o.ov||0,1000-MAX),pw,p:o.p||pw[0]};S.eq='gun';save();FM='w';forge();toast('제작자 선물! 1000강 기관총이에요',6000)}
+// 제작자가 부탁한 대로 제작자의 총을 1강으로 한 번 맞춘다. mk 는 몇 번째 부탁까지 했는지 (1: 100강, 2: 1000강, 3: 1강)
+function makerGift(){S.mk=3;S.items.gun={lv:1,pity:0,ov:0,pw:[],p:''};S.eq='gun';save();FM='w';forge();toast('총을 1강으로 맞췄어요',6000)}
 function looksStart(){const put=o=>{LOOKS=looksMix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
  // 지난번에 받은 모습으로 먼저 시작한다
  try{put(JSON.parse(localStorage.getItem(LOOKKEY)||'{}'))}catch{}
  dzCan=()=>!!ACC&&rankMe?.id==MAKER;
  dzSend=async d=>{const m=rankMe;if(m?.id!=MAKER)throw 0;await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x:Date.now()},...Object.fromEntries(Object.entries(d).map(([k,c])=>['looks/'+k,c||null]))}))};
  let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(looksFix(v)))}catch{}},()=>{})}
-  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c&&!accLate&&!(S.mk>=2)&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU&&!DSE)makerGift();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
+  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c&&!accLate&&!(S.mk>=3)&&mode=='forge'&&busy<=0&&!NET.pt&&!LDU&&!DSE)makerGift();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;
