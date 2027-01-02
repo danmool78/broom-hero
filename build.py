@@ -6,7 +6,7 @@
   쓰는 법: python3 build.py"""
 import hashlib,json,re,pathlib,subprocess,sys,tempfile,shutil
 D=pathlib.Path(__file__).resolve().parent;S=D/'src';order=json.loads((D/'order.json').read_text())
-lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js','net/account.js','net/install.js','net/rank.js','maps/real.js','ui/place.js','maps/lords.js','net/land.js','net/resume.js','web/sw.js'}
+lost={str(p.relative_to(S)) for p in S.rglob('*.js')}-set(order)-{'net/link-firebase.js','net/account.js','net/install.js','net/rank.js','maps/real.js','maps/landmarks.js','ui/place.js','maps/lords.js','net/land.js','net/resume.js','web/sw.js'}
 if lost:sys.exit('order.json 에 없는 파일: '+', '.join(sorted(lost)))
 rd=lambda f:(S/f).read_text()
 page=rd('page.html').replace('/*STYLE*/\n',rd('style.css'))
@@ -25,7 +25,7 @@ def claude():
     code=''.join(map(rd,order));check(code,'클로드용');put(D/'dist/claude/index.html',page.replace('/*CODE*/\n',code))
 def web():
     files=[f for f in order if f!='net/link-claude.js'];cfg=json.loads((D/'firebase/config.json').read_text())
-    code=''.join(map(rd,files[:-1]))+rd('net/link-firebase.js').replace('__FIREBASE_CONFIG__',json.dumps(cfg))+rd('net/account.js')+rd('net/install.js')+rd('net/rank.js')+rd('maps/real.js')+rd('ui/place.js')+rd('maps/lords.js')+rd('net/land.js')+rd('net/resume.js')+'webStart();\n'+rd(files[-1]);check(code,'웹사이트용')
+    code=''.join(map(rd,files[:-1]))+rd('net/link-firebase.js').replace('__FIREBASE_CONFIG__',json.dumps(cfg))+rd('net/account.js')+rd('net/install.js')+rd('net/rank.js')+rd('maps/real.js')+rd('maps/landmarks.js')+rd('ui/place.js')+rd('maps/lords.js')+rd('net/land.js')+rd('net/resume.js')+'webStart();\n'+rd(files[-1]);check(code,'웹사이트용')
     s=page.replace('/*CODE*/\n',code)
     def r(a,b):
         nonlocal s

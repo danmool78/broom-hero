@@ -9,7 +9,7 @@ function nowAt(){if(mode=='title')return null;const o={t:Date.now(),m:mode=='sho
 function keepNow(){if(!resumed)return;const o=nowAt();if(o===0)return;try{o?localStorage.setItem(RKEY,JSON.stringify(o)):localStorage.removeItem(RKEY)}catch{}}
 function readNow(){try{const o=JSON.parse(localStorage.getItem(RKEY));return o&&typeof o=='object'&&Date.now()-o.t<RMAX&&o.t<=Date.now()+6e4&&o.a===(ACC?.id||'')&&S.met?o:null}catch{return null}}
 function backIn(o){const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
- B.intro=0;B.xp=num(o.xp,0,1e12,0);P.hp=P.max*num(o.hp,.05,1,1);P.gcd=num(o.c,0,60,3);P.scd=num(o.s,0,60,0);if(!L.real&&clear(num(o.x,-400,400,0),num(o.z,-400,400,5))){P.x=num(o.x,-400,400,0);P.z=num(o.z,-400,400,5);warp(P)}
+ B.intro=0;B.lms=null;$('hud').classList.remove('lmshow');$('lmt').hidden=true;B.xp=num(o.xp,0,1e12,0);P.hp=P.max*num(o.hp,.05,1,1);P.gcd=num(o.c,0,60,3);P.scd=num(o.s,0,60,0);if(!L.real&&clear(num(o.x,-400,400,0),num(o.z,-400,400,5))){P.x=num(o.x,-400,400,0);P.z=num(o.z,-400,400,5);warp(P)}
  const out=u=>{B.sc.remove(u.f.g);B.units.splice(B.units.indexOf(u),1)};
  if(o.b>0){for(const u of B.units.filter(u=>u.team&&!u.boss))out(u);B.kills=B.spawned=B.total;if(!B.boss)spawnBoss();B.boss.hp=B.boss.max*num(o.b,.01,1,1);if(Math.hypot(P.x-B.boss.x,P.z-B.boss.z)<6){P.x=0;P.z=5;warp(P)}}
  else if(!B.mode){B.kills=Math.floor(num(o.k,0,B.total,0));const e=B.units.filter(u=>u.team);while(e.length>B.total-B.kills)out(e.pop());B.spawned=B.kills+e.length}
