@@ -220,3 +220,4 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 @media(max-width:640px){#gold.xl{font-size:13px;padding-left:5px;padding-right:9px;white-space:nowrap}#gold.xl::before{margin-right:.2em}}
 #cmp b.xl{font-size:14px;letter-spacing:-.04em;white-space:nowrap}
 @media(max-height:480px){#bH{right:202px;bottom:4px}}
+/* 능력 줄이 떠 있으면 대장 줄을 그 아래로 내린다 */#hud:has(#vib:not([hidden])) #bossbox{top:102px}
