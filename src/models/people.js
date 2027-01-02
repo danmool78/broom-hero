@@ -2,7 +2,7 @@
 const rigs={};
 // 팔: 둥근 어깨에서 손목으로 갈수록 가늘어지고, 팔꿈치부터 살짝 앞으로 굽는다
 const sleeve=(a=.112,e=.09,w=.07)=>{const g=new T.LatheGeometry([[0,-.37],[w*.9,-.37],[w,-.34],[(e+w)/2,-.26],[e,-.17],[(a+e)/2,-.07],[a,.01],[a*.82,.075],[a*.45,.112],[0,.122]].map(p=>new T.Vector2(...p)),10),p=g.attributes.position;for(let i=0;i<p.count;i++){const d=Math.max(0,-.12-p.getY(i));p.setZ(i,p.getZ(i)+d*d*1.1)}g.computeVertexNormals();return g};
-const armOf=(c,cuff,skin)=>geo([[sleeve(),c],[cyl(.079,.083,.055,10),cuff,0,-.345,.055,-.45],[ball(.084,10),skin,0,-.435,.095,-.45,0,0,.92,1.12,.86]]);
+const armOf=(c,cuff,skin,more=[])=>geo([[sleeve(),c],[cyl(.079,.083,.055,10),cuff,0,-.345,.055,-.45],[ball(.084,10),skin,0,-.435,.095,-.45,0,0,.92,1.12,.86],...more]);
 function rig(key,o){return rigs[key]??=(()=>{const{skin,cloth,head,arm=cloth,hat,trim=DARK}=o,b=[[cyl(.24,.33,.62,10),cloth,0,.78],[cyl(.335,.34,.09,10),trim,0,.56],[ball(.34,14),skin,0,1.38]],eye=head=='skull'?0x2c0816:0x1b1020;
  const E=(x,y,z,r=.05)=>b.push([ball(r,8),eye,x,y,z]);
  if(head=='skull'){E(-.13,1.4,.28,.085);E(.13,1.4,.28,.085);b.push([box(.3,.13,.2),skin,0,1.13,.17],[box(.24,.03,.02),eye,0,1.14,.28])}
@@ -10,7 +10,7 @@ function rig(key,o){return rigs[key]??=(()=>{const{skin,cloth,head,arm=cloth,hat
   if(head=='goblin')for(const s of[-1,1])b.push([cone(.11,.5,5),skin,s*.48,1.45,0,0,0,-s*1.35]);b.push([ball(.08,8),skin,0,1.34,.34]);
   if(head!='goblin')for(const s of[-1,1])b.push([cone(.04,.16,5),0xfff6e0,s*.1,1.25,.31]);
   if(head=='demon')for(const s of[-1,1])b.push([cone(.09,.42,6),0x2a1420,s*.24,1.74,0,0,0,-s*.4])}
- else if(head!='helm'){E(-.12,1.4,.31);E(.12,1.4,.31);b.push([ball(.05,8),skin,0,1.32,.34])}
+ else if(head!='helm'){E(-.12,1.4,.31);E(.12,1.4,.31);if(!o.nose)b.push([ball(.05,8),skin,0,1.32,.34])}
  if(hat=='straw')b.push([ball(.35,12),DARK,0,1.46,-.05,0,0,0,1,.95,1],[cyl(.56,.6,.05,16),STRAW,0,1.6,0,-.15],[cyl(.24,.34,.24,12),STRAW,0,1.73,-.02,-.15],[cyl(.345,.35,.07,12),0xc3263f,0,1.65,-.01,-.15]);
  if(hat=='iron'||hat=='hero'){const m=hat=='hero'?GOLDC:STEEL;b.push([new T.SphereGeometry(.38,14,7,0,PI*2,0,PI*.5),m,0,1.45],[cyl(.395,.395,.08,14),hat=='hero'?0xffffff:IRON,0,1.46],[box(.06,.2,.05),m,0,1.4,.37]);if(o.plume)b.push([cone(.1,.5,6),o.plume,0,1.98,-.1,-.5],[ball(.11,8),o.plume,0,1.86,-.02]);b.push([ball(.17,10),m,-.33,1.04],[ball(.17,10),m,.33,1.04])}
  if(hat=='wizard')b.push([cyl(.5,.55,.05,14),trim,0,1.6],[cone(.33,.85,10),trim,0,2.02,-.05,-.15],[cyl(.335,.345,.09,12),GOLDC,0,1.67]);
@@ -20,7 +20,7 @@ function rig(key,o){return rigs[key]??=(()=>{const{skin,cloth,head,arm=cloth,hat
  if(hat=='crown'){b.push([cyl(.34,.31,.16,10,1),GOLDC,0,1.68]);for(let i=0;i<6;i++){const t=i/6*PI*2;b.push([cone(.07,.2,4),GOLDC,Math.cos(t)*.29,1.84,Math.sin(t)*.29])}}
  if(o.cape)b.push([plate([[-.25,0],[.25,0],[.42,-.85],[-.42,-.85]],.02),o.cape,0,1.1,-.3,.22]);
  if(o.apron)b.push([box(.36,.5,.04),0xfff1d6,0,.72,.3,-.14]);
- o.extra?.(b);const A=armOf(arm,new T.Color(arm).multiplyScalar(.72).getHex(),skin),L=geo([[cyl(.12,.1,.4),trim,0,-.2],[box(.2,.13,.32),0x2c1a20,0,-.42,.05]]);return{b:geo(b),A,L,hu:1}})()}
+ o.extra?.(b);const A=armOf(arm,new T.Color(arm).multiplyScalar(.72).getHex(),o.hand??skin,o.more),L=geo([[cyl(.12,.1,.4),trim,0,-.2],[box(.2,.13,.32),0x2c1a20,0,-.42,.05],...(o.leg||[])]);return{b:geo(b),A,L,hu:1}})()}
 // 사람 모양이 아닌 악당
 function beast(k,th){return rigs[k+th.skin]??=(()=>{const c=th.skin,d=new T.Color(c).multiplyScalar(.55),Y=0xffe14a,W=0xffffff,no=geo([[box(.01,.01,.01),DARK]]);
  if(k=='wolf')return{b:geo([[ball(.34,12),d,0,.72,-.05,0,0,0,.85,.85,1.5],[ball(.3,12),d,0,.9,.42],[cone(.17,.42,8),c,0,.84,.78,PI/2],[ball(.06),0x1b1020,0,.88,.98],[cone(.09,.26,4),d,-.16,1.2,.36],[cone(.09,.26,4),d,.16,1.2,.36],[ball(.05),Y,-.13,1,.66],[ball(.05),Y,.13,1,.66],[cone(.1,.6,6),c,0,.95,-.68,-2.2],[cone(.03,.12,4),W,-.08,.72,.84,PI],[cone(.03,.12,4),W,.08,.72,.84,PI],...[0,1,2].map(i=>[cone(.07,.25,4),c,0,1.05,.1-i*.22,-.5])]),A:geo([[cyl(.09,.06,.5),d,0,-.24],[ball(.09),c,0,-.47,.03]]),L:geo([[cyl(.1,.06,.5),d,0,-.24],[ball(.09),c,0,-.47,.03]])};
@@ -34,7 +34,7 @@ const ARMX=.315,ARMZ=.2,HANDX=Math.sin(ARMZ)*.44;
 function figure(r,w){const g=new T.Group,b=new T.Group;b.add(mesh(r.b));
  // s: 몸 한가운데를 축으로 도는 통. 구를 때 몸과 다리가 함께 돈다
  const s=new T.Group,in0=new T.Group;s.position.y=.8;in0.position.y=-.8;s.add(in0);g.add(s);in0.add(b);const ax=r.hu?ARMX:.4,part=(ge,x,y,to)=>{const p=new T.Group,m=mesh(ge);p.position.set(x,y,0);if(r.hu&&to==b)m.rotation.z=Math.sign(x)*ARMZ;p.add(m);to.add(p);return p};
- const f={g,b,s,aL:part(r.A,-ax,1.03,b),aR:part(r.A,ax,1.03,b),lL:part(r.L,-.15,.48,in0),lR:part(r.L,.15,.48,in0),w:new T.Group};f.w.position.set(r.hu?HANDX:0,-.44,r.hu?.09:.04);f.w.rotation.x=1.1;if(w)for(const o of[w].flat())if(o){if(o.face){b.add(o);f.gl=o;f.off='glass'}else if(o===w||o===w[0])f.w.add(o);else{const h=new T.Group,sh=MAIN(S.eq)=='shield';h.position.set((sh?-.1:0)-(r.hu?HANDX:0),sh?-.3:-.44,.09);h.rotation.x=sh?.6:MAIN(S.eq)=='fist'?PI:1.3;h.add(o);f.aL.add(h);f.off=MAIN(S.eq)}}f.aR.add(f.w);if(r.ov)evoWear(f,r.ov,r.set);if(r.hu&&w){const fi=MAIN(S.eq)=='fist';f.pen=apart(f.w,1,fi);if(f.off&&f.off!='glass')f.pen=Math.max(f.pen,apart(f.aL.children.at(-1),-1,fi))}return f}
+ const f={g,b,s,aL:part(r.A,-ax,1.03,b),aR:part(r.A,ax,1.03,b),lL:part(r.L,-.15,.48,in0),lR:part(r.L,.15,.48,in0),w:new T.Group};f.w.position.set(r.hu?HANDX:0,-.44,r.hu?.09:.04);f.w.rotation.x=1.1;if(w)for(const o of[w].flat())if(o){if(o.face){b.add(o);f.gl=o;f.off='glass'}else if(o===w||o===w[0])f.w.add(o);else{const h=new T.Group,sh=MAIN(S.eq)=='shield';h.position.set((sh?-.1:0)-(r.hu?HANDX:0),sh?-.3:-.44,.09);h.rotation.x=sh?.6:MAIN(S.eq)=='fist'?PI:1.3;h.add(o);f.aL.add(h);f.off=MAIN(S.eq)}}f.aR.add(f.w);if(r.ov)evoWear(f,r.ov,r.set,r.id);if(r.hu&&w){const fi=MAIN(S.eq)=='fist';f.pen=apart(f.w,1,fi);if(f.off&&f.off!='glass')f.pen=Math.max(f.pen,apart(f.aL.children.at(-1),-1,fi))}return f}
 /* 무기가 얼굴과 몸에 파묻히지 않게 잡는 법을 고른다. 굵은 것은 굵기만큼 바깥으로 옮겨 잡고, 그래도 닿으면 바깥으로 기울인다.
    서 있을 때, 들어 올릴 때, 앞으로 뻗을 때를 모두 본다. side: 1 오른손, -1 왼손. 돌려주는 값은 남은 겹침 */
 const HEADR=.42,BODYR=.35,APART=new Map,GRIPS=[[-.5,1.1],[-2.75,2.9],[-1.45,2.95],[-1.5,1.5]];
