@@ -3,7 +3,7 @@
 let dzCan=()=>false,dzSend=async()=>{},dzT='v',dzQ=0,dzPic={},dzBusy=false,dzNo=false;
 // 아직 안 넣은 디자인은 기기에 적어 둔다
 const DZKEY='broom-hero-draft',dzKeep=()=>{try{localStorage.setItem(DZKEY,JSON.stringify(DSE.d))}catch{}},dzLoad=()=>{const r={};try{for(const[k,c]of Object.entries(JSON.parse(localStorage.getItem(DZKEY)||'{}'))){const[id,t]=k.split('/');if(DSP[id]&&/^\d{1,2}$/.test(t)&&t<=DSTOP&&(c===''||dsOk(id,c))&&c!=(LOOKS[id]?.[t]??''))r[id+'/'+t]=c}}catch{}return r};
-const DZN={katana:['손잡이','날'],spear:['손잡이','날'],dagger:['','날'],fist:['몸통','날'],shield:['칼','방패']},dzId=()=>DSE.id+'/'+DSE.t,dzL=()=>Math.min(DSE.t,MAX),dzNow=()=>dsOf(DSE.id,dzL()),dzLeft=()=>Object.keys(DSE.d).length;
+const DZN={katana:['손잡이','날'],spear:['손잡이','날'],dagger:['','날'],fist:['몸통','날'],shield:['칼','방패'],gun:['몸통','총구']},dzId=()=>DSE.id+'/'+DSE.t,dzL=()=>Math.min(DSE.t,MAX),dzNow=()=>dsOf(DSE.id,dzL()),dzLeft=()=>Object.keys(DSE.d).length;
 // 아직 안 꾸민 단계는 그 단계에 어울리는 조합에서 시작한다
 const dzBase=()=>{const d=DSP[DSE.id],t=DSE.t;return dzNow()||d[0][t%d[0].length]+d[1][t%d[1].length]+DA[t%12]+'001'};
 const dzParts=()=>{const d=DSP[DSE.id];return{v:d[0],f:d[2]?.includes(dzBase()[0])||d[1].length<2?'':d[1],t:DA}};

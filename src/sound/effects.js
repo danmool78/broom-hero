@@ -18,9 +18,10 @@ const metal=(f,v,d=.3)=>[1,2.76,5.4,8.93].forEach((k,i)=>tone(f*k,d/(1+i*.5),'si
 const played={},gate=(k,ms)=>{const t=performance.now();if(t-(played[k]??-1e4)<ms)return false;played[k]=t;return true};
 const HEAVY=['hammer','axe','flail','club','mjol','pan'],BLADE=['dagger','katana','scythe','spear','shield'];
 const sfx={
-swing(){if(!gate('sw',50))return;const k=mode=='battle'?cw().shot:0;if(k=='arrow'){tone(210,.13,'triangle',.22,90);noise(.1,2600,.18,900)}else if(k=='ice'){metal(1500,.05,.35);noise(.25,5200,.1,2200)}else if(k=='star'||k=='laser')return;else if(HEAVY.includes(MAIN(S.eq)))noise(.3,260,.9,620),noise(.2,700,.3,300);else{noise(.17,700,.55,2400);if(BLADE.includes(MAIN(S.eq)))noise(.14,5200,.07,7600)}},
+swing(){if(!gate('sw',50))return;const k=mode=='battle'?cw().shot:0;if(k=='gun')return;if(k=='arrow'){tone(210,.13,'triangle',.22,90);noise(.1,2600,.18,900)}else if(k=='ice'){metal(1500,.05,.35);noise(.25,5200,.1,2200)}else if(k=='star'||k=='laser')return;else if(HEAVY.includes(MAIN(S.eq)))noise(.3,260,.9,620),noise(.2,700,.3,300);else{noise(.17,700,.55,2400);if(BLADE.includes(MAIN(S.eq)))noise(.14,5200,.07,7600)}},
 hit(){if(!gate('hit',35))return;const h=HEAVY.includes(MAIN(S.eq));noise(.07,2400,.35,500);tone(h?120:170,h?.2:.12,'sine',h?.5:.34,h?42:60);noise(h?.16:.08,320,.45,110,'lowpass');if(BLADE.includes(MAIN(S.eq)))metal(rnd(1100,900),.045,.16);if(MAIN(S.eq)=='pan')metal(430,.12,.5)},
 hurt(){if(!gate('hu',90))return;tone(190,.22,'sawtooth',.13,75);noise(.12,500,.35,160);tone(95,.18,'sine',.35,45)},
+gun(n=6){if(!gate('gun',45))return;const q=n>3?.6:1;noise(.05,3200,.5*q,900);noise(.14*q+.04,600,.55*q,90,'lowpass');tone(n>3?210:170,.09,'square',.1*q,60)},
 coin(){if(!gate('co',45))return;tone(1319,.07,'triangle',.11);tone(1976,.32,'triangle',.11,1976,.06,.5);tone(3951,.2,'sine',.03,3951,.06)},
 anvil(){metal(rnd(640,600),.17,.75);noise(.03,5200,.5,3000);tone(130,.12,'sine',.45,60)},
 // 팡파르: 전쟁 승리, 강화 성공, 물건 사기
