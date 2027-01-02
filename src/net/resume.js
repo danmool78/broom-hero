@@ -16,8 +16,8 @@ function backIn(o){const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
  for(const u of B.units){u.f.g.position.x=u.x;u.f.g.position.z=u.z}battleCam(0,true);hud(0);pause(true);toast('계속하기를 눌러요!',5000)}
 async function resumeGo(o){const num=Math.floor(o.n);sel=clamp(Math.floor(o.sel)||S.war,1,S.war);forge();
  if(o.m=='shop')return shop();if(o.rm){party(true);const t0=Date.now(),t=setInterval(()=>{if(NET.pt||mode!='forge'||Date.now()-t0>15000)clearInterval(t);else if(NET.link?.ok()){clearInterval(t);enterCode(o.rm)}},300);return}
- if(o.m!='battle'||!(num>=1&&num<=S.war)||!MAPS[o.mp]||!['','raid'].includes(o.md))return;
- if(o.mp=='real'){const p=PLACES.find(p=>p.id===o.pl);if(!p)return;PL=p;WORLD=loadedAt()?WORLD:null;if(ACC&&S.lok&&!LAND)try{await landLoad()}catch{}if(mode!='forge')return}
+ if(o.m!='battle'||!(num>=1&&(num<=S.war||o.mp=='real'&&S.lok&&num<=999))||!MAPS[o.mp]||!['','raid'].includes(o.md))return;
+ if(o.mp=='real'){const p=PLACES.find(p=>p.id===o.pl);if(!p)return;PL=p;WORLD=loadedAt()?WORLD:null;if(ACC&&S.lok&&!LAND)try{await landLoad()}catch{}if(mode!='forge'||num>S.war&&!(LAND&&num>=landMin(p)))return}
  const b=B;go(num,o.md,o.mp);const t0=Date.now(),t=setInterval(()=>{if(B!=b&&mode=='battle'){clearInterval(t);backIn(o)}else if(Date.now()-t0>30000)clearInterval(t)},o.mp=='real'?60:0)}
 function resumeStart(){
  // 내 기록을 다 불러온 다음, 첫 화면을 아직 안 지났으면 이어 간다. 초대 링크로 왔으면 친구 방이 먼저다

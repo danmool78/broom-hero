@@ -10,7 +10,7 @@ heal:{n:'주술사',from:6,w:1,hp:1,dmg:0,spd:3,rng:8},mage:{n:'마법사',from:
 // 쓰러뜨릴 때마다 채우는 체력: 한 전쟁을 다 합쳐도 처음 체력의 60%쯤
 const killHeal=()=>Math.min(.03,.6/(B.total||20));
 // 왕의 격려: 가장 높은 전쟁에서 연달아 지면 질 때마다 힘이 세진다. 바로 아래 전쟁에서도 받는다 (혼자 할 때만)
-const CHEER=10,cheer=n=>!NET.role&&n>=S.war-1?Math.min(CHEER,S.ls):0;
+const CHEER=10,fairWar=n=>Math.min(n,S.war+2),/* 내 실력보다 훨씬 높은 땅에 도전했을 때 상금과 경험치는 여기까지만 */cheer=n=>!NET.role&&n>=S.war-1&&n<=S.war?Math.min(CHEER,S.ls):0;
 const newKinds=n=>Object.keys(KIND).filter(k=>n>1&&KIND[k].from==n),hard=n=>'★'.repeat(Math.min(5,Math.ceil(n/2)))+(n>10?' +'+(n-10):'');
 const WARS=[['고블린 들판','고블린 대장'],['단풍 숲의 습격','도끼 오크'],['해골 사막','해골 장군'],['얼음 골짜기','얼음 거인'],['용암 성문','불꽃 악마'],['고블린의 복수','고블린 왕'],['붉은 숲의 오크 군단','오크 대족장'],['저주받은 사막','해골 황제'],['눈보라 요새','서리 군주'],['마왕성','마왕']];
 const THEMES=[

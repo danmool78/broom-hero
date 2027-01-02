@@ -1,5 +1,5 @@
 /* ───────── 용사 레벨: 전쟁터에서 오르기, 능력 고르기 화면 ───────── */
-function gainXp(u){if(B.mode=='duel')return;const a=heroLv(),n=xpOf(B.n,u);S.xp=Math.min(1e12,S.xp+n);B.xp=(B.xp||0)+n;const b=heroLv();if(b>a)heroUp(b)}
+function gainXp(u){if(B.mode=='duel')return;const a=heroLv(),n=xpOf(NET.role?B.n:Math.min(B.n,S.war),u);S.xp=Math.min(1e12,S.xp+n);B.xp=(B.xp||0)+n;const b=heroLv();if(b>a)heroUp(b)}
 function heroUp(l){B.lup=(B.lup||0)+1;if(!P.dead)P.hp=P.max;$('hlb').classList.remove('up');void $('hlb').offsetWidth;$('hlb').classList.add('up');
  say('레벨 업! Lv.'+l,1.8);for(const[R0,c,t]of[[3.2,0xffe14a,.5],[2,0xffffff,.35]])slash(fullG,P.x,P.z,0,R0,c,.25,t,.95).grow=R0;
  for(let i=0;i<36;i++){const a=i/36*PI*2;B.bits.add(P.x+Math.sin(a)*1.1,.2+i%6*.15,P.z+Math.cos(a)*1.1,Math.sin(a)*.6,6+i%5,Math.cos(a)*.6,i%3?0xffd24a:0xfff6c8,.9,1.5,4)}
