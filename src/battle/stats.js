@@ -1,6 +1,7 @@
 // E: 지금 들고 있는 무기의 강화 단계. cw: 그 무기의 능력치
 const E={get o(){return S.eq=='broom'?S:S.items[S.eq]},get lv(){return this.o.lv},set lv(v){this.o.lv=v},get ov(){return this.o.ov||0},set ov(v){this.o.ov=v},get pity(){return this.o.pity},set pity(v){this.o.pity=v},get p(){return this.o.p||''},set p(v){this.o.p=v},get pw(){return this.o.pw??=[]},set pw(v){this.o.pw=v}};
-const ovW=id=>{const o=id=='broom'?S:S.items[id];return o&&o.lv==MAX?o.ov||0:0},ovA=id=>{const o=id=='base'?S.arm:S.arms[id];return o&&o.lv==AMAX?o.ov||0:0};
+// 꾸미기 화면에서는 고른 단계의 모습을 보여 준다
+let DSE=null,LOOKS={};const ovW=id=>{if(DSE?.id==id)return Math.max(0,DSE.t-MAX);const o=id=='broom'?S:S.items[id];return o&&o.lv==MAX?o.ov||0:0},ovA=id=>{const o=id=='base'?S.arm:S.arms[id];return o&&o.lv==AMAX?o.ov||0:0};
 const CW={};
 const skT=id=>` 스킬: ${skillOf(id).n}.`;
 // 공평한 대결: 모두 5단계 무기와 기본 갑옷의 힘으로 겨룬다. 모습은 그대로 둔다

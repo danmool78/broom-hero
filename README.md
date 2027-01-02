@@ -32,6 +32,7 @@
 - `firebase/rules-broomwar.json` 은 Realtime Database 규칙이다. 만들기만 해서는 올라가지 않는다.
 - `main` 에 올리면 `docs/index.html` 이 게임 주소에 나온다. 올리기 전에 꼭 `python3 build.py` 를 한다.
 - `src/net/land.js` 는 땅따먹기다. 깃발은 `broomwar/land` 에 있고, 땅 번호는 `src/maps/real.js` 의 `PLACES` 차례와 같다. 새 땅은 꼭 맨 뒤에 더한다. 땅마다 꽂을 수 있는 레벨은 `LANDLV` 와 `LANDOF` 에 있다(기기에서만 지킨다). 주인이 접속해 있을 때의 진짜 대결은 `src/net/landduel.js` 다. 막아낸 횟수는 `broomwar/guard` 에 있고, 진 사람의 기기가 하나씩 올린다.
+- 제작자는 대장간의 `꾸미기`에서 무기마다, 강화 단계마다 모습을 조립할 수 있다. 화면은 `src/ui/design.js`, 고를 수 있는 부품은 `src/data/design.js`, 모습은 `src/models/design.js`, 나누기는 `src/net/looks.js` 다. 모습은 `broomwar/looks` 에 있고, 제작자 번호는 `looks.js` 의 `MAKER` 와 규칙 파일 두 곳에 같게 적는다.
 - 무기 모양은 +3까지 `models/shop-weapons.js`, 그 위는 `models/forms.js` 가 만든다. 단계마다 윤곽이 달라야 하고, 다른 종류의 무기로 변하면 안 된다 (빗자루만 예외).
 - 행성과 아스가르드는 `maps/planets.js` 에 있다. 날아가는 차례는 `maps/space.js` 의 `PLS` 다.
 - 난이도 숫자는 `data/wars.js` 에 있다. `tough` 는 졸병이 얼마나 튼튼한지, `soft` 는 한 방이 얼마나 약해지는지다.

@@ -217,6 +217,14 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 #far{position:absolute;right:23px;top:232px;width:126px;box-sizing:border-box;text-align:center;font-size:14px;line-height:1.2;padding:3px 4px 4px;border-radius:11px;color:#fff;background:#1f63b8;border:2px solid var(--edge);pointer-events:none}#far[hidden]{display:none}#far.on{color:#33101c;background:linear-gradient(#fff0a0,#ffc62e)}#bJ.sky{box-shadow:0 0 0 4px #fff,0 0 24px 8px #8affff;animation:beat .6s infinite}
 @media(prefers-reduced-motion:reduce){#bJ.sky{animation:none}}
 @media(max-width:640px){#far{right:1px;top:308px}}@media(max-height:520px){#far{right:121px;top:139px}}
+
+/* 무기 꾸미기 (제작자) */
+#lv{display:inline-block}#dsb{float:right;min-height:44px;padding:6px 16px}
+#forge.dz #fp>:not(#dz),#forge.dz>header>*:not(.gold),#forge.dz>#dbtn,#forge.dz>#lvb{display:none}#dz{display:flex;flex-direction:column;gap:8px;min-height:0}#dz[hidden]{display:none}#dzh{outline:0;margin:0;text-align:center}#dz .dw{display:flex;align-items:center;gap:8px;text-align:center}#dz .dw>:nth-child(2){flex:1;min-width:0}#dz .dw button{min-height:40px;padding:4px 14px}#dzn{font-size:16px;color:#ffe07a}
+#dzt{display:flex;gap:6px;background:#2c0816;border:2px solid #7c2c4c;border-radius:18px;padding:4px}#dzt button{flex:1;min-height:44px;padding:6px;border-radius:13px;box-shadow:none;background:none;border:0;color:var(--pale)}#dzt button[aria-pressed=true]{background:linear-gradient(#ffec8f,#ffc933 50%,#f79a1b);color:#4a1408}#dzt [hidden],#dzl[hidden]{display:none}
+#dzg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;height:196px;overflow-y:auto;align-content:start;touch-action:pan-y}#dzg>button{min-height:0;height:94px;padding:4px 2px;border-radius:14px;box-shadow:none;background:linear-gradient(#3d0c22,#2c0816);border:2px solid #7c2c4c;color:#fff}#dzg>button img{display:block;width:60px;height:60px;margin:0 auto}#dzg>button small{display:block;font-size:13px;line-height:1.3}#dzg>button[aria-pressed=true]{border-color:#ffd24a;background:linear-gradient(#6e1f45,#4a1230)}
+#dzg.c{display:flex;flex-direction:column;gap:6px}#dzg .cr{display:grid;grid-template-columns:38px repeat(6,1fr);gap:4px 6px;align-items:center}#dzg .cr:last-child{grid-template-columns:38px repeat(8,1fr)}#dzg .cr b{font-size:15px;grid-row:span 2}#dzg .cr button{min-height:0;height:31px;padding:0;border-radius:11px;border:3px solid #260612;box-shadow:none;background:var(--c)}#dzg .cr button[aria-pressed=true]{border-color:#ffd24a;box-shadow:0 0 0 2px #260612}
+#dz .dr{display:flex;gap:7px}#dz .dr button{flex:1;padding:6px 4px;min-height:44px}#dz .two{margin:0}
 #party input{width:100%;min-height:46px;font:inherit;font-size:17px;color:#fff;background:var(--deep);border:2px solid #7a3a52;border-radius:12px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}#party input:focus{outline:0;border-color:var(--gold)}#wl2{font-size:14px;color:var(--pale);display:grid;gap:4px}#wj{display:flex;gap:8px}#wj input{flex:1;letter-spacing:.15em}#wj button{flex:none}#wr2{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);border-radius:14px;padding:8px 10px 8px 14px}#wr2 b{display:block;font-size:24px;letter-spacing:.12em;color:var(--gold);user-select:text;-webkit-user-select:text}#wi2{overflow-wrap:anywhere}
 @font-face{font-family:"Jua";src:url(jua.woff2) format("woff2");font-weight:100 900;font-display:block}@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2) format("woff2");font-weight:100 900;font-display:block}
 </style></head><body>
@@ -231,7 +239,7 @@ body.gd #bV.tip{outline:0}body.gd #bV.tip::after{content:none}
 <div id="pads"><button id="bR" class="r"><em></em><span>구르기</span><small>Shift</small></button><button id="bS" class="r"><em></em><span>회전</span><small>K</small></button><button id="bG"><em></em><span id="bGn">스킬</span><small>L</small></button><button id="bJ"><em></em><span>점프</span><small>Space</small></button><button id="bA"><span>공격</span><small>J</small></button></div></section>
 <section id="king" class="screen" hidden><div class="panel"><h2 id="kt"></h2><p id="ks"></p><small id="kx" hidden></small><div id="pay"><div><small id="kd"></small><span class="big coin" id="kg">0</span></div><button id="kgo"></button></div><div id="kmore"><button id="kag" hidden>한 판 더!</button><small id="kan" aria-live="polite"></small></div></div></section>
 <section id="forge" class="screen" hidden><header><span class="gold big" id="gold">0</span><button id="toshop">상점</button><button id="snd" class="s"></button></header><button id="dbtn"><span><b>오늘의 임무</b><small id="dbn"></small></span></button><button id="lvb"><b id="lvn"></b><span><i id="lvx"></i></span><small id="lvs"></small></button><div id="res" class="big"></div>
-<div id="fp" class="panel side"><div id="tabs" role="tablist"><button id="tabw" role="tab">무기</button><button id="taba" role="tab">갑옷</button><button id="tabp" role="tab">펫</button></div><div><span class="lv" id="lv"></span><h2 id="nm"></h2></div><div id="cmp"></div><p id="fx"></p><p id="risk"></p><p id="gapn" hidden></p><button id="up"></button><div id="road"></div>
+<div id="fp" class="panel side"><div id="tabs" role="tablist"><button id="tabw" role="tab">무기</button><button id="taba" role="tab">갑옷</button><button id="tabp" role="tab">펫</button></div><div><span class="lv" id="lv"></span><h2 id="nm"></h2><button id="dsb" class="s" hidden>꾸미기</button></div><div id="cmp"></div><p id="fx"></p><p id="risk"></p><p id="gapn" hidden></p><button id="up"></button><div id="road"></div><div id="dz" hidden><div class="dw"><button id="dza" class="s" aria-label="앞 무기">◀</button><h2 id="dzh" tabindex="-1"></h2><button id="dzb" class="s" aria-label="다음 무기">▶</button></div><div class="dw"><button id="dzm" class="s" aria-label="낮은 단계">◀</button><b id="dzn" aria-live="polite"></b><button id="dzp" class="s" aria-label="높은 단계">▶</button></div><div id="dzt" role="group" aria-label="무엇을 바꿀까요"><button data-t="v"></button><button data-t="f"></button><button data-t="t">무늬</button><button data-t="c">색</button></div><div id="dzg"></div><div class="dr"><button id="dzr" class="s">아무거나</button><button id="dzl" class="s">앞 단계처럼</button><button id="dzo" class="s">원래대로</button></div><div class="two"><button id="dzx" class="s">나가기</button><button id="dzs"></button></div></div>
 <div id="war"><div class="row"><button id="wl" class="s" aria-label="이전 전쟁">◀</button><div><b id="wt"></b><small id="wi"></small></div><button id="wr" class="s" aria-label="다음 전쟁">▶</button></div><div id="maps" role="group" aria-label="맵 고르기"></div><div class="two"><button id="go">전쟁 나가기</button><button id="mp">같이 싸우기</button></div><div class="two"><button id="raid">거대 대장</button><button id="abtn">업적</button></div></div></div></section>
 <section id="shop" class="screen" hidden><header><span class="gold big" id="gold2">0</span></header><div id="sp" class="panel side"><div><h2>상점</h2><p>무기, 갑옷, 펫이 있어요. 합치기에서는 무기 두 개를 하나로 만들어요.</p></div><div id="filt"></div><ul id="goods"></ul><button id="shopgo">대장간으로</button></div></section>
 <section id="ach" class="screen pop" role="dialog" aria-label="업적" hidden><div><h2>업적</h2><p id="ai"></p><button id="ax" class="s">닫기</button><ul id="al" class="pl"></ul></div></section>
@@ -452,6 +460,19 @@ function hlNow(){if(hlC[0]!=S.xp){let l=1,x=S.xp;while(l<LVMAX&&x>=xpNeed(l)){x-
 const heroLv=()=>hlNow()[1],spUsed=()=>Object.keys(HSTAT).reduce((a,k)=>a+S.sp[k],0),spLeft=()=>heroLv()-1-spUsed();
 // 능력 점수로 늘어난 비율 (0.2 = 20%)
 const hst=k=>S.sp[k]*HSTAT[k].v;
+/* ───────── 제작자가 꾸민 무기: 고를 수 있는 것 ─────────
+   꾸민 모습은 여섯 글자다: 몸통, 날, 무늬, 몸 색, 장식 색, 빛 색 (36진수 한 자리씩).
+   LOOKS = {무기: {강화 단계: 여섯 글자}}. 웹사이트에서는 서버(broomwar/looks)에서 받는다 (net/looks.js).
+   모두의 게임에 똑같이 보이고, 모습만 바뀌며 힘은 그대로다 */
+// 무기마다 고를 수 있는 [몸통, 날, 날을 바꿔도 그대로인 몸통]. 번호는 forms.js 의 V 와 F
+const DA='0123456789ab',DB='01234567',DSP={broom:['0123456',DA,'5'],pan:['0123456',DA],dagger:['0',DA],fist:['01234','0124579ab'],shield:[DA,DA],rod:['01234','012346789ab'],katana:['012345',DA],umb:['0123456','012346789ab'],boom:['012345678','01','5678'],spear:['01237b',DA],axe:[DB,DA],mjol:[DB,DA],hammer:[DB,DA],whip:['012345','01246789ab'],bow:['0123456789','0'],xbow:['012345','01'],fan:[DB,'02','27'],scythe:['0123456','012457b','36'],glass:[DB,'0123'],flail:['0123456','0478a','345'],lute:['0123456','07a','3456'],cannon:[DB,'02478a'],work:['0123456','07'],staff:[DB,'01457a'],book:['0123456','02478a'],club:[DB,'01478b','6']};
+const DTH=['용','불사조','얼음','바다','기계','꽃','해골','별','번개','호랑이','천사','용암'],
+ DCM=[['은빛',0xc3ccd8],['먹빛',0x2b2d3c],['상아',0xefe6d2],['진홍',0x962338],['주홍',0xc8562e],['황금',0xd6a23f],['숲',0x2f6b4a],['옥',0x4fa596],['하늘',0x6fa9d6],['남색',0x27407f],['보라',0x5f3f94],['벚꽃',0xe3a0bb]],
+ DCK=[['금',0xe3b552],['은',0xd6dee9],['흑철',0x3a3f4e],['구리',0xb8743c],['백금',0xf2ecdc],['장미금',0xd99a86]],
+ DCG=[['하양',0xfdfdff],['금빛',0xffd86b],['불빛',0xff7a3b],['빨강',0xff4a5f],['분홍',0xff9ad5],['보라',0xb98cfe],['하늘',0x7ad8fe],['풀빛',0x86f0a1]];
+const dsOk=(id,c)=>{const d=DSP[String(id).split('+')[0]];return!!d&&typeof c=='string'&&/^[0-9ab]{6}$/.test(c)&&d[0].includes(c[0])&&d[1].includes(c[1])&&parseInt(c[4],36)<DCK.length&&parseInt(c[5],36)<DCG.length};
+// 받은 것 가운데 쓸 수 있는 것만 남긴다
+const DSTOP=60,looksFix=o=>{const r={};for(const id in DSP){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c));if(q.length)r[id]=Object.fromEntries(q)}return r};
 /* ───────── 저장 ───────── */
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:''});
 let S=fresh(),sel=1;
@@ -478,7 +499,8 @@ const load=d=>{try{const o=d||JSON.parse(localStorage.getItem(KEY));if(o){for(co
 
 // E: 지금 들고 있는 무기의 강화 단계. cw: 그 무기의 능력치
 const E={get o(){return S.eq=='broom'?S:S.items[S.eq]},get lv(){return this.o.lv},set lv(v){this.o.lv=v},get ov(){return this.o.ov||0},set ov(v){this.o.ov=v},get pity(){return this.o.pity},set pity(v){this.o.pity=v},get p(){return this.o.p||''},set p(v){this.o.p=v},get pw(){return this.o.pw??=[]},set pw(v){this.o.pw=v}};
-const ovW=id=>{const o=id=='broom'?S:S.items[id];return o&&o.lv==MAX?o.ov||0:0},ovA=id=>{const o=id=='base'?S.arm:S.arms[id];return o&&o.lv==AMAX?o.ov||0:0};
+// 꾸미기 화면에서는 고른 단계의 모습을 보여 준다
+let DSE=null,LOOKS={};const ovW=id=>{if(DSE?.id==id)return Math.max(0,DSE.t-MAX);const o=id=='broom'?S:S.items[id];return o&&o.lv==MAX?o.ov||0:0},ovA=id=>{const o=id=='base'?S.arm:S.arms[id];return o&&o.lv==AMAX?o.ov||0:0};
 const CW={};
 const skT=id=>` 스킬: ${skillOf(id).n}.`;
 // 공평한 대결: 모두 5단계 무기와 기본 갑옷의 힘으로 겨룬다. 모습은 그대로 둔다
@@ -820,10 +842,10 @@ function evo(id,o){id=MAIN(id);return shopGeo[id+'^'+o]??=(()=>{const t=Math.flo
 
 const two=(a,b)=>{const o=new T.Group;o.add(mesh(a));if(b)o.add(mesh(b,glowMat));return o};
 // 손에 드는 모양
-const partsOf=(id,l,pw)=>{const o=l==MAX?ovW(id):0;return o?evo(id,o):shopParts(id,l,pw)};
-function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[O?two(...evo(id,O)):weapon(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(MAIN(id)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
+const partsOf=(id,l,pw)=>{const d=dsOf(id,l);if(d)return dsGeo(id,d,l);const o=l==MAX?ovW(id):0;return o?evo(id,o):shopParts(id,l,pw)};
+function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[broomObj(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(MAIN(id)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
 // 진열하는 모양
-function shown(id,l,pw=pOf(id)){if(id.startsWith('pet:'))return petMesh(id.slice(4),l);if(id.startsWith('armor')){const a=id.slice(6)||'base',f=figure(ovRig(a,l));f.aL.rotation.z=-.25;f.aR.rotation.z=.25;return f.g}const O=l==MAX?ovW(id):0;if(id=='broom')return O?two(...evo(id,O)):weapon(l,pw);const[a,b,c,d]=partsOf(id,l,pw),o=mix(two(a,b),id,l,pw,O);if(c){const e=two(c,d);if(MAIN(id)=='dagger'){o.children.forEach(m=>{m.rotation.z=-.5;m.position.x=.12});e.rotation.z=.5;e.position.set(-.12,0,.1)}else if(MAIN(id)=='fist'){o.position.x=.34;e.position.x=-.34}else{e.position.set(0,.45,.12);e.scale.setScalar(.85)}const g=new T.Group;g.add(o,e);return g}const g=new T.Group;g.add(o);return g}
+function shown(id,l,pw=pOf(id)){if(id.startsWith('pet:'))return petMesh(id.slice(4),l);if(id.startsWith('armor')){const a=id.slice(6)||'base',f=figure(ovRig(a,l));f.aL.rotation.z=-.25;f.aR.rotation.z=.25;return f.g}const O=l==MAX?ovW(id):0;if(id=='broom')return broomObj(l,pw);const[a,b,c,d]=partsOf(id,l,pw),o=mix(two(a,b),id,l,pw,O);if(c){const e=two(c,d);if(MAIN(id)=='dagger'){o.children.forEach(m=>{m.rotation.z=-.5;m.position.x=.12});e.rotation.z=.5;e.position.set(-.12,0,.1)}else if(MAIN(id)=='fist'){o.position.x=.34;e.position.x=-.34}else{e.position.set(0,.45,.12);e.scale.setScalar(.85)}const g=new T.Group;g.add(o,e);return g}const g=new T.Group;g.add(o);return g}
 
 /* ───────── 무기의 형태 ─────────
    강화할 때마다 색이 아니라 윤곽이 바뀐다. 무기마다 몸통 형태(V)가 여러 개 있고, 거기에 날 모양이나 테 모양(F)을 얹는다.
@@ -1012,6 +1034,15 @@ const FSEQ={dagger:[11,2,5,8,1,7,4,3,9,6,10,0],katana:[2,11,4,7,1,9,6,3,8,10,5,0
 const LVF=new Set(['katana','spear','bow','hammer','axe','mjol','whip','boom','scythe','cannon','book','pan','rod','umb','xbow','fan','flail','lute','work','club']),
  LVT={4:['mech',0],5:['tiger',1],6:['angel',2],7:['phoenix',3],8:['star',4],9:['dragon',5],10:['angel',6],11:['bolt',7]},LVA={fan:[4,2,0,6,3,5,1,7],lute:[1,2,5,4,3,6,0,1],axe:[1,0,7,6,5,2,3,0],mjol:[1,4,6,1,0,7,2,5]};
 function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));return skel(id,e,formOf(id,i+4),LVA[id]?.[i]??i+1,l<7)}
+/* ───────── 제작자가 꾸민 무기의 모습 ───────── */
+// DSE: 꾸미는 중 {id 무기, t 단계, d 아직 게임에 안 넣은 모습들}
+const dsGeos=new Map,dsOf=(id,l)=>{const m=MAIN(id),t=l+(l==MAX?ovW(id):0),d=DSE?.d[m+'/'+t];return d??LOOKS[m]?.[t]??''};
+function dsGeo(id,c,l){id=MAIN(id);const lo=l<7,key=id+c+(lo?'-':''),old=dsGeos.get(key);if(old){dsGeos.delete(key);dsGeos.set(key,old);return old}
+ const[V,F,t,m,k,g]=[...c].map(x=>parseInt(x,36)),M=DCM[m][1],dark=_c.set(M).getHSL({}).l<.35,e=kitOf({id:EVO[t].id,m:M,k:DCK[k][1],g:DCG[g][1],h:dark?0x4a3026:0x2b1d22,L:0},'D'+c.slice(2)),q=skel(id,e,F,V,lo);dsGeos.set(key,q);
+ // 오래 안 쓴 모양은 치운다
+ if(dsGeos.size>48){const[k0,a]=dsGeos.entries().next().value;dsGeos.delete(k0);a.forEach(g=>g?.dispose())}const ks=Object.keys(evoKit).filter(k=>k[0]=='D');if(ks.length>40)delete evoKit[ks[0]];return q}
+// 빗자루는 단계마다 만드는 곳이 달라서 한곳에서 고른다
+const broomObj=(l,pw)=>{const c=dsOf('broom',l),O=l==MAX?ovW('broom'):0;return c?two(...dsGeo('broom',c,l)):O?two(...evo('broom',O)):weapon(l,pw)};
 /* ───────── 사람과 괴물 ───────── */
 const rigs={};
 // 팔: 둥근 어깨에서 손목으로 갈수록 가늘어지고, 팔꿈치부터 살짝 앞으로 굽는다
@@ -1827,7 +1858,7 @@ function skills(dt){if(B.end){skillsOff();return}for(const s of[...B.sk]){s.t+=d
 const sHit=(u,m,kx=0,kz=0,c='#fff3a0')=>hurt(u,cw().atk*m*(u.boss?.6:1),kx,kz,c,m>=2);
 // 둥근 범위 공격. kb 밀기(음수는 끌기), slow 느려지는 시간
 function area(x,z,R0,m,o={}){const c=o.c??cw().c;if(!o.quiet){slash(fullG,x,z,0,R0,c,.4,.35,.85).grow=R0;B.bits.burst(x,.4,z,c,12,8,1.3)}let n=0;for(const u of foesIn(x,z,R0)){const dx=u.x-x,dz=u.z-z,l=Math.hypot(dx,dz)||1,k=o.kb??5;if(o.slow&&!u.boss)u.slow=Math.max(u.slow||0,o.slow);sHit(u,m,dx/l*k,dz/l*k);n++}return n}
-const big=(id,k)=>{const g=new T.Group,O=ovW(S.eq),q=id=='broom'?O?two(...evo(id,O)):weapon(S.lv):two(...(O?evo(id,O):shopParts(id,E.lv)).slice(0,2));g.add(q);g.scale.setScalar(k);return g};
+const big=(id,k)=>{const g=new T.Group,O=ovW(S.eq),q=id=='broom'?broomObj(S.lv):two(...(dsOf(S.eq,E.lv)&&MAIN(S.eq)==id?partsOf(S.eq,E.lv):O?evo(id,O):shopParts(id,E.lv)).slice(0,2));g.add(q);g.scale.setScalar(k);return g};
 const aimFace=()=>{const t=near(P.x,P.z,1,16);if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);return t},anyFoe=(R0=14)=>{const a=foesIn(P.x,P.z,R0);return a[Math.random()*a.length|0]};
 // 커다란 무기를 쓰는 동안 손에 든 무기는 숨긴다 (무기가 두 개로 보이지 않게). 두 팔은 앞으로 뻗어 잡는다
 const gripOn=()=>{P.grip=(P.grip||0)+1},gripOff=()=>{P.grip--;if(!P.grip)P.f.b.rotation.y=0},gripArms=a=>{P.f.aR.rotation.x=P.f.aL.rotation.x=a};
@@ -2025,14 +2056,14 @@ function makeForge(){const sc=new T.Scene;sc.background=new T.Color(0x5b2530);sc
  const fire=mesh([[box(2,.3,.1),0xff5a1a,-3.3,.85,-2.5],[cone(.3,.9,5),0xffb52e,-3.3,1.3,-2.5],[cone(.25,.7,5),0xff7a1a,-3.9,1.2,-2.5],[cone(.25,.75,5),0xff7a1a,-2.7,1.2,-2.5]],glowMat);sc.add(fire);const l=new T.PointLight(0xff7a2a,40,14);l.position.set(-2.6,1.8,-1.2);sc.add(l);const fl=new T.PointLight(0xffd94a,0,12);fl.position.set(0,2.6,1.5);sc.add(fl);
  const ham=mesh([[cyl(.06,.06,1.3),WOOD,0,.3,0,0,0,0],[box(.62,.34,.34),IRON,0,.95]]),hp=new T.Group;hp.add(ham);hp.position.set(1.25,1.9,.1);sc.add(hp);hp.visible=false;
  FG={sc,l,fl,fire,hp,t:0,slot:new T.Group,bits:new Bits(sc,box(.07,.07,.07),200)};FG.slot.position.set(0,2.7,0);sc.add(FG.slot);FG.on=-1}
-function putWeapon(){if(FM=='p'){const q='p'+S.pet+petLv(S.pet);if(FG.on==q)return;FG.on=q;FG.slot.clear();if(S.pet){const w=petMesh(S.pet,petLv(S.pet));w.position.y=-1;w.scale.setScalar(1.25);FG.slot.add(w)}FG.pop=.35;return}if(FM=='a'){const q='a'+armId()+aLv()+'^'+ovA(armId());if(FG.on==q)return;FG.on=q;FG.slot.clear();const w=shown(armId()=='base'?'armor':'armor:'+armId(),aLv());w.position.y=-.95;FG.slot.add(w);FG.pop=.35;return}if(FG.on==S.eq+E.lv+E.p+'^'+E.ov)return;FG.on=S.eq+E.lv+E.p+'^'+E.ov;FG.slot.clear();const w=shown(S.eq,E.lv);const b=new T.Box3().setFromObject(w),c=b.getCenter(new T.Vector3);w.position.copy(c).negate();FG.slot.add(w);FG.pop=.35}
+function putWeapon(){if(DSE){const l=Math.min(DSE.t,MAX),q='d'+DSE.id+DSE.t+dsOf(DSE.id,l);if(FG.on==q)return;FG.on=q;FG.slot.clear();const w=shown(DSE.id,l),c=new T.Box3().setFromObject(w).getCenter(new T.Vector3);w.position.copy(c).negate();FG.slot.add(w);FG.pop=.15;return}if(FM=='p'){const q='p'+S.pet+petLv(S.pet);if(FG.on==q)return;FG.on=q;FG.slot.clear();if(S.pet){const w=petMesh(S.pet,petLv(S.pet));w.position.y=-1;w.scale.setScalar(1.25);FG.slot.add(w)}FG.pop=.35;return}if(FM=='a'){const q='a'+armId()+aLv()+'^'+ovA(armId());if(FG.on==q)return;FG.on=q;FG.slot.clear();const w=shown(armId()=='base'?'armor':'armor:'+armId(),aLv());w.position.y=-.95;FG.slot.add(w);FG.pop=.35;return}if(FG.on==S.eq+E.lv+E.p+'^'+E.ov+'~'+dsOf(S.eq,E.lv))return;FG.on=S.eq+E.lv+E.p+'^'+E.ov+'~'+dsOf(S.eq,E.lv);FG.slot.clear();const w=shown(S.eq,E.lv);const b=new T.Box3().setFromObject(w),c=b.getCenter(new T.Vector3);w.position.copy(c).negate();FG.slot.add(w);FG.pop=.35}
 function forge(){drawSnd();mode='forge';show('forge');putWeapon();drawForge();drawParty();view()}
 function chance(){return upOdds(MAX,E.lv,E.pity,E.ov)}
 function drawArmor(){const l=aLv(),id=armId(),A={n:aName(id,l),d:aDesc(id,l)},o=ovA(id),c=cost(l,o),ch=upOdds(AMAX,l,armNow().pity,o),u=$('up'),d=(t,v)=>`<div>${t}<b>${v}</b></div>`;$('lv').textContent=`강화 +${l+o}`;$('nm').textContent=A.n;$('cmp').innerHTML=d('체력','+'+fmt((armHp()-1)*100)+'%')+d('막는 피해',Math.round((1-armDef())*100)+'%')+d('성공 확률',Math.round(ch*100)+'%');
  $('fx').textContent=A.d;riskNote(AMAX,l,o,ch);u.disabled=S.gold<c||busy>0;u.textContent=busy>0?'강화 중…':S.gold<c?`금화 ${fmt(c-S.gold)}개가 더 필요해요`:`강화하기  금화 ${fmt(c)}`;
  $('road').innerHTML=ARMOR.map((_,i)=>({n:aName(id,i)})).map((a,i)=>i>l?`<div><span class="big q">?</span>+${i}</div>`:`<div class="${i==l?'on':''}"><img alt="" src="${aThumb(id,i)}">${a.n}</div>`).join('')+(l>=AMAX?`<div><span class="big q">?</span>+${l+o+1}</div>`:'');const k=$('road').children[l];$('road').scrollLeft=k.offsetLeft-$('road').offsetLeft-90}
 function upArmor(){const a=armNow(),c=cost(a.lv,ovA(armId()));if(S.gold<c)return;S.gold-=c;bump('up');const l=a.lv,o=a.ov||0;FG.ok=Math.random()<upOdds(AMAX,l,a.pity,o);if(FG.ok){if(l<AMAX)a.lv++;else a.ov=o+1;a.pity=0}else FG.fell=upFail(a,AMAX)&&AMAX+a.ov;FG.say='';save();busy=1.7;FG.k=0;const now=[a.lv,a.ov||0];a.lv=l;a.ov=o;drawForge();[a.lv,a.ov]=now;$('res').style.opacity=0}
-function drawForge(){$('tabw').setAttribute('aria-selected',FM=='w');$('taba').setAttribute('aria-selected',FM=='a');$('tabw').disabled=$('taba').disabled=busy>0;$('gold').textContent=purse(S.gold);if(FM=='p')drawPet();else if(FM=='a')drawArmor();else drawWeapon();drawWar();drawAch();drawDay();drawLv();$('tabp').disabled=busy>0;$('tabp').setAttribute('aria-selected',FM=='p');$('raid').disabled=busy>0}
+function drawForge(){$('tabw').setAttribute('aria-selected',FM=='w');$('taba').setAttribute('aria-selected',FM=='a');$('tabw').disabled=$('taba').disabled=busy>0;$('gold').textContent=purse(S.gold);$('dsb').hidden=FM!='w'||!dzCan();$('dsb').disabled=busy>0;if(FM=='p')drawPet();else if(FM=='a')drawArmor();else drawWeapon();drawWar();drawAch();drawDay();drawLv();$('tabp').disabled=busy>0;$('tabp').setAttribute('aria-selected',FM=='p');$('raid').disabled=busy>0}
 function drawWeapon(){const w=cw(),x=cw(S.eq,E.lv+1);$('gold').textContent=purse(S.gold);$('lv').textContent=`강화 +${E.lv+E.ov}`;$('nm').textContent=w.n;const a=(t,p)=>`<div>${t}<b>${p}</b></div>`;
  $('cmp').innerHTML=a('공격력',fmt(w.atk))+a('사거리',w.rng)+a('성공 확률',Math.round(chance()*100)+'%');$('fx').textContent=w.d;riskNote(MAX,E.lv,E.ov,chance());
  const c=cost(E.lv,E.ov),u=$('up');u.disabled=S.gold<c||busy>0;u.textContent=busy>0?'강화 중…':S.gold<c?`금화 ${fmt(c-S.gold)}개가 더 필요해요`:`강화하기  금화 ${fmt(c)}`;
@@ -2049,6 +2080,33 @@ function forgeUp(dt){const f=FG;f.t+=dt;f.l.intensity=40+Math.sin(f.t*13)*6+Math
  s.scale.setScalar((low?.8:1.15)+f.pop*1.6);if(Math.random()<dt*9)f.bits.add(-3.3+rnd(.8,-.8),1.3,-2.3,rnd(.5,-.5),rnd(2.2,1),rnd(.5),0xff9a2e,1.1,.7,0);f.bits.up(dt);
  const r=$('fp').getBoundingClientRect(),pw=r.width>W*.9;$('res').style.width=(pw?W:W-r.width)+'px';cam.position.set(.4,3,pw?10.5:6.8);cam.lookAt(0,pw?2.45:2.2,0)}
 
+/* ───────── 무기 꾸미기 화면 (제작자만) ─────────
+   무기와 강화 단계를 고르고, 몸통, 날, 무늬, 색을 조립한다. 여러 개를 꾸민 뒤 한꺼번에 게임에 넣는다 */
+let dzCan=()=>false,dzSend=async()=>{},dzT='v',dzQ=0,dzPic={},dzBusy=false;
+const DZN={katana:['손잡이','날'],spear:['손잡이','날'],dagger:['','날'],fist:['몸통','날'],shield:['칼','방패']},dzId=()=>DSE.id+'/'+DSE.t,dzL=()=>Math.min(DSE.t,MAX),dzNow=()=>dsOf(DSE.id,dzL()),dzLeft=()=>Object.keys(DSE.d).length;
+// 아직 안 꾸민 단계는 그 단계에 어울리는 조합에서 시작한다
+const dzBase=()=>{const d=DSP[DSE.id],t=DSE.t;return dzNow()||d[0][t%d[0].length]+d[1][t%d[1].length]+DA[t%12]+'001'};
+const dzParts=()=>{const d=DSP[DSE.id];return{v:d[0],f:d[2]?.includes(dzBase()[0])||d[1].length<2?'':d[1],t:DA}};
+const dzPrev=()=>{for(let t=DSE.t-1;t>=0;t--){const c=DSE.d[DSE.id+'/'+t]??LOOKS[DSE.id]?.[t];if(c)return c}return''};
+function design(){if(busy>0||FM!='w'||!dzCan())return;const id=MAIN(S.eq),t=Math.min(DSTOP,E.lv+E.ov);DSE={id,t,d:{}};dzPic={};dzT='v';$('forge').classList.add('dz');$('dz').hidden=false;$('fp').scrollTop=0;dzDraw();$('dzh').focus({preventScroll:true})}
+function dzEnd(){if(!DSE)return;DSE=null;dzQ++;dzPic={};delete $('dzx').dataset.q;$('dz').hidden=true;$('forge').classList.remove('dz');if(mode=='forge'){putWeapon();drawForge()}}
+// 게임에 이미 있는 모습과 같아지면 바꾼 목록에서 뺀다
+function dzSet(c){if(!DSE||dzBusy)return;if(c==(LOOKS[DSE.id]?.[DSE.t]??''))delete DSE.d[dzId()];else DSE.d[dzId()]=c;dzDraw()}
+function dzMove(w,t){if(dzBusy)return;const K=Object.keys(DSP);DSE.id=K[(K.indexOf(DSE.id)+w+K.length)%K.length];DSE.t=clamp(DSE.t+t,0,DSTOP);if(w)dzT='v';$('dzg').scrollTop=0;dzPic={};dzDraw()}
+const dzPut=(i,x)=>{const c=[...dzBase()];c[i]=x;return c.join('')};
+function dzDraw(){putWeapon();const P0=dzParts(),now=dzNow(),c=dzBase(),g=$('dzg'),q=++dzQ,l=dzL(),n=dzLeft(),N=DZN[DSE.id]||['몸통','장식'];if(dzT!='c'&&P0[dzT].length<2)dzT=P0.f.length>1?'f':'t';
+ $('dzh').textContent=DSE.id=='broom'?'빗자루':item(DSE.id).n;$('dzn').textContent=`+${DSE.t} ${DSE.t>MAX?evoOf(DSE.t-MAX).nm:cwBase(DSE.id,l,'vib').n}`;$('dzm').disabled=!DSE.t;$('dzp').disabled=DSE.t>=DSTOP;
+ [...$('dzt').children].forEach((b,i)=>{const k=b.dataset.t;if(i<2)b.textContent=N[i];b.hidden=k!='c'&&P0[k].length<2;b.setAttribute('aria-pressed',k==dzT)});$('dzo').disabled=!now;$('dzl').disabled=!dzPrev();$('dzs').disabled=!n||dzBusy;$('dzs').textContent=dzBusy?'넣는 중…':n?`게임에 넣기 (${n}개)`:'게임에 넣기';if(!n||dzBusy){delete $('dzx').dataset.q}$('dzx').textContent=$('dzx').dataset.q?'버리고 나가기':'나가기';
+ const y=g.dataset.t==dzT?g.scrollTop:0;g.dataset.t=dzT;g.className=dzT=='c'?'c':'';const E0=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ if(dzT=='c'){g.replaceChildren(...[['몸',DCM,3],['장식',DCK,4],['빛',DCG,5]].map(([n,L,i])=>{const r=E0('div','cr');r.setAttribute('role','group');r.setAttribute('aria-label',n+' 색');r.append(E0('b','',n),...L.map(([nm,h],j)=>{const b=E0('button'),x=j.toString(36);b.style.setProperty('--c','#'+h.toString(16).padStart(6,'0'));b.setAttribute('aria-label',nm);b.title=nm;b.setAttribute('aria-pressed',!!now&&c[i]==x);b.onclick=()=>{audio();dzSet(dzPut(i,x))};return b}));return r}));return}
+ const i='vft'.indexOf(dzT),todo=[];g.replaceChildren(...[...P0[dzT]].map((x,j)=>{const b=E0('button'),k=dzPut(i,x),m=E0('img');m.alt='';if(dzPic[k])m.src=dzPic[k];else todo.push([m,k]);b.append(m,E0('small','',dzT=='t'?DTH[j]:N[i]+' '+(j+1)));b.setAttribute('aria-pressed',!!now&&c[i]==x);b.onclick=()=>{audio();dzSet(k)};return b}));g.scrollTop=y;
+ // 그림은 하나씩 그려서 화면이 멈추지 않게 한다
+ const next=()=>{if(q!=dzQ||!DSE||!todo.length)return;const[m,k]=todo.shift(),id=dzId(),has=id in DSE.d,was=DSE.d[id];DSE.d[id]=k;try{m.src=dzPic[k]=snap(DSE.id,l,'vib')}finally{if(has)DSE.d[id]=was;else delete DSE.d[id]}setTimeout(next,8)};setTimeout(next,8)}
+function dzRandom(){const d=DSP[DSE.id],r=s=>s[Math.random()*s.length|0],n=k=>(Math.random()*k|0).toString(36);let c;do c=r(d[0])+r(d[1])+r(DA)+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());dzSet(c)}
+async function dzSave(){if(dzBusy||!DSE)return;const q=DSE,d={...q.d};dzBusy=true;dzDraw();let t='모두의 게임에 들어갔어요!';try{await dzSend(d);for(const k in d){const[id,s]=k.split('/');(LOOKS[id]??={})[s]=d[k];if(!d[k])delete LOOKS[id][s];if(q.d[k]===d[k])delete q.d[k]}sfx.up()}catch(e){t=/PERMISSION/i.test(e?.code||e?.message||'')?'아직 넣을 수 없어요. 서버 규칙을 먼저 게시해 주세요':'못 넣었어요. 인터넷을 확인하고 다시 눌러 주세요';sfx.fail()}dzBusy=false;toast(t,3500);if(DSE)dzDraw()}
+$('dsb').onclick=()=>{audio();design()};$('dzx').onclick=()=>{if(dzBusy)return;if(dzLeft()&&!$('dzx').dataset.q){$('dzx').dataset.q=1;dzDraw();return}dzEnd()};$('dzs').onclick=()=>{audio();dzSave()};$('dzr').onclick=()=>{audio();dzRandom()};$('dzo').onclick=()=>{audio();dzSet('')};$('dzl').onclick=()=>{audio();dzSet(dzPrev())};
+$('dza').onclick=()=>dzMove(-1,0);$('dzb').onclick=()=>dzMove(1,0);$('dzm').onclick=()=>dzMove(0,-1);$('dzp').onclick=()=>dzMove(0,1);
+$('dzt').onclick=e=>{const b=e.target.closest('button');if(b){audio();dzT=b.dataset.t;dzDraw()}};
 /* ───────── 무기 빛: 강화할수록 화려해진다 ─────────
    +1 가장자리 빛, +3 흐르는 무늬, +4 떠다니는 조각, +6 겹 자국, +9 세 겹 자국, 변신(+12)부터는 주제 모양 조각과 무늬.
    휘두르는 무기 끝에는 늘 띠 모양 자국이 남고, 강화할수록 길고 진해진다. 내 무기와 대장간 진열에만 쓴다 */
@@ -2186,8 +2244,8 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();c
 function shopUp(dt){const h=SH;h.t+=dt;h.joy=Math.max(0,h.joy-dt);h.pop=Math.max(0,h.pop-dt);h.slot.rotation.y+=dt*.7;h.slot.rotation.z=/^(armor|pet:)/.test(h.id)?0:.25;h.slot.position.y=2.4+Math.sin(h.t*1.7)*.06;h.slot.scale.setScalar((SH.id=='spear'?.72:.95)+h.pop);h.m.b.position.y=h.joy?Math.abs(Math.sin(h.t*9))*.2:Math.sin(h.t*2)*.02;h.m.aR.rotation.x=h.joy?-2.8:-.9+Math.sin(h.t*2.2)*.15;h.m.aL.rotation.x=h.joy?-2.8:-.3;h.bits.up(dt);const pw=$('sp').getBoundingClientRect().width>W*.9;cam.position.set(.5,2.9,pw?8.2:7.6);cam.lookAt(0,pw?2.3:2.1,-.3)}
 
 /* ───────── 흐름 ───────── */
-let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(l==MAX?p+'^'+(id.startsWith('armor')?ovA(id.slice(6)||'base'):ovW(id)):'')]??=snap(id,l,p);
-function show(id){for(const s of['title','hud','king','forge','shop'])$(s).hidden=s!=id;$('party').hidden=$('ach').hidden=$('day').hidden=true;$('pause').hidden=true;paused=false;clearIn()}
+let mode='title',paused=false;const thumbs={},thumb=(id,l,p=pOf(id))=>thumbs[id+l+(l==MAX?p+'^'+(id.startsWith('armor')?ovA(id.slice(6)||'base'):ovW(id)):'')+'~'+dsOf(id,l)]??=snap(id,l,p);
+function show(id){if(id!='forge')dzEnd();for(const s of['title','hud','king','forge','shop'])$(s).hidden=s!=id;$('party').hidden=$('ach').hidden=$('day').hidden=true;$('pause').hidden=true;paused=false;clearIn()}
 const MODES={'':'전쟁',raid:'거대 대장',duel:'대결'};
 function go(n,m='',map=S.map){mode='battle';show('hud');$('bossbox').hidden=true;startWar(n,m,map);drawAI();drawView();$('bGn').innerHTML=skillOf(S.eq).b;$('wn').textContent=m=='duel'?'친구와 대결':map=='field'?warName(n):n+'. '+MAPS[map].n;NUM.forEach(k=>{k.t=0;k.e.style.opacity=0});say(m=='duel'?'준비…':m?'거대 대장이 온다!':map=='field'?warName(n):MAPS[map].n);if(MAPS[map].tip&&m!='duel'){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle')say(MAPS[map].tip,2)},1600)}if(B.cheer){const b=B;setTimeout(()=>{if(B==b&&!B.end&&mode=='battle'){say('왕의 격려! 힘이 솟는다!',2);wave(4,0xffd24a,.6);sfx.up()}},3400)}view();battleCam(0,true);$('c').focus({preventScroll:true});sfx.horn()}
 // 대장간 버튼은 소리 켜짐 → 효과음만 → 소리 꺼짐 차례로 바뀐다
@@ -2398,7 +2456,7 @@ let webBusy=false;const webNote=t=>{NET.note=t;drawParty()};
 const inviteUrl=()=>location.origin+location.pathname+'?room='+NET.link.code();
 async function sendInvite(){const url=inviteUrl(),b=$('wi2');try{if(navigator.share){await navigator.share({title:document.title,text:'같이 싸우자! 방 번호 '+NET.link.code(),url});return}await navigator.clipboard.writeText(url);b.textContent='복사했어요!'}catch(e){if(e?.name=='AbortError')return;b.textContent=url}setTimeout(()=>b.textContent='친구 초대하기',2500)}
 function webParty(){const L=NET.link,ok=!!L?.ok(),inn=!!NET.pt;$('wj').hidden=inn||!ok;$('wr2').hidden=!inn;$('mm').hidden=inn||!ok;$('mm').disabled=$('wg').disabled=webBusy;if(inn)$('wc').textContent=L.code()}
-function webStart(){accStart();installStart();rankStart();placeStart();lordStart();landStart();lmStart();socStart();landDuelStart();resumeStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
+function webStart(){accStart();installStart();rankStart();placeStart();lordStart();landStart();lmStart();socStart();landDuelStart();looksStart();resumeStart();const n=$('wn2'),c=$('wq');n.value=nick();for(const e of[n,c])for(const k of['keydown','keyup'])e.addEventListener(k,v=>v.stopPropagation());
  n.onchange=()=>{setNick(n.value);onSave();titleBtn()};c.oninput=()=>c.value=cleanCode(c.value);$('mm').onclick=makeRoom;$('wg').onclick=()=>{audio();enterCode(c.value)};c.onkeydown=e=>{if(e.key=='Enter')$('wg').click()};$('wi2').onclick=sendInvite;
  // 초대 링크로 오면 바로 친구 방으로 간다
  if(invite){const go0=$('start').onclick;$('start').textContent='친구 방에 들어가기';$('start').onclick=()=>{if(!invite){go0();return}audio();S.met=true;save();forge();party(true);const c=invite,t0=Date.now(),t=setInterval(()=>{if(NET.link?.ok()){clearInterval(t);invite='';history.replaceState(null,'',location.pathname);enterCode(c)}else if(Date.now()-t0>20000){clearInterval(t);invite='';webNote('연결이 안 돼요. 인터넷을 확인하고 방 번호 '+c+'를 적어 주세요.')}},200)}}}
@@ -2485,7 +2543,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='0771af5ef2';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='245bc234f0';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
@@ -3274,6 +3332,16 @@ function landDuelStart(){document.head.append(Object.assign(document.createEleme
  const fo=forge;forge=(...a)=>{ldStrip();const r=fo(...a);if(LDU?.st=='go'&&B?.ldu){ldClose();landLoad().then(drawLand).catch(()=>{})}return r};
  const dp=drawParty;drawParty=()=>{dp();const q=LDU;if(q&&!q.host&&!NET.role&&!NET.pt&&!webBusy&&mode=='forge'&&performance.now()-q.t0>1500){LDU=null;if(partyOpen())party(false);toast('도전한 용사가 이미 떠났어요',3500)}};
  setInterval(()=>{if(NET.link&&FDB){ldTick();if(LDU&&!LDU.host&&mode=='forge')drawParty()}},500)}
+/* ───────── 제작자가 꾸민 무기 모습 나누기 (웹사이트용) ─────────
+   broomwar/looks/무기/단계 = 여섯 글자. 누구나 읽고, 제작자 계정만 고친다(서버 규칙이 지킨다) */
+const MAKER='c21bedefd5b849bbb992cfe3',LOOKKEY='broom-hero-looks';
+function looksStart(){const put=o=>{LOOKS=looksFix(o);if(mode=='forge'&&busy<=0){putWeapon();if(DSE)dzDraw();else drawForge()}};
+ // 지난번에 받은 모습으로 먼저 시작한다
+ try{put(JSON.parse(localStorage.getItem(LOOKKEY)||'{}'))}catch{}
+ dzCan=()=>!!ACC&&rankMe?.id==MAKER;
+ dzSend=async d=>{const m=rankMe;if(m?.id!=MAKER)throw 0;await slow(FDB.ref('broomwar').update({['rankkeys/'+m.id]:{k:m.key,x:Date.now()},...Object.fromEntries(Object.entries(d).map(([k,c])=>['looks/'+k,c||null]))}))};
+ let on=false,was=false;setInterval(()=>{if(FDB&&!on&&NET.link?.ok()){on=true;FDB.ref('broomwar/looks').on('value',s=>{const v=s.val()||{};put(v);try{localStorage.setItem(LOOKKEY,JSON.stringify(LOOKS))}catch{}},()=>{})}
+  if(ACC&&accReady&&!rankMe&&NET.link?.ok())rankFind().catch(()=>{});const c=dzCan();if(c!=was){was=c;if(!c)dzEnd();if(mode=='forge'&&busy<=0)drawForge()}},1000)}
 webStart();
 roomLink().then(l=>{NET.link=l;if(l){l.on(drawParty);l.on(againTick);tell({look:myLook()})}drawParty()}).catch(()=>{});
 let last=0,tt=0;

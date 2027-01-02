@@ -6,7 +6,7 @@ function skills(dt){if(B.end){skillsOff();return}for(const s of[...B.sk]){s.t+=d
 const sHit=(u,m,kx=0,kz=0,c='#fff3a0')=>hurt(u,cw().atk*m*(u.boss?.6:1),kx,kz,c,m>=2);
 // 둥근 범위 공격. kb 밀기(음수는 끌기), slow 느려지는 시간
 function area(x,z,R0,m,o={}){const c=o.c??cw().c;if(!o.quiet){slash(fullG,x,z,0,R0,c,.4,.35,.85).grow=R0;B.bits.burst(x,.4,z,c,12,8,1.3)}let n=0;for(const u of foesIn(x,z,R0)){const dx=u.x-x,dz=u.z-z,l=Math.hypot(dx,dz)||1,k=o.kb??5;if(o.slow&&!u.boss)u.slow=Math.max(u.slow||0,o.slow);sHit(u,m,dx/l*k,dz/l*k);n++}return n}
-const big=(id,k)=>{const g=new T.Group,O=ovW(S.eq),q=id=='broom'?O?two(...evo(id,O)):weapon(S.lv):two(...(O?evo(id,O):shopParts(id,E.lv)).slice(0,2));g.add(q);g.scale.setScalar(k);return g};
+const big=(id,k)=>{const g=new T.Group,O=ovW(S.eq),q=id=='broom'?broomObj(S.lv):two(...(dsOf(S.eq,E.lv)&&MAIN(S.eq)==id?partsOf(S.eq,E.lv):O?evo(id,O):shopParts(id,E.lv)).slice(0,2));g.add(q);g.scale.setScalar(k);return g};
 const aimFace=()=>{const t=near(P.x,P.z,1,16);if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);return t},anyFoe=(R0=14)=>{const a=foesIn(P.x,P.z,R0);return a[Math.random()*a.length|0]};
 // 커다란 무기를 쓰는 동안 손에 든 무기는 숨긴다 (무기가 두 개로 보이지 않게). 두 팔은 앞으로 뻗어 잡는다
 const gripOn=()=>{P.grip=(P.grip||0)+1},gripOff=()=>{P.grip--;if(!P.grip)P.f.b.rotation.y=0},gripArms=a=>{P.f.aR.rotation.x=P.f.aL.rotation.x=a};
