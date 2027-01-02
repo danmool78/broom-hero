@@ -62,6 +62,29 @@ const corners=(o,g=0)=>{const c=Math.cos(o.a),s=Math.sin(o.a),w=o.w/2+g,d=o.d/2+
 // 길: [폭(m), 색, 테두리] 작은 길부터 그린다
 const ROADS={path:[2.6,'#e3c68e','#b08f5a'],track:[3.4,'#d6b078','#a5814e'],service:[5,'#c9c4c4','#8a8288'],minor:[7.5,'#aaa8b4','#5f5a6c'],tertiary:[10,'#9492a4','#565166'],secondary:[13,'#8a889c','#504b62'],primary:[16,'#85839a','#4c475e'],trunk:[18,'#807e96','#48435a'],motorway:[20,'#7c7a92','#443f56']},RORD=Object.keys(ROADS),rkind=c=>ROADS[c]?c:({busway:'service',raceway:'minor',pedestrian:'path'})[c];
 const LANDS={wood:'#66b552',forest:'#66b552',grass:'#9ad868',farmland:'#dcc978',wetland:'#8ccfa4',sand:'#f4dfa0',rock:'#b9b3ae',ice:'#eaf7ff',residential:'#dcc896',suburb:'#dcc896',neighbourhood:'#dcc896',commercial:'#d8bda6',retail:'#e2b79c',industrial:'#cfc9cf',school:'#a6d66c',university:'#9dd668',college:'#9dd668',kindergarten:'#ffe08f',hospital:'#f6dcdc',cemetery:'#a8cf94',pitch:'#62c05c',stadium:'#62c05c',playground:'#ffcf86',military:'#b9bd8a',park:'#8fd863',railway:'#b8ada6',parking:'#b9b6c0'},GREEN=new Set(['wood','forest','grass','wetland','park','cemetery','pitch','stadium','playground','sand','rock','ice']);
+// 다각형을 곧은 선(a 에서 n 쪽이 바깥)으로 잘라 안쪽 조각들만 돌려준다. ㄷ자나 ㅁ자도 조각조각 바르게 나뉜다
+function slice(p,ax,az,nx,nz){const D=p.map(([x,z])=>{const d=(x-ax)*nx+(z-az)*nz;return Math.abs(d)<1e-6?1e-6:d});if(D.every(d=>d<0))return[p];if(D.every(d=>d>0))return[];
+ const V=[],X=[];p.forEach((a,i)=>{const j=(i+1)%p.length;V.push({q:a,d:D[i]});if(D[i]*D[j]<0){const t=D[i]/(D[i]-D[j]),q=[a[0]+(p[j][0]-a[0])*t,a[1]+(p[j][1]-a[1])*t],v={q,d:0,x:1,s:q[0]*-nz+q[1]*nx};V.push(v);X.push(v)}});
+ X.sort((a,b)=>a.s-b.s);for(let i=0;i+1<X.length;i+=2){X[i].o=X[i+1];X[i+1].o=X[i]}
+ const out=[],n=V.length,done=new Set;V.forEach((v,i)=>{if(!(v.d<0)||done.has(v))return;const r=[];let k=i;for(let g=0;g<n*2;g++){const u=V[k];if(u.d<0){if(done.has(u))break;done.add(u);r.push(u.q);k=(k+1)%n}else{r.push(u.q);if(!u.o)break;r.push(u.o.q);k=(V.indexOf(u.o)+1)%n}}if(r.length>2)out.push(r)});return out}
+/* 담으로 꽉 막힌 곳(궁궐이나 성)에서 시작하면 나가는 길목의 담을 잘라 문을 낸다. 자리로 정해지니 누구에게나 같은 문이다 */
+function openGates(w,bld){const R1=105,N=R1*2+1,G=new Uint8Array(N*N),at=(i,j)=>j*N+i,X=i=>i-R1+.5,Z0=5,Z=j=>j-R1+.5+Z0;
+ for(let turn=0;turn<7;turn++){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X(i),z=Z(j),a=Math.round(x/CS),b=Math.round(z/CS),d=cellData(w,a,b);G[at(i,j)]=d.G[Math.min(CS-1,Math.floor(z-b*CS+CS/2))*CS+Math.min(CS-1,Math.floor(x-a*CS+CS/2))]}
+  // 몸 너비만큼 넓혀 본 막힌 칸
+  const W=new Uint8Array(N*N);for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++)W[at(i,j)]=G[at(i,j)]|G[at(i+1,j)]|G[at(i-1,j)]|G[at(i,j+1)]|G[at(i,j-1)];
+  const C=new Int32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),B0=[],add=(k,c,f)=>{if(c<C[k]){C[k]=c;from[k]=f;(B0[c]??=[]).push(k)}};let st=at(R1,R1);/* 벽에 붙어 시작하면 바로 옆 빈자리로 비켜 선다 */for(let i=0;i<300&&W[st];i++){const r=i*.05,t=i*2.4,k=at(Math.round(R1+Math.sin(t)*r),Math.round(R1+Math.cos(t)*r));if(!W[k])st=k}add(st,0,-1);let end=-1;
+  for(let c=0;c<B0.length&&end<0;c++)for(const k of B0[c]||[]){if(C[k]!=c)continue;const i=k%N,j=k/N|0;if(Math.hypot(i-R1,j-R1)>R1-3){end=k;break}for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=at(i+a,j+b);add(q,c+(W[q]?30:1),k)}}
+  const way=[];for(let k=end;k>=0;k=from[k])way.unshift(k);const a0=way.findIndex(k=>W[k]);if(a0<0)return;let a1=a0;for(let i=a0;i<way.length&&i-a1<3;i++)if(W[way[i]])a1=i;const run=way.slice(a0,a1+1).map(k=>[X(k%N),Z(k/N|0)]);
+  // 시작한 자리에서 제일 가까운 담부터 연다
+  const m=run[run.length>>1],cs=new Set,near=new Set;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=w.cell(Math.round(m[0]/CS)+i,Math.round(m[1]/CS)+j);cs.add(c);for(const b of c.b)near.add(b)}
+  const hit=[...near].filter(b=>run.some(([x,z])=>inside(b.p,x,z)||b.p.some((q,i)=>segD(x,z,q,b.p[(i+1)%b.p.length])[0]<1.7)));
+  let e=null;for(const b of hit)b.p.forEach((q,i)=>{const r=b.p[(i+1)%b.p.length],L0=Math.hypot(r[0]-q[0],r[1]-q[1]),d=segD(m[0],m[1],q,r)[0]-Math.min(L0,12)*.25;if(L0>3&&(!e||d<e.d))e={d,dx:(r[0]-q[0])/L0,dz:(r[1]-q[1])/L0}});
+  if(!e){const a=run[0],b=run.at(-1),l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;e={dx:-(b[1]-a[1])/l||1,dz:(b[0]-a[0])/l||0}}
+  const H=2.7,{dx,dz}=e,g={x:m[0],z:m[1],dx,dz,h:0,t:2};
+  for(const b of hit){const t=b.p.map(([x,z])=>Math.abs((x-g.x)*-dz+(z-g.z)*dx)),s=Math.abs(run[0][0]-run.at(-1)[0])+Math.abs(run[0][1]-run.at(-1)[1]);g.t=Math.max(g.t,Math.min(10,s,2*Math.max(...t)));const c0=w.cell(Math.round(b.x/CS),Math.round(b.z/CS));if(!b.k)kindOf(w,c0,b);if(!b.own)g.h=Math.max(g.h,b.h);
+   for(const c of w.cells.values()){const i=c.b.indexOf(b);if(i>=0){c.b.splice(i,1);c.d=null}}if(b==w.castle)w.castle=null;
+   for(const s of[1,-1])for(const p of slice(b.p,g.x+dx*H*s,g.z+dz*H*s,-dx*s,-dz*s)){const A=Math.abs(areaOf(p));if(A<5)continue;bld({p,A,o:snug(p),m:b.m,sd:b.sd,cut:1})}}
+  g.v=hit.length;w.gates.push(g);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)w.cell(Math.round(g.x/CS)+i,Math.round(g.z/CS)+j).d=null}}
 /* 세계 하나: 한곳의 지도 자료를 게임 자리로 옮겨 칸마다 담아 둔다 */
 async function makeWorld(pl){const U=40075016.7*Math.cos(pl.la*DEG)*RK,Z=16384;let ox=(pl.ln+180)/360,oz=(1-Math.asinh(Math.tan(pl.la*DEG))/PI)/2;const cells=new Map,have=new Set,wait=new Set,S0=Math.round(pl.la*2e4)*7+Math.round(pl.ln*2e4);
  const around=(x,z,r)=>{const a=[];for(let i=Math.floor((ox+(x-r)/U)*Z);i<=Math.floor((ox+(x+r)/U)*Z);i++)for(let j=Math.floor((oz+(z-r)/U)*Z);j<=Math.floor((oz+(z+r)/U)*Z);j++)a.push([i,j]);return a};
@@ -69,7 +92,7 @@ async function makeWorld(pl){const U=40075016.7*Math.cos(pl.la*DEG)*RK,Z=16384;l
  // 가장 가까운 길 위에서 시작한다
  {let m=[220,0,0];for(const[x,y,t]of first)for(const f of t.transportation||[]){const k=rkind(f.t.class);if(!k||f.t.brunnel=='tunnel'||['motorway','trunk'].includes(k))continue;for(const r of f.R){const q=r.map(tf(x,y));for(let i=1;i<q.length;i++){const d=segD(0,0,q[i-1],q[i]);d[0]+=({path:12,track:20,service:10})[k]||0;if(d[0]<m[0])m=d}}}ox+=m[1]/U;oz+=m[2]/U}
  const cell=(cx,cz)=>{const k=cx+','+cz;let c=cells.get(k);if(!c)cells.set(k,c={b:[],r:new Set,l:[],w:[],rl:[],p:[]});return c},span=([a,b,c,d],g,f)=>{for(let i=Math.round((a-g)/CS);i<=Math.round((b+g)/CS);i++)for(let j=Math.round((c-g)/CS);j<=Math.round((d+g)/CS);j++)f(cell(i,j))};
- const w={pl,cells,cell,S0,n:0,castle:null,real:0};
+ const w={pl,cells,cell,S0,n:0,castle:null,real:0,gates:[]};
  function add(tx,ty,t){have.add(tx+'/'+ty);const F=tf(tx,ty),mine=([a,b])=>a>=0&&a<1&&b>=0&&b<1;
   const polys=(f,fn)=>{let P0=null;for(const r of f.R){if(r.length<3)continue;if(areaOf(r)>0){P0&&fn(P0);P0=[r]}else P0?.push(r)}P0&&fn(P0)};
   for(const[L0,o]of[['landcover',0],['landuse',1],['park',2]])for(const f of t[L0]||[]){if(f.type!=3)continue;const k=L0=='park'?'park':LANDS[f.t.class]?f.t.class:LANDS[f.t.subclass]?f.t.subclass:'';if(k)polys(f,P0=>{const R=P0.map(r=>r.map(F)),a={k,R,o:o+(k=='pitch'||k=='playground'?2:0)};span(boxOf(R[0]),0,c=>c.l.push(a))})}
@@ -86,7 +109,7 @@ async function makeWorld(pl){const U=40075016.7*Math.cos(pl.la*DEG)*RK,Z=16384;l
  w.ready=(x,z)=>around(x,z,CS/2+1).every(([a,b])=>have.has(a+'/'+b));
  w.more=(x,z)=>{for(const[a,b]of around(x,z,300)){const k=a+'/'+b;if(have.has(k)||wait.has(k))continue;wait.add(k);getTile(a,b).then(t=>{add(a,b,t);wait.delete(k)},()=>setTimeout(()=>wait.delete(k),8000))}};
  w.at=(x,z)=>{const mx=ox+x/U,my=oz+z/U;return{la:Math.atan(Math.sinh(PI*(1-2*my)))/DEG,ln:mx*360-180}};
- w.tile=(x,z)=>[Math.floor((ox+x/U)*Z),Math.floor((oz+z/U)*Z)];w.ko=PLACES.some(p=>p.ko&&Math.hypot((p.la-pl.la)*111,(p.ln-pl.ln)*88)<.9);return w}
+ w.tile=(x,z)=>[Math.floor((ox+x/U)*Z),Math.floor((oz+z/U)*Z)];w.ko=PLACES.some(p=>p.ko&&Math.hypot((p.la-pl.la)*111,(p.ln-pl.ln)*88)<.9);openGates(w,bld);return w}
 const cleanName=t=>String(t??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,14);
 const landAt=(c,x,z)=>{let m=null;for(const a of c.l)if((!m||a.o>=m.o)&&inside(a.R[0],x,z)&&!a.R.slice(1).some(r=>inside(r,x,z)))m=a;return m?.k||''},wetAt=(c,x,z)=>c.w.some(R0=>inside(R0[0],x,z)&&!R0.slice(1).some(r=>inside(r,x,z)))||c.rl.some(o=>o.p.some((q,i)=>i&&segD(x,z,o.p[i-1],q)[0]<o.w/2)),
  roadAt=(c,x,z,g=0)=>{for(const o of c.r)for(let i=1;i<o.p.length;i++)if(segD(x,z,o.p[i-1],o.p[i])[0]<o.w/2+g)return true;return false};
@@ -116,7 +139,7 @@ function kindOf(w,c,b){const r=b.sd,z=landAt(c,b.x,b.z),full=b.A/b.o.A;b.k=b.own
  const m=b.m;b.ko=w.ko&&b.k=='block'&&m<14;b.h=b.ko?3.8:b.own?9:b.k=='hanok'?3.2:b.k=='depot'?5+r*2:b.k=='block'?m!=5?clamp(m*RK<13?m*RK:13+(m*RK-13)*.25,3.6,30):b.A<130?4+r*3:5+r*(w.town?11:6):b.k=='shop'?3.5:r>.5?5.4:3.2;if(b.k!='block')b.p=corners(b.o,b.own?0:-.05)}
 function cellData(w,cx,cz){const c=w.cell(cx,cz);if(c.d)return c.d;const X0=cx*CS,Z0=cz*CS,rn=dice(hash(cx,cz,w.S0+3)),H=CS/2,lots=[],posts=[],trees=[],lamps=[],spots=[];for(const b of c.b)if(!b.k)kindOf(w,c,b);
  const segs=[];for(const o of c.r)for(let i=1;i<o.p.length;i++)segs.push([o.p[i-1],o.p[i],o]);
- const free=(x,z,g)=>!segs.some(([a,b,o])=>segD(x,z,a,b)[0]<o.w/2+g)&&![...c.b,...lots].some(b=>x>b.bb[0]-g&&x<b.bb[1]+g&&z>b.bb[2]-g&&z<b.bb[3]+g&&(inside(b.p,x,z)||b.p.some((q,i)=>segD(x,z,q,b.p[(i+1)%b.p.length])[0]<g)))&&!posts.some(p=>Math.hypot(p[0]-x,p[1]-z)<g+p[2]),inme=(x,z,g)=>Math.abs(x-X0)<H-g&&Math.abs(z-Z0)<H-g;
+ const gate=(x,z,g)=>w.gates.some(o=>Math.hypot(o.x-x,o.z-z)<o.t/2+5+g),free=(x,z,g)=>!gate(x,z,g)&&!segs.some(([a,b,o])=>segD(x,z,a,b)[0]<o.w/2+g)&&![...c.b,...lots].some(b=>x>b.bb[0]-g&&x<b.bb[1]+g&&z>b.bb[2]-g&&z<b.bb[3]+g&&(inside(b.p,x,z)||b.p.some((q,i)=>segD(x,z,q,b.p[(i+1)%b.p.length])[0]<g)))&&!posts.some(p=>Math.hypot(p[0]-x,p[1]-z)<g+p[2]),inme=(x,z,g)=>Math.abs(x-X0)<H-g&&Math.abs(z-Z0)<H-g;
  // 건물 자료가 드문 곳은 길을 따라 집과 가게를 짓는다
  for(const[a,b,o]of segs){const q=RORD.indexOf(o.k),L0=Math.hypot(b[0]-a[0],b[1]-a[1]);if(q<2||q>6||L0<5)continue;const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),n=Math.max(1,Math.floor(L0/11));for(let i=0;i<n;i++)for(const s of[-1,1]){const t=(i+.5)/n,W0=hash(a[0]*9+i,a[1]*9,s),we=6.5+W0*3,de=5.5+hash(b[0]*9,i,s)*2,off=o.w/2+(q>3?2.6:1.3)+de/2,x=lerp(a[0],b[0],t)-Math.sin(ang)*off*s,z=lerp(a[1],b[1],t)+Math.cos(ang)*off*s;
    if(!inme(x,z,6.2)||Math.hypot(x,z)<11)continue;const[tx,ty]=w.tile(x,z);if(tx!=o.tx||ty!=o.ty)continue;const k=landAt(c,x,z);if(GREEN.has(k)||wetAt(c,x,z))continue;if(W0*997%1>({residential:.95,commercial:.95,retail:.95,industrial:.8,farmland:.14,school:.25,university:.25,hospital:.3}[k]??(w.town?.5:q>3?.35:.6)))continue;
@@ -147,10 +170,16 @@ function raise(b,X0,Z0,q,F,GL){const o=b.o,ca=Math.cos(o.a),sa=Math.sin(o.a),r=b
    else if(!b.ko){// 옥상 물건은 네 귀퉁이가 모두 지붕 위일 때만 놓는다. ㄱ자나 ㅁ자 건물은 가운데가 비어 있다
     const s=Math.min(3,d*.3),on=(x,z,k)=>[[-k,-k],[k,-k],[k,k],[-k,k],[0,0]].every(([i,j])=>inside(b.p,o.x+(x+i)*ca-(z+j)*sa,o.z+(x+i)*sa+(z+j)*ca));if(on(w*.12,0,s/2))put(q,box(s,1.4,s*.8),0x9a93a4,w*.12,h+1,0);if(h>10&&on(-w*.16,d*.1,.9))put(q,cyl(.9,.9,1.6,10),0x5f9ad0,-w*.16,h+1.1,d*.1);if(h>16&&on(-w*.05,-d*.12,.3)){put(q,cyl(.07,.1,4,5),IRON,-w*.05,h+2.4,-d*.12);put(GL,ball(.22,6),0xff4a4a,-w*.05,h+4.5,-d*.12)}if(r>.5&&on(w*.05,-d*.22,.6))put(q,box(1.1,.8,1.1),0xe4e4ee,w*.05,h+.7,-d*.22)}}}
 const SPOTS={heal:{c:0xff6a8a,t:'체력이 가득!'},shop:{c:0xffa63a,t:'체력 회복!'},run:{c:0x5ab4ff,t:'발이 빨라졌어요!'},gold:{c:0xffd84a,t:'보물 상자!'}};
+// 담에 낸 문: 한옥 마을과 궁궐은 기와 얹은 대문, 다른 곳은 돌 아치
+function gateway(o,ko,X,Y,q,GL){const ry=Math.atan2(-o.dz,o.dx),t=o.t+.8,h=Math.max(4.2,o.h+.5),put=(A,g,c,x,y,z,r=0)=>A.push([g,c,X+x*o.dx-z*o.dz,y,Y+x*o.dz+z*o.dx,0,ry+r]),c=ko?0xb8402e:0xcfc4b4;
+ for(const s of[-1,1]){for(const e of[-1,1]){put(q,box(.6,h,.6),c,s*2.55,h/2,e*(t/2));put(q,box(.9,.5,.9),0xa8a498,s*2.55,.25,e*(t/2));if(ko)put(q,box(1.15,2.7,.12),0x8a3324,s*1.9,1.5,e*(t/2+.1),0);put(GL,ball(.3,8),0xffc65a,s*2.55,h-.9,e*(t/2+.55))}put(q,box(.35,h,t),ko?0xf3e6cc:0xb9ae9e,s*2.7,h/2,0)}
+ for(const e of[-1,1]){put(q,box(5.7,.55,.45),ko?0x2f7f6a:c,0,h-.2,e*(t/2));if(ko){for(let i=-2;i<3;i++)put(q,box(.4,.3,.5),0xffc65a,i*1,h-.2,e*(t/2+.02));put(q,box(1.9,.8,.14),0x23283a,0,h-.15,e*(t/2+.32));put(GL,pane(1.5,.45),0xffd98a,0,h-.15,e*(t/2+.4),e>0?0:PI)}}
+ if(ko){put(q,giwa(7.6,t+2.4,1.5),0x3f4c5a,0,h+.1,0);put(q,box(7.1,.42,.55),0x2c3642,0,h+1.6,0);for(const s of[-1,1])put(q,box(.35,.9,.6),0x2c3642,s*3.5,h+1.8,0)}
+ else{put(q,box(6.4,.8,t+.7),0xb9ae9e,0,h+.3,0);for(let i=-2;i<3;i++)for(const e of[-1,1])put(q,box(.8,.7,.5),c,i*1.35,h+1,e*t/2)}}
 function grow1(w,cx,cz,lite){const c=w.cell(cx,cz),d=cellData(w,cx,cz),X0=cx*CS,Z0=cz*CS,H=CS/2,g=new T.Group,q=[],F=[],GL=[],px=lite?384:512,cv=document.createElement('canvas');cv.width=cv.height=px;paint(cv.getContext('2d'),w,[c],X0-H,Z0-H,CS,px);
  {const g2=cv.getContext('2d'),k=px/CS;g2.strokeStyle='rgba(50,25,40,.28)';g2.lineWidth=2*k;for(const b of d.lots){g2.beginPath();b.p.forEach(([x,z])=>g2.lineTo((x-X0+H)*k,(z-Z0+H)*k));g2.closePath();g2.stroke()}for(const[x,z,s]of d.trees){g2.fillStyle='rgba(40,70,30,.2)';g2.beginPath();g2.arc((x-X0+H)*k,(z-Z0+H)*k,1.1*s*k,0,7);g2.fill()}}
  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const pg=new T.PlaneGeometry(CS,CS);pg.rotateX(-PI/2);const gm=new T.Mesh(pg,new T.MeshLambertMaterial({map:tx}));gm.receiveShadow=true;g.add(gm);
- for(const b of[...c.b.filter(b=>Math.round(b.x/CS)==cx&&Math.round(b.z/CS)==cz),...d.lots])raise(b,X0,Z0,q,F,GL);
+ for(const b of[...c.b.filter(b=>Math.round(b.x/CS)==cx&&Math.round(b.z/CS)==cz),...d.lots])raise(b,X0,Z0,q,F,GL);for(const o of w.gates)if(o.v&&Math.round(o.x/CS)==cx&&Math.round(o.z/CS)==cz)gateway(o,w.ko,o.x-X0,o.z-Z0,q,GL);
  for(const[x,z,s,k]of d.trees){const X=x-X0,Y=z-Z0,r=hash(x*9,z*9),G=[0x56b84e,0x6cc84a,0x3fa052][r*3|0];if(k==1)q.push([cyl(.18,.28,1.4*s,6),0x7a4a2a,X,.7*s,Y],[cone(1.5*s,2.2*s,7),0x3f9a50,X,2.1*s,Y],[cone(1.15*s,1.9*s,7),0x4cac58,X,3.4*s,Y],[cone(.75*s,1.5*s,7),0x62c068,X,4.5*s,Y]);else{const P0=k==2?[0xffa9c6,0xffc4d8]:[G,_c.set(G).multiplyScalar(1.15).getHex()];q.push([cyl(.18,.3,2*s,6),0x7a4a2a,X,s,Y],[rock(1.35*s),P0[0],X,2.9*s,Y,r,r*6],[rock(.95*s),P0[1],X+.8*s,2.5*s,Y+.3*s,1,r*5],[rock(.85*s),P0[1],X-.5*s,3.7*s,Y-.2*s,r,2])}}
  for(const[x,z,a]of d.lamps){const X=x-X0,Y=z-Z0;q.push([cyl(.09,.14,4.4,6),0x4a4658,X,2.2,Y],[box(1.3,.12,.16),0x4a4658,X+Math.sin(a)*.5,4.4,Y-Math.cos(a)*.5,0,-a+PI/2]);GL.push([ball(.28,7),0xfff0b0,X+Math.sin(a)*1,4.25,Y-Math.cos(a)*1])}
  const rn=dice(hash(cx,cz,w.S0+8));for(let i=0;i<110;i++){const x=rn(H,-H),z=rn(H,-H),k=landAt(c,X0+x,Z0+z);if(w.town&&!GREEN.has(k)||k&&!GREEN.has(k)&&!['farmland','residential','school','university','college'].includes(k)||['sand','pitch','rock','ice'].includes(k)||roadAt(c,X0+x,Z0+z,.2)||wetAt(c,X0+x,Z0+z))continue;if(i%4)F.push([cone(.08,rn(.55,.28),3),k=='farmland'?0xc9a63a:0x5aa83e,x,.14,z,rn(.3,-.3),0,rn(.3,-.3)]);else F.push([cyl(.02,.02,.3,3),0x4a9a3a,x,.15,z],[rock(.17),[0xffffff,0xffd84a,0xff8ab0,0xb08aff][rn()*4|0],x,.34,z])}
