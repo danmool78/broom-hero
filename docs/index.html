@@ -396,7 +396,7 @@ const ovName=evoName,ovHue=o=>new THREE.Color().setHSL(o*.381%1,.9,.62).getHex()
 /* 숫자는 가상 용사(걸음마, 초보, 보통, 잘하는 사람)가 처음부터 100번 해 본 결과로 맞췄다 */
 const bigWar=n=>n%5==0;                                // 5번째마다 큰 전쟁: 대장이 세고 상금이 1.5배
 const reward=n=>Math.min(GOLDMAX,Math.round(10*1.45**(n-1)*(bigWar(n)?1.5:1))*10);        // 왕의 상금
-const enemyHp=n=>24*1.38**(n-1)*(n>10?1.35:1)*(1+.025*(n-1)),enemyDmg=n=>(4+1.6*(n-1)+.07*(n-1)**2)*(3-2*Math.exp(-(n-1)/7))*1.08**Math.max(0,n-12)*(1+.018*(n-1));   // 13번째 전쟁부터는 무한 강화에 맞춰 더 세진다. 맨 뒤 괄호는 용사 레벨에 맞춘 것이다
+const enemyHp=n=>24*1.38**(n-1)*(n>10?1.35:1)*(1+.025*(n-1)),enemyDmg=n=>(4+1.6*(n-1)+.07*(n-1)**2)*(3-2*Math.exp(-(n-1)/7))*1.08**Math.max(0,n-12)*(1+.018*(n-1))*.97**Math.max(0,n-20);   // 13번째 전쟁부터는 무한 강화에 맞춰 더 세진다. 뒤쪽 괄호는 용사 레벨에 맞춘 것이다. 20번 뒤로는 추천 무기로 열 번에 예닐곱 번은 이기게 조금씩 덜 아프다
 // 대장이 아닌 악당은 갈수록 더 튼튼하다(6번째 전쟁부터 1.5배). 오래 버티는 만큼 한 방은 조금 약하다
 const tough=n=>1+Math.min(.5,.1*(n-1)),soft=n=>1-.3*(tough(n)-1);
 // 악당 종류. from: 몇 번째 전쟁부터 나오는지, w: 얼마나 자주 나오는지, hp/dmg: 배율
@@ -3206,7 +3206,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='73c112ea20';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='66681f3cab';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
