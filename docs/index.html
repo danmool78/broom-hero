@@ -392,7 +392,17 @@ const FADJ={dagger:'그림자',shield:'수호',spear:'꿰뚫는',bow:'바람',ha
  FPRE=['갓 합친','단단한','톱니','사냥꾼의','강철','푸른 늑대','은빛 기사의','불꽃','그믐달','용의','황금빛','울림석'],FCOST=10000,FMIN=5,FUS={},MAIN=id=>id.split('+')[0];
 function item(id){if(typeof id!='string')return;const i=SHOP.find(i=>i.id==id);if(i||!id.includes('+'))return i;if(FUS[id])return FUS[id];const[a,b,c]=id.split('+'),A=SHOP.find(i=>i.id==a),Q=SHOP.find(i=>i.id==b);if(!A||!Q||c||a==b||a=='glass'||b=='glass')return;
  const n=FADJ[b]+' '+A.n;return FUS[id]={...Q,...A,id,n,fuse:[a,b],price:0,mul:A.mul*1.35,crit:Math.max(A.crit||0,Q.crit||0),def:Math.min(A.def??1,Q.def??1),run:Math.max(A.run??1,Q.run??1),shot:A.shot,arc:A.arc,add:A.add,rg:A.rg,aim:A.aim,n3:A.n3,lunge:A.lunge,iv:A.iv,kb:A.kb,d:`합체 무기: ${A.n} + ${Q.n}. ${A.d} 스킬을 쓰면 두 무기의 기술이 차례로 나간다.`}}
-const nmOf=(id,l)=>{const f=item(id);return f.fuse?FPRE[l]+' '+f.n:NAMES[id][l]};
+/* ── 변신: 강화하다 보면 아예 다른 무기 모양이 된다. 싸우는 방법은 그대로다 ──
+   +5, +7, +9 그리고 +12부터. +12부터는 네 번에 한 번 제 모습으로 돌아온다. 주먹과 안경은 몸에 끼는 것이라 그대로 둔다 */
+const BODYN={axe:'도끼',spear:'창',scythe:'낫',katana:'칼',hammer:'망치',staff:'지팡이',flail:'철퇴',umb:'우산',club:'방망이',broom:'빗자루',xbow:'쇠뇌',cannon:'대포',lute:'비파',bow:'활',fan:'부채',book:'책',work:'폭죽'},
+ MORM=['axe','spear','scythe','katana','hammer','staff','flail','umb','club','broom'],MORR=['xbow','staff','cannon','bow','lute','book','umb','work','fan'],MORT=['bow','staff','cannon','book','xbow','fan','lute','work','umb'],
+ bodyOf=(i0,l,o)=>{const id=MAIN(i0);if(id=='fist'||id=='glass'||!o&&(id=='broom'||id=='mjol'||![5,7,9].includes(l))||o&&o%4==0)return id;
+  const f=SHOP.find(a=>a.id==id),nm=id=='broom'?'빗자루':f.ev||f.n,q=(MORT.includes(id)&&id!='umb'?MORR:MORM).filter(b=>b!=id&&!nm.endsWith(BODYN[b])&&!(id=='mjol'&&b=='hammer')),h=id.length*3+id.charCodeAt(0);return q[(h+(o?o-1-(o>>2)+3:(l-5)/2))%q.length]},
+ // 변신했을 때 앞에 붙는 말: 원래 무기가 무엇이었는지 알려 준다
+ BODYK={dagger:'쌍둥이',shield:'방패',spear:'긴',axe:'쌍날',hammer:'거대',scythe:'저승',staff:'얼음',club:'도깨비',flail:'사슬',mjol:'오딘',book:'마법',fist:'주먹'},
+ bodyK=id=>{if(id=='broom')return'빗자루';const f=item(id),m=MAIN(id),k=BODYK[m]||SHOP.find(a=>a.id==m).n;return f.fuse?FADJ[f.fuse[1]]+' '+k:k},
+ bodyNm=(id,l,o)=>{const b=bodyOf(id,l,o);return b==MAIN(id)?'':bodyK(id)+' '+BODYN[b]};
+const nmOf=(id,l)=>{const f=item(id),b=bodyNm(id,l,0);return b?FPRE[l]+' '+b:f.fuse?FPRE[l]+' '+f.n:NAMES[id][l]};
 const skillOf=id=>{const f=id!='broom'&&item(id);if(!f?.fuse)return SKILL[id];const[a,b]=f.fuse.map(k=>SKILL[k]);return f.sk??={n:f.n+' 합체기',b:'합체<br>기술',cd:Math.max(a.cd,b.cd)+2,f(){a.f();later(.6,()=>b.f())}}};
 /* ── 펫: 네 번 크게 자라고, 그 사이에도 단계마다 이름과 모습이 바뀐다 ── */
 const PETS=[{id:'dog',n:['강아지','사냥개','날개 늑대개','지옥문 지킴이'],c:0xc98a4a,price:500,d:'달려가서 악당을 문다. 이기면 금화를 더 물어 온다.'},
@@ -484,7 +494,7 @@ const FAIR=5,fair=()=>mode=='battle'&&!!B?.fair,eLv=()=>fair()?FAIR:E.lv;
 // 힘과 빠르기 점수를 더한다
 const CWH=new WeakMap;
 function cw(id=S.eq,l=E.lv,p=pOf(id)){if(fair())return cwBase(id,FAIR,'');const w=cwGear(id,l,p),a=S.sp.p,s=S.sp.s;if(!w||!a&&!s)return w;let c=CWH.get(w);if(!c||c.a!=a||c.s!=s)CWH.set(w,c={a,s,w:{...w,atk:Math.round(w.atk*(1+hst('p'))),iv:w.iv/(1+hst('s'))}});return c.w}
-function cwGear(id,l,p){if(l>MAX)return;const o=l==MAX?ovW(id):0;if(!o)return cwBase(id,l,p);return CW[id+p+'^'+o]??=(()=>{const w=cwBase(id,l,p);return{...w,atk:Math.round(w.atk*OVA**o),n:evoName(id=='broom'?'빗자루':(item(id).ev||item(id).n),o),c:evoOf(o).g,iv:w.iv*Math.max(.7,.985**o),rng:w.shot?w.rng:Math.round((w.rng+Math.min(1.5,.05*o))*10)/10,cdm:Math.max(.5,.98**o),d:w.d+evoText(o)}})()}
+function cwGear(id,l,p){if(l>MAX)return;const o=l==MAX?ovW(id):0;if(!o)return cwBase(id,l,p);return CW[id+p+'^'+o]??=(()=>{const w=cwBase(id,l,p);return{...w,atk:Math.round(w.atk*OVA**o),n:evoName(bodyNm(id,l,o)||(id=='broom'?'빗자루':item(id).ev||item(id).n),o),c:evoOf(o).g,iv:w.iv*Math.max(.7,.985**o),rng:w.shot?w.rng:Math.round((w.rng+Math.min(1.5,.05*o))*10)/10,cdm:Math.max(.5,.98**o),d:w.d+evoText(o)}})()}
 function cwBase(id,l,p){const key=id+l+(l==MAX?p:'');return CW[key]??=(()=>{let b=WEAPONS[l];const Q=b.pow&&POW[p],nm=n=>Q?n.replace('울림석',Q.n):n,end=Q?' 깨어난 능력: '+Q.d:'';if(Q)b={...b,pow:p,c:Q.g};if(id=='broom')return{iv:1,arc:1.25,kb:1,def:1,run:1,...b,n:nm(b.n),d:b.d+skT(id)+end};const i=item(id),fx=b.fx&&i.shot?FX[b.fx].replace('검기','세 발 동시 발사'):FX[b.fx];return{def:1,run:1,...i,...(MAIN(id)=='mjol'&&{zap:1+mjolForm(l)}),fx:b.fx,pow:b.pow,c:i.shot=='ice'&&!Q?0x9fe8ff:b.c,n:nm(nmOf(id,l)),atk:Math.round(b.atk*i.mul),rng:i.shot?i.rg||10:Math.round((b.rng+i.add)*10)/10,d:(id=='glass'?glassText(l):id=='mjol'?i.d+' '+mjolText(l):i.d)+''+(fx?' 특수 효과: '+fx+'.':'')+(id=='glass'?'':skT(id))+end}})()}
 const topLv=()=>Math.max(S.lv,...Object.values(S.items).map(i=>i.lv));
 
@@ -710,7 +720,7 @@ function stormAxe(l,p,G,c){const od=l>7,{m,h}=c,k=od&&l<MAX?GOLDF:c.k,g=od?c.g:l
  p.push([even([[.05,0],[.085,.1],[.05,.24],[0,.34+(l%4)*.05]],.045),l==10?k:m,0,y+.2]);
  // 오딘의 표시: 자루를 따라 룬 세 글자와 작은 날개 한 쌍
  if(od){for(let i=0;i<3;i++)for(const z of[-1,1])for(const[x,v,a,b,r]of RUNES[i])G.push([box(a*.4,b*.45,.012),g,x*.4,.06+i*.2,z*.05,0,0,r]);for(const s of[-1,1])for(let i=0;i<(l>9?3:2);i++)p.push([bend(u=>.045*Math.sin(PI*(u*.94+.05)),u=>.08*u*u,7,.025,.42-i*.1),i%2?m:k,s*.07,y+.2,-.02-i*.01,0,s<0?PI:0,-(.45+i*.34)])}}
-function shopParts(id,l,pw=pOf(id)){id=MAIN(id);curP=pw;return shopGeo[id+l+(l==MAX?pw:'')]??=(()=>{const fm=FAMOUS[id+l];if(fm){const q=[[],[],[],[]];fm(q[0],q[1],q[2],q[3]);return q.map((a,i)=>a.length?geo(a):null)}if(l>3&&LVF.has(id))return lvForm(id,l,pw);const{m,h,k,g}=pal(l),p=[],o=[],G=[],O=[],sides=f=>[-1,1].forEach(f),hilt=(q,Q,w)=>{if(l<2)q.push([cyl(.045,.05,.4,8),h],[cyl(.075,.06,.07,8),k,0,-.22]);else{gripF(q,h,k,-.2,.17,.045);q.push([l%2?ball(.062,10):cyl(.075,.05,.07,l>6?8:12),k,0,-.25])}if(l<3)q.push([box(w*(2.2+l*.3),.05,.1),k,0,.2]);else sides(s=>q.push([bend(u=>.036*(1-u*.7),u=>(l<6?.1:.2)*u*u*(l%2?1:-1),6,.035,w*(1.7+l*.09)),k,0,.2,0,0,s<0?PI:0,-PI/2+.1]));if(l>3)medal(q,0,.2,0,.055+l*.0025,g||(l==6?0xc8323f:0x3f7fc8),{k,n:16})};
+function shopParts(id,l,pw=pOf(id)){id=MAIN(id);curP=pw;return shopGeo[id+l+(l==MAX?pw:'')]??=(()=>{const fm=FAMOUS[id+l];if(fm){const q=[[],[],[],[]];fm(q[0],q[1],q[2],q[3]);return q.map((a,i)=>a.length?geo(a):null)}if(l>3&&(LVF.has(id)||bodyOf(id,l,0)!=id))return lvForm(id,l,pw);const{m,h,k,g}=pal(l),p=[],o=[],G=[],O=[],sides=f=>[-1,1].forEach(f),hilt=(q,Q,w)=>{if(l<2)q.push([cyl(.045,.05,.4,8),h],[cyl(.075,.06,.07,8),k,0,-.22]);else{gripF(q,h,k,-.2,.17,.045);q.push([l%2?ball(.062,10):cyl(.075,.05,.07,l>6?8:12),k,0,-.25])}if(l<3)q.push([box(w*(2.2+l*.3),.05,.1),k,0,.2]);else sides(s=>q.push([bend(u=>.036*(1-u*.7),u=>(l<6?.1:.2)*u*u*(l%2?1:-1),6,.035,w*(1.7+l*.09)),k,0,.2,0,0,s<0?PI:0,-PI/2+.1]));if(l>3)medal(q,0,.2,0,.055+l*.0025,g||(l==6?0xc8323f:0x3f7fc8),{k,n:16})};
  if(id=='dagger')for(const[q,Q]of[[p,G],[o,O]]){hilt(q,Q,.1);q.push([blade(l,.1+l*.004,.68+l*.03),m,0,.24]);if(g)Q.push([even([[.01,0],[.013,.3],[0,.6]],.09),g,0,.3])}
  if(id=='shield'){hilt(p,G,.13);p.push([blade(l,.13,1.1+l*.03),m,0,.26]);if(g)G.push([even([[.012,0],[.015,.5],[0,.95]],.09),g,0,.32]);
   const z=.16,sq=[[-.5,-.6],[.5,-.6],[.5,.6],[-.5,.6]],kite=[[-.52,.5],[0,.62],[.52,.5],[.48,-.1],[0,-.8],[-.48,-.1]],hex=[[-.35,.62],[.35,.62],[.66,0],[.35,-.62],[-.35,-.62],[-.66,0]],star=[...Array(16)].map((_,i)=>{const a=i*PI/8,q=i%2?.5:.74;return[Math.sin(a)*q,Math.cos(a)*q]}),wing=[[0,-.85],[.45,-.35],[.62,.1],[1,.75],[.5,.55],[0,.72],[-.5,.55],[-1,.75],[-.62,.1],[-.45,-.35]],F={3:sq,4:kite,5:hex,6:kite,8:star,9:kite,10:wing,11:hex}[l];
@@ -816,12 +826,12 @@ function kitOf(e,key){return evoKit[key]??=(()=>{const{id,m,k,g}=e,mk=f=>{const 
    else if(id=='dragon'||id=='tiger')[-1,1].forEach(s=>p.push([bend(u=>.13*(1-u)+.01,u=>-.3*u*u,7,.1,.95),k,s*.6,.62,0,0,s<0?PI:0,-.5]))}),
   orn:mk(p=>p.push(...O))}})()}
 // 모양은 forms.js 가 만든다
-function evo(id,o){id=MAIN(id);return shopGeo[id+'^'+o]??=(()=>{const t=Math.floor((o-1)/12),n=o-1+t*3;return skel(id,evoParts(o),formOf(id,n),n+t,0)})()}
+function evo(id,o){id=MAIN(id);return shopGeo[id+'^'+o]??=(()=>{const t=Math.floor((o-1)/12),n=o-1+t*3;return morph(id,bodyOf(id,MAX,o),b=>skel(b,evoParts(o),formOf(b,n),n+t,0))})()}
 
 const two=(a,b)=>{const o=new T.Group;o.add(mesh(a));if(b)o.add(mesh(b,glowMat));return o};
 // 손에 드는 모양
 const partsOf=(id,l,pw)=>{const o=l==MAX?ovW(id):0;return o?evo(id,o):shopParts(id,l,pw)};
-function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[O?two(...evo(id,O)):weapon(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(MAIN(id)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
+function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[O?two(...evo(id,O)):weapon(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(bodyOf(id,E.lv,O)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
 // 진열하는 모양
 function shown(id,l,pw=pOf(id)){if(id.startsWith('pet:'))return petMesh(id.slice(4),l);if(id.startsWith('armor')){const a=id.slice(6)||'base',f=figure(ovRig(a,l));f.aL.rotation.z=-.25;f.aR.rotation.z=.25;return f.g}const O=l==MAX?ovW(id):0;if(id=='broom')return O?two(...evo(id,O)):weapon(l,pw);const[a,b,c,d]=partsOf(id,l,pw),o=mix(two(a,b),id,l,pw,O);if(c){const e=two(c,d);if(MAIN(id)=='dagger'){o.children.forEach(m=>{m.rotation.z=-.5;m.position.x=.12});e.rotation.z=.5;e.position.set(-.12,0,.1)}else if(MAIN(id)=='fist'){o.position.x=.34;e.position.x=-.34}else{e.position.set(0,.45,.12);e.scale.setScalar(.85)}const g=new T.Group;g.add(o,e);return g}const g=new T.Group;g.add(o);return g}
 
@@ -1011,7 +1021,9 @@ const FSEQ={dagger:[11,2,5,8,1,7,4,3,9,6,10,0],katana:[2,11,4,7,1,9,6,3,8,10,5,0
 // +4부터 +11까지도 단계마다 윤곽이 다르다. 그림이 이미 단계마다 다른 무기(단검, 방패, 주먹, 지팡이, 안경, 빗자루)는 그대로 둔다
 const LVF=new Set(['katana','spear','bow','hammer','axe','mjol','whip','boom','scythe','cannon','book','pan','rod','umb','xbow','fan','flail','lute','work','club']),
  LVT={4:['mech',0],5:['tiger',1],6:['angel',2],7:['phoenix',3],8:['star',4],9:['dragon',5],10:['angel',6],11:['bolt',7]},LVA={fan:[4,2,0,6,3,5,1,7],lute:[1,2,5,4,3,6,0,1],axe:[1,0,7,6,5,2,3,0],mjol:[1,4,6,1,0,7,2,5]};
-function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));return skel(id,e,formOf(id,i+4),LVA[id]?.[i]??i+1,l<7)}
+function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));const b=bodyOf(id,l,0);return morph(id,b,b=>skel(b,e,formOf(b,i+4),LVA[b]?.[i]??i+1,l<7))}
+// 다른 무기의 몸을 빌린다. 쌍검은 작은 것 두 자루, 방패 든 검은 방패를 그대로 든다
+function morph(id,b,f){const q=f(b);if(b==id)return q;if(id=='shield'){const s=f(id);return[q[0],q[1],s[2],s[3]]}if(id=='dagger'){const c=q.slice(0,2).map(g=>g&&g.clone().scale(.66,.66,.66));return[...c,...c]}return[q[0],q[1],null,null]}
 /* ───────── 사람과 괴물 ───────── */
 const rigs={};
 // 팔: 둥근 어깨에서 손목으로 갈수록 가늘어지고, 팔꿈치부터 살짝 앞으로 굽는다
@@ -2041,7 +2053,7 @@ function drawMaps(){$('maps').replaceChildren(...Object.entries(MAPS).map(([k,m]
 function drawWar(){drawMaps();sel=clamp(sel,1,S.war);$('wt').textContent=`${sel}. ${warName(sel)}`;const need=sel-1;$('wi').textContent=`${bigWar(sel)?'큰 전쟁! ':''}${cheer(sel)?'왕의 격려 +'+cheer(sel)+' · ':''}상금 ${fmt(reward(sel))} · 추천 무기 +${need} · 난이도 ${hard(sel)}`;$('wl').disabled=sel<=1;$('wr').disabled=sel>=S.war;$('go').disabled=$('toshop').disabled=busy>0}
 const fresh11=()=>{const a=PK.filter(k=>!E.pw.includes(k));return a[Math.random()*a.length|0]};
 function enhance(pull){if(busy>0)return;if(FM=='p')return upPet();if(FM=='a')return upArmor();const top=E.lv>=MAX;pull=pull===true;const c=pull?PULL:cost(E.lv,E.ov);if(S.gold<c||pull&&(!top||E.pw.length>=PK.length))return;S.gold-=c;bump('up');const old=[E.lv,E.p,E.pw,E.ov];FG.ok=pull||Math.random()<chance();
- if(FG.ok){if(!pull){if(top)E.ov++;else E.lv++;E.pity=0}if(pull||!top&&E.lv==MAX){const k=fresh11();E.pw=[...E.pw,k];E.p=k}}else FG.fell=upFail(E,MAX)&&MAX+E.ov;FG.say=FG.ok&&E.lv==MAX&&(pull||!top)?POW[E.p].n+' 능력!':FG.ok&&top?'+'+(MAX+E.ov)+' 강화 성공!':FG.ok&&S.eq=='mjol'&&{4:'폭풍도끼로 변신!',8:'오딘의 폭풍도끼!'}[E.lv]||'';save();busy=1.7;FG.k=0;const now=[E.lv,E.p,E.pw,E.ov];[E.lv,E.p,E.pw,E.ov]=old;drawForge();[E.lv,E.p,E.pw,E.ov]=now;$('res').style.opacity=0}
+ if(FG.ok){if(!pull){if(top)E.ov++;else E.lv++;E.pity=0}if(pull||!top&&E.lv==MAX){const k=fresh11();E.pw=[...E.pw,k];E.p=k}}else FG.fell=upFail(E,MAX)&&MAX+E.ov;FG.say=FG.ok&&E.lv==MAX&&(pull||!top)?POW[E.p].n+' 능력!':FG.ok&&!pull&&S.eq!='armor'&&bodyOf(S.eq,E.lv,ovW(S.eq))!=MAIN(S.eq)?BODYN[bodyOf(S.eq,E.lv,ovW(S.eq))]+' 모습으로 변신!':FG.ok&&top?'+'+(MAX+E.ov)+' 강화 성공!':FG.ok&&S.eq=='mjol'&&{4:'폭풍도끼로 변신!',8:'오딘의 폭풍도끼!'}[E.lv]||'';save();busy=1.7;FG.k=0;const now=[E.lv,E.p,E.pw,E.ov];[E.lv,E.p,E.pw,E.ov]=old;drawForge();[E.lv,E.p,E.pw,E.ov]=now;$('res').style.opacity=0}
 function forgeUp(dt){const f=FG;f.t+=dt;f.l.intensity=40+Math.sin(f.t*13)*6+Math.sin(f.t*7)*6;f.fire.scale.y=1+Math.sin(f.t*9)*.06;f.fl.intensity=Math.max(0,f.fl.intensity-dt*130);f.pop=Math.max(0,(f.pop||0)-dt);if(f.rt>0&&(f.rt-=dt)<=0)$('res').style.opacity=0;
  const s=f.slot,ar=FM!='w',low=!ar&&$('fp').getBoundingClientRect().width>W*.9;if(busy>0){const b=busy;busy-=dt;const e=1.7-busy,k=Math.min(3,Math.floor(e/.45));ar?s.rotation.set(0,0,0):s.rotation.set(0,0,PI/2);s.position.y=lerp(s.position.y,ar?2.45:1.78,dt*14);f.hp.visible=true;const ph=(e%.45)/.45;f.hp.rotation.z=ph<.6?lerp(.9,-.3,ph/.6):lerp(-.3,1.35,((ph-.6)/.4)**2);if(k>f.k&&k<=3){f.k=k;sfx.anvil();f.bits.burst(0,1.8,.1,0xffc62e,22,4.5,1,.7)}
   if(busy<=0){busy=0;f.hp.visible=false;f.rt=2;if(f.ok){putWeapon();f.fl.intensity=130;f.fl.color.set(ar?GOLDC:cw().c);f.bits.burst(0,2.7,0,ar?GOLDC:cw().c,70,6.5,1.5,1);sfx.up();$('res').textContent=FG.say||'강화 성공!';$('res').style.color='#ffc62e'}else{f.bits.burst(0,1.9,0,0xa08a90,36,3,2,.9);sfx.fail();if(f.fell)putWeapon();$('res').textContent=f.fell?`실패! ${toLv(f.fell)} 내려갔어요`:'강화 실패';$('res').style.color=f.fell?'#ff9aa6':'#fff'}$('res').style.opacity=1;drawForge()}}
@@ -2206,7 +2218,7 @@ function titleUp(t){const h=P.f;h.b.position.y=Math.abs(Math.sin(t*2.6))*.06;h.a
 // 목록에 쓰는 작은 무기 그림은 처음 필요할 때 한 번만 그린다
 let TR,TS,TC;
 function snap(id,l,pw){if(!TR){TR=new T.WebGLRenderer({antialias:true,alpha:true});TR.setSize(124,124,false);TS=new T.Scene;TS.add(new T.HemisphereLight(0xffffff,0xa07080,2.2));const d=new T.DirectionalLight(0xffffff,2.5);d.position.set(3,4,6);TS.add(d);TC=new T.OrthographicCamera(-1.25,1.25,1.25,-1.25,.1,20);TC.position.z=8}
- const w=shown(id,l,pw),b=new T.Box3().setFromObject(w),o=new T.Group,K=MAIN(id),pa=/^(armor|pet:)/.test(id),flat=['shield','dagger','fist','boom','book','fan','mjol','glass'].includes(K);w.position.set(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,0);o.add(w);o.rotation.set(0,flat||K=='bow'?.3:.5,pa?0:flat?-.1:K=='bow'?-.4:-.75);o.scale.setScalar((K=='glass'?1.75:flat||K=='bow'?2.1:K=='hammer'?2.25:K=='scythe'||K=='cannon'?2.1:pa?2.35:['umb','axe','lute','work','pan','xbow'].includes(K)?2.15:2.5)/Math.max(b.max.x-b.min.x,b.max.y-b.min.y));TS.add(o);TR.render(TS,TC);TS.remove(o);return TR.domElement.toDataURL()}
+ const w=shown(id,l,pw),b=new T.Box3().setFromObject(w),o=new T.Group,pa=/^(armor|pet:)/.test(id),K=pa?id:bodyOf(id,l,l==MAX?ovW(id):0),flat=['shield','dagger','fist','boom','book','fan','mjol','glass'].includes(K);w.position.set(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,0);o.add(w);o.rotation.set(0,flat||K=='bow'?.3:.5,pa?0:flat?-.1:K=='bow'?-.4:-.75);o.scale.setScalar((K=='glass'?1.75:flat||K=='bow'?2.1:K=='hammer'?2.25:K=='scythe'||K=='cannon'?2.1:pa?2.35:['umb','axe','lute','work','pan','xbow'].includes(K)?2.15:2.5)/Math.max(b.max.x-b.min.x,b.max.y-b.min.y));TS.add(o);TR.render(TS,TC);TS.remove(o);return TR.domElement.toDataURL()}
 /* ───────── 처음 하는 사람 안내 ─────────
    S.gd 는 지금 배우는 단계다. 0~3 은 첫 전쟁, 4~5 는 대장간, GDEND 면 다 배웠다.
    그 단계의 일을 직접 해 보면 다음으로 넘어간다 */
@@ -2485,7 +2497,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='53c3f1a9e2';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='24a02cbc4e';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다

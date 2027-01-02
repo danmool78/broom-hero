@@ -31,12 +31,12 @@ function kitOf(e,key){return evoKit[key]??=(()=>{const{id,m,k,g}=e,mk=f=>{const 
    else if(id=='dragon'||id=='tiger')[-1,1].forEach(s=>p.push([bend(u=>.13*(1-u)+.01,u=>-.3*u*u,7,.1,.95),k,s*.6,.62,0,0,s<0?PI:0,-.5]))}),
   orn:mk(p=>p.push(...O))}})()}
 // 모양은 forms.js 가 만든다
-function evo(id,o){id=MAIN(id);return shopGeo[id+'^'+o]??=(()=>{const t=Math.floor((o-1)/12),n=o-1+t*3;return skel(id,evoParts(o),formOf(id,n),n+t,0)})()}
+function evo(id,o){id=MAIN(id);return shopGeo[id+'^'+o]??=(()=>{const t=Math.floor((o-1)/12),n=o-1+t*3;return morph(id,bodyOf(id,MAX,o),b=>skel(b,evoParts(o),formOf(b,n),n+t,0))})()}
 
 const two=(a,b)=>{const o=new T.Group;o.add(mesh(a));if(b)o.add(mesh(b,glowMat));return o};
 // 손에 드는 모양
 const partsOf=(id,l,pw)=>{const o=l==MAX?ovW(id):0;return o?evo(id,o):shopParts(id,l,pw)};
-function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[O?two(...evo(id,O)):weapon(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(MAIN(id)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
+function held(){const id=S.eq,O=ovW(id);if(id=='broom')return[O?two(...evo(id,O)):weapon(S.lv)];const[a,b,c,d]=partsOf(id,E.lv),w=mix(two(a,b),id,E.lv,pOf(id),O);if(id=='glass'){w.face=1;w.scale.setScalar(.42);w.position.set(0,1.42,.4);return[w]}if(bodyOf(id,E.lv,O)=='bow')w.rotation.y=-PI/2;const h=new T.Group;h.add(w);return[h,c&&two(c,d)]}
 // 진열하는 모양
 function shown(id,l,pw=pOf(id)){if(id.startsWith('pet:'))return petMesh(id.slice(4),l);if(id.startsWith('armor')){const a=id.slice(6)||'base',f=figure(ovRig(a,l));f.aL.rotation.z=-.25;f.aR.rotation.z=.25;return f.g}const O=l==MAX?ovW(id):0;if(id=='broom')return O?two(...evo(id,O)):weapon(l,pw);const[a,b,c,d]=partsOf(id,l,pw),o=mix(two(a,b),id,l,pw,O);if(c){const e=two(c,d);if(MAIN(id)=='dagger'){o.children.forEach(m=>{m.rotation.z=-.5;m.position.x=.12});e.rotation.z=.5;e.position.set(-.12,0,.1)}else if(MAIN(id)=='fist'){o.position.x=.34;e.position.x=-.34}else{e.position.set(0,.45,.12);e.scale.setScalar(.85)}const g=new T.Group;g.add(o,e);return g}const g=new T.Group;g.add(o);return g}
 

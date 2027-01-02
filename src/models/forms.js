@@ -184,4 +184,6 @@ const FSEQ={dagger:[11,2,5,8,1,7,4,3,9,6,10,0],katana:[2,11,4,7,1,9,6,3,8,10,5,0
 // +4부터 +11까지도 단계마다 윤곽이 다르다. 그림이 이미 단계마다 다른 무기(단검, 방패, 주먹, 지팡이, 안경, 빗자루)는 그대로 둔다
 const LVF=new Set(['katana','spear','bow','hammer','axe','mjol','whip','boom','scythe','cannon','book','pan','rod','umb','xbow','fan','flail','lute','work','club']),
  LVT={4:['mech',0],5:['tiger',1],6:['angel',2],7:['phoenix',3],8:['star',4],9:['dragon',5],10:['angel',6],11:['bolt',7]},LVA={fan:[4,2,0,6,3,5,1,7],lute:[1,2,5,4,3,6,0,1],axe:[1,0,7,6,5,2,3,0],mjol:[1,4,6,1,0,7,2,5]};
-function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));return skel(id,e,formOf(id,i+4),LVA[id]?.[i]??i+1,l<7)}
+function lvForm(id,l,pw){const c=pal(l),[th,i]=LVT[l],e=kitOf({id:th,m:c.m,h:c.h,k:l==11||l==7||c.k!=c.m?c.k:GOLDF,g:c.g||(l==6?0xd24a58:0x5f9fe0),L:0},'L'+l+(l==MAX?pw:''));const b=bodyOf(id,l,0);return morph(id,b,b=>skel(b,e,formOf(b,i+4),LVA[b]?.[i]??i+1,l<7))}
+// 다른 무기의 몸을 빌린다. 쌍검은 작은 것 두 자루, 방패 든 검은 방패를 그대로 든다
+function morph(id,b,f){const q=f(b);if(b==id)return q;if(id=='shield'){const s=f(id);return[q[0],q[1],s[2],s[3]]}if(id=='dagger'){const c=q.slice(0,2).map(g=>g&&g.clone().scale(.66,.66,.66));return[...c,...c]}return[q[0],q[1],null,null]}
