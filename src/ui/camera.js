@@ -12,7 +12,7 @@ function battleCam(dt,snap){const v=S.cam,k=snap?1:1-Math.exp(-6*dt);B.shake=Mat
  if(v<3){const[h,b]=[tall?[16,13.2]:[12.2,12.6],tall?[24,18]:[19,18],tall?[30,2]:[24,2]][v];look.x=lerp(look.x,P.x,k);look.z=lerp(look.z,P.z-(v==2?1:2.2)-(B.mode=='raid'?3.5:0),k);const fa=B.mode=='raid'?1.45:1;const up=Math.max(0,P.y-2.5)*.8+(P.flr||0);cam.position.set(look.x+j(),h*fa+up+j(),look.z+b*fa+(v==2?0:1.5));cam.lookAt(look.x,(B.mode=='raid'&&v<2?2.6:.6)+up,look.z)}
  else{look.x=P.x;look.z=P.z;if(snap)yaw=P.face;else yaw+=Math.sin(P.face-yaw)*Math.min(1,dt*(v==4?4:2.4));const sx=Math.sin(yaw),sz=Math.cos(yaw),q=P.big>0?1.8:1;
   if(me){cam.position.set(P.x-sx*.45+j()*.3,(P.flr||0)+P.y+2*q+(P.rd||0)*q+j()*.3,P.z-sz*.45);cam.lookAt(P.x+sx*6,(P.flr||0)+P.y+1.15*q+(P.rd||0)*q*.6,P.z+sz*6)}
-  else{const d=(tall?7.6:6.4)*q;cam.position.set(P.x-sx*d+j(),(P.flr||0)+P.y*.6+(tall?5:3.9)*q+j(),P.z-sz*d);cam.lookAt(P.x+sx*4,(P.flr||0)+1.1+Math.max(0,P.y-2)*.6,P.z+sz*4)}}
+  else{const d=(tall?7.6:6.4)*q;const cy=(P.flr||0)+P.y*.6+(tall?5:3.9)*q;/* 계단을 내려올 때 카메라가 뒤쪽 계단에 닿지 않게 띄운다 */B.cl=lerp(B.cl||0,Math.max(0,gnd(P.x-sx*d,P.z-sz*d)+2.2-cy),k);cam.position.set(P.x-sx*d+j(),cy+B.cl+j(),P.z-sz*d);cam.lookAt(P.x+sx*4,(P.flr||0)+1.1+Math.max(0,P.y-2)*.6,P.z+sz*4)}}
  // 카메라 바로 앞을 가리는 악당과 병사는 잠깐 감춘다
  for(const u of B.units)if(u!=P){const dx=u.x-P.x,dz=u.z-P.z,bk=-(dx*Math.sin(yaw)+dz*Math.cos(yaw)),sd=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));u.f.g.visible=!(me&&!u.team&&!u.rem&&Math.hypot(dx,dz)<2.2)&&!(v>2&&bk>(me?-.35:1.1)*(u.boss?0:1)&&bk<8&&sd<(me?1:2.6)+u.r)}
  B.sun.position.set(look.x+8,16,look.z+9);B.sun.target.position.set(look.x,0,look.z-3);roam()}
