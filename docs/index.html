@@ -492,11 +492,14 @@ const DSA=['base','turtle','rabbit','hedge','tiger','pumpkin','ice','robe','fire
 const DAP=[['투구',['없음','두건','반구','볼가리개','장군','입가리개','가면','왕관','챙 모자','깊은 두건']],['가슴',['없음','조끼','겹판','흉갑','영웅','긴 자락','비늘','엇깃']],['어깨',['없음','둥근','겹어깨','층층','솟은','깃털','큰 공']],['허리',['없음','띠','짧은 판','앞뒤 천','판 치마','긴 치마','잎 치마']],['등',['없음','짧은 망토','긴 망토','새 날개','용 날개','날개+망토','용+망토']],['팔다리',['없음','장화','받이','무릎까지']],['상징',['+0','+1','+2','+3','+4','+5','+6','+7','+8','+9','+10','없음']]];
 const dsOk=(id,c)=>isAr(id)?typeof c=='string'&&/^[0-9a-c]{10}$/.test(c)&&DAP.every(([,n],i)=>parseInt(c[i],36)<n.length)&&[DCM,DCK,DCG].every((L,i)=>c[7+i]=='c'||parseInt(c[7+i],36)<L.length):dsOkW(id,c);
 const dsOkW=(id,c)=>{const d=DSP[String(id).split('+')[0]];return!!d&&typeof c=='string'&&/^[0-9ab]{6}$/.test(c)&&d[0].includes(c[0])&&d[1].includes(c[1])&&parseInt(c[4],36)<DCK.length&&parseInt(c[5],36)<DCG.length};
+// 강철남자는 우리만의 슈트다: 붉은 몸은 쓰지 않고 보라로 바꾼다. 단계마다의 원래 몸 색에는 금빛 테 대신 은 테를 두른다
+const dsOwn=(id,c)=>id!='arsteel'?c:/^.{7}[34]/.test(c)?c.slice(0,7)+'a'+c.slice(8):/^.{7}c[035]/.test(c)?c.slice(0,8)+'1'+c[9]:c;
 // 받은 것 가운데 쓸 수 있는 것만 남긴다
-const DSTOP=60,looksFix=o=>{const r={};for(const id of[...Object.keys(DSP),...DSA.map(a=>'ar'+a)]){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c));if(q.length)r[id]=Object.fromEntries(q)}return r};
+const DSTOP=60,looksFix=o=>{const r={};for(const id of[...Object.keys(DSP),...DSA.map(a=>'ar'+a)]){const q=Object.entries(o?.[id]||{}).filter(([k,c])=>/^\d{1,2}$/.test(k)&&k<=DSTOP&&dsOk(id,c)).map(([k,c])=>[k,dsOwn(id,c)]);if(q.length)r[id]=Object.fromEntries(q)}return r};
 // 게임 파일에 넣어 둔 모습. 제작자가 복사해 준 글(무기/단계=여섯 글자)을 여기에 옮겨 적는다. 서버에 있는 모습이 먼저다
 const LOOK0={
-mjol:{28:'458026',50:'452001',60:'458021'}};
+mjol:{28:'458026',34:'03b933',50:'452001',60:'458021'},
+arsteel:{50:'3340038a03'}};
 const looksMix=v=>{const a=looksFix(LOOK0),b=looksFix(v);for(const id in b)a[id]={...a[id],...b[id]};return a};
 /* ───────── 저장 ───────── */
 const KEY='broom-hero-v1',fresh=()=>({lv:0,gold:0,war:1,pity:0,mute:false,met:false,eq:'broom',items:{},p:'',pw:[],ov:0,arm:{lv:0,pity:0},arms:{},aeq:'base',ai:true,nomu:false,cam:0,camTip:true,pets:{},pet:'',st:{},ach:{},ttl:'',map:'field',mw:{},dq:{d:'',n:{},c:[0,0,0,0]},fl:[],ld:{},dg:{},lok:0,gd:0,ls:0,xp:0,sp:{p:0,h:0,s:0,l:0},fr:[],fk:'',mk:0});
@@ -2573,7 +2576,7 @@ function forgeUp(dt){const f=FG;f.t+=dt;f.l.intensity=40+Math.sin(f.t*13)*6+Math
    무기와 강화 단계를 고르고, 몸통, 날, 무늬, 색을 조립한다. 여러 개를 꾸민 뒤 한꺼번에 게임에 넣는다 */
 let dzCan=()=>false,dzSend=async()=>{},dzT='v',dzQ=0,dzPic={},dzBusy=false,dzNo=false;
 // 아직 안 넣은 디자인은 기기에 적어 둔다
-const DZKEY='broom-hero-draft',dzKeep=()=>{try{localStorage.setItem(DZKEY,JSON.stringify(DSE.d))}catch{}},dzLoad=()=>{const r={};try{for(const[k,c]of Object.entries(JSON.parse(localStorage.getItem(DZKEY)||'{}'))){const[id,t]=k.split('/');if((DSP[id]||isAr(id))&&/^\d{1,2}$/.test(t)&&t<=DSTOP&&(c===''||dsOk(id,c))&&c!=(LOOKS[id]?.[t]??''))r[id+'/'+t]=c}}catch{}return r};
+const DZKEY='broom-hero-draft',dzKeep=()=>{try{localStorage.setItem(DZKEY,JSON.stringify(DSE.d))}catch{}},dzLoad=()=>{const r={};try{for(const[k,c]of Object.entries(JSON.parse(localStorage.getItem(DZKEY)||'{}'))){const[id,t]=k.split('/');if((DSP[id]||isAr(id))&&/^\d{1,2}$/.test(t)&&t<=DSTOP&&(c===''||dsOk(id,c))&&dsOwn(id,c)!=(LOOKS[id]?.[t]??''))r[id+'/'+t]=dsOwn(id,c)}}catch{}return r};
 const DZN={katana:['손잡이','날'],spear:['손잡이','날'],dagger:['','날'],fist:['몸통','날'],shield:['칼','방패'],gun:['몸통','총구']},dzId=()=>DSE.id+'/'+DSE.t,dzAr=()=>isAr(DSE.id),dzA=()=>DSE.id.slice(2),dzSid=()=>dzAr()?dzA()=='base'?'armor':'armor:'+dzA():DSE.id,dzL=()=>Math.min(DSE.t,dzAr()?AMAX:MAX),dzNow=()=>dsOf(dzSid(),dzL()),dzLeft=()=>Object.keys(DSE.d).length;
 // 아직 안 꾸민 단계는 그 단계에 어울리는 조합에서 시작한다
 const dzBase=()=>{if(dzAr())return dzNow()||arBase(dzA(),DSE.t);const d=DSP[DSE.id],t=DSE.t;return dzNow()||d[0][t%d[0].length]+d[1][t%d[1].length]+DA[t%12]+'001'};
@@ -2585,18 +2588,18 @@ function dzEnd(){if(!DSE)return;DSE=null;dzQ++;dzPic={};$('dz').hidden=true;$('f
 // 게임에 이미 있는 모습과 같아지면 바꾼 목록에서 뺀다
 function dzSet(c){if(!DSE||dzBusy)return;if(c==(LOOKS[DSE.id]?.[DSE.t]??''))delete DSE.d[dzId()];else DSE.d[dzId()]=c;dzKeep();dzDraw()}
 function dzMove(w,t){if(dzBusy)return;const K=dzAr()?DSA.map(a=>'ar'+a):Object.keys(DSP);DSE.id=K[(K.indexOf(DSE.id)+w+K.length)%K.length];DSE.t=clamp(DSE.t+t,0,DSTOP);if(w&&!dzAr())dzT='';$('dzg').scrollTop=0;dzPic={};dzDraw()}
-const dzPut=(i,x)=>{const c=[...dzBase()];c[i]=x;return c.join('')};
+const dzPut=(i,x)=>{const c=[...dzBase()];c[i]=x;return dsOwn(DSE.id,c.join(''))};
 function dzDraw(){putWeapon();const ar=dzAr(),Q=dzTabs(),now=dzNow(),c=dzBase(),g=$('dzg'),q=++dzQ,l=dzL(),n=dzLeft(),cur=Q.find(t=>t.k==dzT&&t.o!='')||Q[0];dzT=cur.k;
  $('dzh').textContent=dzName();$('dzn').textContent=`+${DSE.t} ${ar?aName(dzA(),l):DSE.t>MAX?evoOf(DSE.t-MAX).nm:cwBase(DSE.id,l,'vib').n}`;$('dzm').disabled=!DSE.t;$('dzp').disabled=DSE.t>=DSTOP;
  const E0=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},T0=$('dzt');T0.className=ar?'ar':'';
  const ks=Q.filter(t=>t.o!='');if(T0.dataset.k!=ks.map(t=>t.k+t.n).join()){T0.dataset.k=ks.map(t=>t.k+t.n).join();T0.replaceChildren(...ks.map(t=>{const b=E0('button','',t.n);b.dataset.t=t.k;return b}))}for(const b of T0.children)b.setAttribute('aria-pressed',b.dataset.t==dzT);
  $('dzo').disabled=!now;$('dzl').disabled=!dzPrev();$('dzs').disabled=!n||dzBusy;$('dzs').textContent=dzBusy?'넣는 중…':n&&dzNo?`디자인 복사 (${n}개)`:n?`게임에 넣기 (${n}개)`:'게임에 넣기';
  const y=g.dataset.t==dzT?g.scrollTop:0;g.dataset.t=dzT;g.className=dzT=='c'?ar?'c ar':'c':'';
- if(dzT=='c'){const at=ar?7:3,pal=ar&&arPal(dzA(),DSE.t);g.replaceChildren(...[['몸',DCM],[ar?'테':'장식',DCK],['빛',DCG]].map(([n,L],ci)=>{const i=at+ci,r=E0('div','cr');r.setAttribute('role','group');r.setAttribute('aria-label',n+' 색');const sw=(nm,h,x)=>{const b=E0('button');b.style.setProperty('--c','#'+h.toString(16).padStart(6,'0'));b.setAttribute('aria-label',nm);b.title=nm;b.setAttribute('aria-pressed',(ar||!!now)&&c[i]==x);b.onclick=()=>{audio();dzSet(dzPut(i,x))};return b};r.append(E0('b','',n),...L.map(([nm,h],j)=>sw(nm,h,j.toString(36))));if(ar){const b=sw('원래 색',pal[ci]??0xffe98a,'c');b.textContent='원래';b.className='og';r.append(b)}return r}));return}
+ if(dzT=='c'){const at=ar?7:3,pal=ar&&arPal(dzA(),DSE.t);g.replaceChildren(...[['몸',DCM],[ar?'테':'장식',DCK],['빛',DCG]].map(([n,L],ci)=>{const i=at+ci,r=E0('div','cr');r.setAttribute('role','group');r.setAttribute('aria-label',n+' 색');const sw=(nm,h,x)=>{const b=E0('button');b.style.setProperty('--c','#'+h.toString(16).padStart(6,'0'));b.setAttribute('aria-label',nm);b.title=nm;b.setAttribute('aria-pressed',(ar||!!now)&&c[i]==x);b.onclick=()=>{audio();dzSet(dzPut(i,x))};return b};r.append(E0('b','',n),...L.map(([nm,h],j)=>sw(nm,h,j.toString(36))).filter((_,j)=>ci||dzA()!='steel'||!ar||j!=3&&j!=4));if(ar){const b=sw('원래 색',pal[ci]??0xffe98a,'c');b.textContent='원래';b.className='og';r.append(b)}return r}));return}
  const{i,o,s:nm}=cur,todo=[];g.replaceChildren(...[...o].map((x,j)=>{const b=E0('button'),k=dzPut(i,x),m=E0('img');m.alt='';if(dzPic[k])m.src=dzPic[k];else todo.push([m,k]);b.append(m,E0('small','',nm?nm[j]:cur.n+' '+(j+1)));b.setAttribute('aria-pressed',(ar||!!now)&&c[i]==x);b.onclick=()=>{audio();dzSet(k)};return b}));g.scrollTop=y;
  // 그림은 하나씩 그려서 화면이 멈추지 않게 한다
  const next=()=>{if(q!=dzQ||!DSE||!todo.length)return;const[m,k]=todo.shift(),id=dzId(),has=id in DSE.d,was=DSE.d[id];DSE.d[id]=k;try{m.src=dzPic[k]=snap(dzSid(),l,'vib')}finally{if(has)DSE.d[id]=was;else delete DSE.d[id]}setTimeout(next,8)};setTimeout(next,8)}
-function dzRandom(){if(dzAr()){const n=k=>(Math.random()*k|0).toString(36);let c;do c=DAP.map(([,s],i)=>i==6&&dzA()=='base'?'b':i==6?dzBase()[6]:n(s.length)).join('')+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());return dzSet(c)}const d=DSP[DSE.id],r=s=>s[Math.random()*s.length|0],n=k=>(Math.random()*k|0).toString(36);let c;do c=r(d[0])+r(d[1])+r(DA)+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());dzSet(c)}
+function dzRandom(){if(dzAr()){const n=k=>(Math.random()*k|0).toString(36);let c;do c=DAP.map(([,s],i)=>i==6&&dzA()=='base'?'b':i==6?dzBase()[6]:n(s.length)).join('')+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());return dzSet(dsOwn(DSE.id,c))}const d=DSP[DSE.id],r=s=>s[Math.random()*s.length|0],n=k=>(Math.random()*k|0).toString(36);let c;do c=r(d[0])+r(d[1])+r(DA)+n(DCM.length)+n(DCK.length)+n(DCG.length);while(c==dzNow());dzSet(c)}
 const dzText=()=>'디자인: '+Object.entries(DSE.d).map(([k,c])=>k+'='+(c||'원래대로')).join(' '),dzDone='복사했어요! Claude 대화에 붙여넣어 주세요';
 async function dzCopy(){const t=dzText();try{await navigator.clipboard.writeText(t);toast(dzDone,5000)}catch{prompt('길게 눌러 복사하세요',t)}}
 // 아이폰은 누른 그 순간에만 복사할 수 있어서, 보내기 전에 먼저 복사해 둔다. 서버가 안 받아도 한 번만 누르면 된다
@@ -3044,7 +3047,7 @@ async function install(){if(askInstall){const a=askInstall;askInstall=null;a.pro
 function installStart(){$('acct').insertAdjacentHTML('afterend','<button id="inst" class="s" hidden>앱 설치</button>');$('party').insertAdjacentHTML('afterend','<section id="insp" class="screen pop" style="z-index:9" hidden><div><h2>앱 설치</h2><p id="inst1" style="white-space:pre-line"></p><p>앱에서는 한 번 더 로그인해 주세요. 그래야 하던 게임이 이어져요.</p><button id="inst2">알았어요</button></div></section>');
  $('inst').onclick=()=>{audio();install()};$('inst2').onclick=()=>{$('insp').hidden=true};drawInstall();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});newStart()}
 /* ── 새 버전 알아차리기: 켤 때, 앱으로 돌아올 때, 5분마다 v.json 을 본다. 싸우는 중이나 방 안에서는 묻지 않는다 ── */
-const VER='dc3da5e96b';let newVer='',laterVer='',verT=-1e9,touched=false;
+const VER='794891b8ce';let newVer='',laterVer='',verT=-1e9,touched=false;
 async function lookVer(){if(newVer&&newVer!=VER||performance.now()-verT<20000)return drawVer();verT=performance.now();try{const r=await fetch('v.json?'+Date.now(),{cache:'no-store'});if(r.ok)newVer=String((await r.json()).v||'')}catch{}drawVer()}
 function drawVer(){if(!newVer||newVer==VER||newVer==laterVer||NET.pt||busy>0||mode!='title'&&mode!='forge'||document.hidden)return;
  // 막 켠 첫 화면이면 묻지 않고 한 번만 바로 바꾼다
